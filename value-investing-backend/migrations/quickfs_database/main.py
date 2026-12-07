@@ -334,6 +334,11 @@ def main():
         dest="data_type",
         help="historical = eodhd-fundamentals/ (default); bulk = eodhd-fundamentals-bulk/",
     )
+    parser.add_argument(
+        "--ticker",
+        default=None,
+        help="Process a single ticker (e.g. AAPL.US) instead of the full S3 listing — for testing.",
+    )
     args = parser.parse_args()
     prefix = S3_PREFIX_BULK if args.data_type == "bulk" else S3_PREFIX_HISTORICAL
 
@@ -352,12 +357,13 @@ def main():
         if enabled:
             create_temp_staging_table(conn, target_table=target, staging_table=staging)
 
-    keys = list_s3_keys(prefix)
-
-    # for debugging: just process the first 10 keys
-    # keys = keys[:1000]
-
-    logging.info(f"Found {len(keys)} JSON files in S3")
+    if args.ticker:
+        exchange = args.ticker.split(".")[-1]
+        keys = [f"{prefix}/{exchange}/{args.ticker}.json"]
+        logging.info(f"Single-ticker test mode: {args.ticker} -> {keys[0]}")
+    else:
+        keys = list_s3_keys(prefix)
+        logging.info(f"Found {len(keys)} JSON files in S3")
 
     batch      = {k: [] for k in registry}
     processed  = 0
