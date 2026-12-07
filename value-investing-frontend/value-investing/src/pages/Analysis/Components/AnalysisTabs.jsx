@@ -9,6 +9,9 @@ import FeedOutlinedIcon from "@mui/icons-material/FeedOutlined";
 import ShowChartOutlinedIcon from "@mui/icons-material/ShowChartOutlined";
 import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
 
+// Analyst report is not ready for users yet: hidden until this is set to true.
+export const SHOW_ANALYST_REPORT = false;
+
 function AnalysisTabs({ tab, setTab }) {
   const handleChange = (e, newValue) => {
     setTab(newValue);
@@ -26,11 +29,13 @@ function AnalysisTabs({ tab, setTab }) {
         iconPosition="start"
         label="Valuation"
       />
-      <Tab
-        icon={<AssessmentOutlinedIcon />}
-        iconPosition="start"
-        label="Analyst Report"
-      />
+      {SHOW_ANALYST_REPORT && (
+        <Tab
+          icon={<AssessmentOutlinedIcon />}
+          iconPosition="start"
+          label="Analyst Report"
+        />
+      )}
       {/* <Tab icon={<FavoriteIcon />} iconPosition="start" label="end" />
       <Tab icon={<PersonPinIcon />} iconPosition="start" label="end" /> */}
     </Tabs>

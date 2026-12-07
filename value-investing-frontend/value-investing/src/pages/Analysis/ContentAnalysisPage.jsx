@@ -6,7 +6,7 @@ import { Box } from "@mui/material";
 import Layout from "../GlobalComponents/Layout";
 import BackdropLoading from "../GlobalComponents/BackdropLoading";
 import CompanySearchField from "./Components/CompanySearchField";
-import AnalysisTabs from "./Components/AnalysisTabs";
+import AnalysisTabs, { SHOW_ANALYST_REPORT } from "./Components/AnalysisTabs";
 import CompanyOverview from "./Components/CompanyOverview";
 import ValuationModel from "./Components/ValuationModel";
 import AnalysisHistorySidebar from "./Components/AnalysisHistorySidebar";
@@ -58,7 +58,7 @@ function ContentAnalysisPage() {
                     />
                   )}
 
-                  {tab === 2 && <AnalystReport />}
+                  {SHOW_ANALYST_REPORT && tab === 2 && <AnalystReport />}
 
                 </Box>
 

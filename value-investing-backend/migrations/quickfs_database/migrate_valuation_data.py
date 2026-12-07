@@ -123,18 +123,38 @@ def compute_epv_ttm(conn, qfs_symbol, wacc=0.1, tax_rate=0.3):
             1.0
         ) AS rate
     ),
-    last_four_quarters AS (
-        SELECT revenue, operating_income
+    interim AS (
+        SELECT revenue, operating_income, period_end_date,
+               ROW_NUMBER() OVER (ORDER BY period_end_date DESC) AS rn
         FROM quickfs_dj_incomestatementquarter, params
         WHERE qfs_symbol_id = params.qfs_symbol
-        ORDER BY period_end_date DESC
-        LIMIT 4
+    ),
+    freq AS (
+        -- rows per year: 4 for quarterly reporters, 2 for semi-annual reporters (gap between the two latest periods)
+        SELECT CASE
+                 WHEN (MAX(period_end_date) FILTER (WHERE rn = 1) - MAX(period_end_date) FILTER (WHERE rn = 2))
+                      BETWEEN 75 AND 105 THEN 4
+                 WHEN (MAX(period_end_date) FILTER (WHERE rn = 1) - MAX(period_end_date) FILTER (WHERE rn = 2))
+                      BETWEEN 165 AND 200 THEN 2
+               END AS n
+        FROM interim
+    ),
+    ttm_rows AS (
+        -- the interim periods covering the last 12 months; empty if they don't span about one year
+        SELECT i.*
+        FROM interim i, freq
+        WHERE i.rn <= freq.n
+          AND ((SELECT period_end_date FROM interim WHERE rn = 1)
+               - (SELECT period_end_date FROM interim WHERE rn = freq.n))
+              BETWEEN CASE freq.n WHEN 4 THEN 250 ELSE 150 END
+                  AND CASE freq.n WHEN 4 THEN 300 ELSE 200 END
     ),
     op_margin_data AS (
         SELECT
             COALESCE(SUM(operating_income) / NULLIF(SUM(revenue), 0), 0) AS avg_op_margin,
-            COALESCE(SUM(revenue), 0) * (SELECT rate FROM fx) AS revenue_ttm
-        FROM last_four_quarters
+            -- NULL (→ epv -1, "not computable") if no clean 12-month period exists; otherwise as before
+            CASE WHEN COUNT(*) = 0 THEN NULL ELSE COALESCE(SUM(revenue), 0) END * (SELECT rate FROM fx) AS revenue_ttm
+        FROM ttm_rows
     ),
     cash_debt AS (
         SELECT
@@ -188,7 +208,8 @@ def equity_val_penman(conn, qfs_symbol, nr_years_avg_rev=3, nr_years_avg_op_marg
     """
 
     # this query computes the equity value, implied growth and return on net operating assets
-    # for computing the average net operating assets we retrieve net operating assets at FQ-4, FQ-8 and compute average (FQ-4 means 4 quarter backwards from current point in time). Also extract current book value b0
+    # for computing the average net operating assets we retrieve net operating assets at interim rows n and 2n back
+    # (n = 4 for quarterly reporters, 2 for semi-annual reporters) and compute the average. Also extract current book value b0
     query = """
     WITH params AS (
         SELECT
@@ -234,13 +255,23 @@ def equity_val_penman(conn, qfs_symbol, nr_years_avg_rev=3, nr_years_avg_op_marg
     ),
     noa_b0 AS (
         WITH ranked AS (
-            SELECT net_operating_assets, total_equity,
+            SELECT net_operating_assets, total_equity, period_end_date,
                    ROW_NUMBER() OVER (ORDER BY period_end_date DESC) AS rn
             FROM quickfs_dj_balancesheetquarter, params
             WHERE qfs_symbol_id = params.qfs_symbol
+        ),
+        bs_freq AS (
+            -- rows per year from the gap between the two latest balance sheets; unknown → 4 (previous behaviour)
+            SELECT COALESCE(CASE
+                     WHEN (MAX(period_end_date) FILTER (WHERE rn = 1) - MAX(period_end_date) FILTER (WHERE rn = 2))
+                          BETWEEN 165 AND 200 THEN 2
+                   END, 4) AS n
+            FROM ranked
         )
         SELECT
-            AVG(CASE WHEN rn IN (4,8) THEN net_operating_assets END) * (SELECT rate FROM fx) AS avg_noa,
+            -- rows n and 2n back: n = 4 for quarterly reporters (as before), 2 for semi-annual reporters
+            AVG(CASE WHEN rn IN ((SELECT n FROM bs_freq), 2 * (SELECT n FROM bs_freq))
+                     THEN net_operating_assets END) * (SELECT rate FROM fx) AS avg_noa,
             MAX(CASE WHEN rn = 1 THEN total_equity END) * (SELECT rate FROM fx) AS b0
         FROM ranked
     ),
@@ -279,12 +310,15 @@ def equity_val_penman(conn, qfs_symbol, nr_years_avg_rev=3, nr_years_avg_op_marg
         FROM calc_vals, noa_b0, params
     ),
     implied AS (
-        SELECT 
-            CASE 
-                WHEN residual_earnings > 0 
-                     AND ((residual_earnings / ((1+wacc) * (mc.market_cap - b0) - net_operating_profit + wacc * avg_noa))) < 0
-                THEN -0.01
-                ELSE wacc - (residual_earnings / ((1+wacc) * (mc.market_cap - b0) - net_operating_profit + wacc * avg_noa))
+        -- Solve market_cap = b0 + RE/(1+wacc) + RE/((1+wacc)(wacc - g)) for g:
+        --   X = (1+wacc)(market_cap - b0) - RE ,  g = wacc - RE / X
+        -- A solution with g < wacc exists only if RE and X have the same sign (negative g shrinks the continuing
+        -- value towards 0 but never changes its sign). Otherwise implied growth is undefined → NULL
+        -- (previously -0.01 or a value above wacc). See penman_core/SPEC.md §6.
+        SELECT
+            CASE
+                WHEN residual_earnings / NULLIF((1+wacc) * (mc.market_cap - b0) - residual_earnings, 0) > 0
+                THEN wacc - residual_earnings / ((1+wacc) * (mc.market_cap - b0) - residual_earnings)
             END AS implied_growth
         FROM equity_calc, market_cap mc, params
     ),
@@ -340,28 +374,59 @@ def equity_val_penman_ttm(conn, qfs_symbol, nr_years_avg_rev=3, nr_years_avg_op_
             1.0
         ) AS rate
     ),
+    interim AS (
+        SELECT operating_income, period_end_date,
+               ROW_NUMBER() OVER (ORDER BY period_end_date DESC) AS rn
+        FROM quickfs_dj_incomestatementquarter, params
+        WHERE qfs_symbol_id = params.qfs_symbol
+    ),
+    freq AS (
+        -- rows per year: 4 for quarterly reporters, 2 for semi-annual reporters (gap between the two latest periods)
+        SELECT CASE
+                 WHEN (MAX(period_end_date) FILTER (WHERE rn = 1) - MAX(period_end_date) FILTER (WHERE rn = 2))
+                      BETWEEN 75 AND 105 THEN 4
+                 WHEN (MAX(period_end_date) FILTER (WHERE rn = 1) - MAX(period_end_date) FILTER (WHERE rn = 2))
+                      BETWEEN 165 AND 200 THEN 2
+               END AS n
+        FROM interim
+    ),
+    ttm_rows AS (
+        -- the interim periods covering the last 12 months; empty if they don't span about one year
+        SELECT i.*
+        FROM interim i, freq
+        WHERE i.rn <= freq.n
+          AND ((SELECT period_end_date FROM interim WHERE rn = 1)
+               - (SELECT period_end_date FROM interim WHERE rn = freq.n))
+              BETWEEN CASE freq.n WHEN 4 THEN 250 ELSE 150 END
+                  AND CASE freq.n WHEN 4 THEN 300 ELSE 200 END
+    ),
     calc_vals AS (
         -- SUM(operating_income) is a raw absolute amount (unlike the annual version's
         -- avg_revenue * avg_op_margin), so it needs direct conversion here.
+        -- Sums the last 12 months only: 4 quarters, or 2 half-years for semi-annual reporters.
         SELECT
             SUM(operating_income) * (SELECT rate FROM fx) AS sustainable_ebit
-        FROM (
-            SELECT operating_income
-            FROM quickfs_dj_incomestatementquarter, params
-            WHERE qfs_symbol_id = params.qfs_symbol
-            ORDER BY period_end_date DESC
-            LIMIT 4
-        ) t
+        FROM ttm_rows
     ),
     noa_b0 AS (
         WITH ranked AS (
-            SELECT net_operating_assets, total_equity,
+            SELECT net_operating_assets, total_equity, period_end_date,
                    ROW_NUMBER() OVER (ORDER BY period_end_date DESC) AS rn
             FROM quickfs_dj_balancesheetquarter, params
             WHERE qfs_symbol_id = params.qfs_symbol
+        ),
+        bs_freq AS (
+            -- rows per year from the gap between the two latest balance sheets; unknown → 4 (previous behaviour)
+            SELECT COALESCE(CASE
+                     WHEN (MAX(period_end_date) FILTER (WHERE rn = 1) - MAX(period_end_date) FILTER (WHERE rn = 2))
+                          BETWEEN 165 AND 200 THEN 2
+                   END, 4) AS n
+            FROM ranked
         )
         SELECT
-            AVG(CASE WHEN rn IN (4,8) THEN net_operating_assets END) * (SELECT rate FROM fx) AS avg_noa,
+            -- rows n and 2n back: n = 4 for quarterly reporters (as before), 2 for semi-annual reporters
+            AVG(CASE WHEN rn IN ((SELECT n FROM bs_freq), 2 * (SELECT n FROM bs_freq))
+                     THEN net_operating_assets END) * (SELECT rate FROM fx) AS avg_noa,
             MAX(CASE WHEN rn = 1 THEN total_equity END) * (SELECT rate FROM fx) AS b0
         FROM ranked
     ),
@@ -400,12 +465,15 @@ def equity_val_penman_ttm(conn, qfs_symbol, nr_years_avg_rev=3, nr_years_avg_op_
         FROM calc_vals, noa_b0, params
     ),
     implied AS (
-        SELECT 
-            CASE 
-                WHEN residual_earnings > 0 
-                     AND ((residual_earnings / ((1+wacc) * (mc.market_cap - b0) - net_operating_profit + wacc * avg_noa))) < 0
-                THEN -0.01
-                ELSE wacc - (residual_earnings / ((1+wacc) * (mc.market_cap - b0) - net_operating_profit + wacc * avg_noa))
+        -- Solve market_cap = b0 + RE/(1+wacc) + RE/((1+wacc)(wacc - g)) for g:
+        --   X = (1+wacc)(market_cap - b0) - RE ,  g = wacc - RE / X
+        -- A solution with g < wacc exists only if RE and X have the same sign (negative g shrinks the continuing
+        -- value towards 0 but never changes its sign). Otherwise implied growth is undefined → NULL
+        -- (previously -0.01 or a value above wacc). See penman_core/SPEC.md §6.
+        SELECT
+            CASE
+                WHEN residual_earnings / NULLIF((1+wacc) * (mc.market_cap - b0) - residual_earnings, 0) > 0
+                THEN wacc - residual_earnings / ((1+wacc) * (mc.market_cap - b0) - residual_earnings)
             END AS implied_growth
         FROM equity_calc, market_cap mc, params
     ),
