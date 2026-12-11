@@ -507,6 +507,31 @@ def equity_val_penman_ttm(conn, qfs_symbol, nr_years_avg_rev=3, nr_years_avg_op_
         else:
             return result
 
+def is_financial_industry(industry):
+    """
+    True for banks, insurers, asset managers and other balance-sheet financials. Their deposits, policy
+    reserves and client funds land in operating liabilities, so NOA (often strongly negative) does not
+    measure operating capital and the Penman residual operating income model does not apply.
+    Insurance brokers, exchanges/financial data, fintech and equity REITs have real operating assets
+    and keep their Penman valuation. Industry names come with inconsistent spacing ("Banks-Regional",
+    " Banks - Regional"), hence the substring match.
+    """
+    if not industry:
+        return False
+    name = industry.strip().lower()
+    if 'insurance broker' in name:
+        return False
+    return any(key in name for key in (
+        'bank',              # Banks - Regional/Diversified, Banking Services, Investment Banking & ...
+        'insurance',         # Life, P&C, Reinsurance, Specialty, Diversified
+        'capital markets',
+        'asset management',
+        'credit services',
+        'mortgage',          # Mortgage Finance, REIT - Mortgage
+        'financial conglomerates',
+    ))
+
+
 def update_prices(conn, qfs_symbols, valuation_date):
     query = """
     UPDATE quickfs_dj_valuation v
@@ -528,8 +553,9 @@ psy_connection = psycopg2.connect(host=os.environ['DB_HOST'], database=os.enviro
 # Create a cursor and fetch all qfs_symbol values
 with psy_connection:
     with psy_connection.cursor() as cur:
-        cur.execute("SELECT qfs_symbol FROM quickfs_dj_tradedcompanies WHERE has_new_financials = true;")
-        qfs_symbols = [row[0] for row in cur.fetchall()]
+        cur.execute("SELECT qfs_symbol, industry FROM quickfs_dj_tradedcompanies WHERE has_new_financials = true;")
+        industries = dict(cur.fetchall())
+        qfs_symbols = list(industries)
 
         #qfs_symbols = cur.fetchall()  # Returns a list of tuples
 
@@ -553,10 +579,15 @@ for qfs_symbol in qfs_symbols:
     #print('qfs_symbol: ', qfs_symbol)
     epv_equity, epv_business = compute_epv(psy_connection, qfs_symbol)
     epv_equity_ttm, epv_business_ttm = compute_epv_ttm(psy_connection, qfs_symbol)
-    equity_val_per_share, equity_val_total, implied_growth, rnoa = equity_val_penman(psy_connection, qfs_symbol)
-    equity_val_per_share_ttm, equity_val_total_ttm, implied_growth_ttm, rnoa_ttm = equity_val_penman_ttm(psy_connection, qfs_symbol)
+    if is_financial_industry(industries[qfs_symbol]):
+        # Penman (and RNOA) not meaningful for financials - store NULL rather than a misleading value
+        equity_val_per_share, equity_val_total, implied_growth, rnoa = None, None, None, None
+        equity_val_per_share_ttm, equity_val_total_ttm, implied_growth_ttm, rnoa_ttm = None, None, None, None
+    else:
+        equity_val_per_share, equity_val_total, implied_growth, rnoa = equity_val_penman(psy_connection, qfs_symbol)
+        equity_val_per_share_ttm, equity_val_total_ttm, implied_growth_ttm, rnoa_ttm = equity_val_penman_ttm(psy_connection, qfs_symbol)
 
-    valuation_data.append(( 
+    valuation_data.append((
         qfs_symbol,
         today,  # or the valuation_date you want
         epv_business,

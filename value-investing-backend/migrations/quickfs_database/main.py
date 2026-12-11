@@ -313,6 +313,8 @@ def flush_batch(conn, batch: dict, registry: dict) -> None:
             target_table=target,
             conflict_columns=CONFLICT_COLUMNS[key],
             cols_inserted_rows="qfs_symbol" if key == "companies" else "qfs_symbol_id",
+            # statements: upsert, so restated / backfilled EODHD values replace what is stored
+            update_columns=None if key == "companies" else list(df.columns),
         )
         if key in ("income_annual", "income_quarter"):
             _update_shares_from_staging(conn, staging, target)

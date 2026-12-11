@@ -8,7 +8,19 @@ function ValuationSummaryCard({
   price,
   colorPrice,
   marginOfSafety,
+  impliedGrowth,
+  terminalGrowth,
 }) {
+  // undefined → card without implied growth (e.g. net liquidation value); null → no g reproduces the price
+  const showImpliedGrowth = impliedGrowth !== undefined;
+  // market expects less growth than the model assumes → cheap (green), more → expensive (red)
+  const impliedGrowthClass =
+    impliedGrowth == null || terminalGrowth == null
+      ? ""
+      : impliedGrowth < terminalGrowth
+      ? "undervalued"
+      : "overvalued";
+
   return (
     <div className="valuation-summary-card">
       <PriceTag
@@ -27,6 +39,24 @@ function ValuationSummaryCard({
           {marginOfSafety} %
         </span>
       </div>
+      {showImpliedGrowth && (
+        <div
+          className="margin-of-safety-section"
+          title={
+            impliedGrowth == null
+              ? "No growth rate reproduces the current price with these assumptions (residual earnings and the price premium over book value have opposite signs)"
+              : "Growth rate of residual earnings that the current market price implies"
+          }>
+          Implied g:{" "}
+          <span
+            className={impliedGrowthClass}
+            style={{ backgroundColor: "transparent", fontSize: "16px" }}>
+            {impliedGrowth == null
+              ? "n/a"
+              : `${impliedGrowth > 0 ? "+" : ""}${(impliedGrowth * 100).toFixed(1)} %`}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

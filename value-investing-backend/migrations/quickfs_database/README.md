@@ -50,3 +50,26 @@ Both download scripts track progress in a local text file (one completed exchang
 |---|---|
 | `download_eodhd_data.py` | `download_progress.txt` |
 | `download_eodhd_bulk.py` | `bulk_download_progress.txt` |
+
+---
+
+## Operating vs financial classification
+
+`migrate_op_assets_and_liabilities.py` fills `operating_assets`, `operating_liabilities` and `net_operating_assets` on the balance sheet tables. The classification is defined by the constants at the top of that file:
+
+```
+operating_assets      = total_assets - 0.7 * cash_and_equiv - st_investments - equity_and_other_investments
+operating_liabilities = total_liabilities - st_debt - current_capital_leases - lt_debt
+                        - noncurrent_capital_leases - pension_liabilities
+net_operating_assets  = operating_assets - operating_liabilities
+```
+
+| Field | Treatment |
+|---|---|
+| `cash_and_equiv` | 70% financial, 30% operating (working cash) |
+| `st_investments`, `equity_and_other_investments` | financial |
+| `st_debt`, `lt_debt`, `current_capital_leases`, `noncurrent_capital_leases`, `pension_liabilities` | financial |
+| `preferred_stock` | not subtracted: it is part of equity, not of `total_liabilities` |
+| everything else | operating (remainder of the reported totals) |
+
+Missing values count as 0. The backend copies these constants to `valueinvesting/quickfs_dj/excel_export/classification.py`; `tests/test_classification_sync.py` checks that both copies match.

@@ -9,7 +9,7 @@ from io import StringIO
 
 EODHD_BASE_URL = "https://eodhd.com/api"
 
-# Uniqueness constraints used for ON CONFLICT DO NOTHING across all pipeline scripts.
+# Uniqueness constraints used for ON CONFLICT (DO NOTHING / upsert, see insert_from_staging) across all pipeline scripts.
 CONFLICT_COLUMNS = {
     "companies":      ["qfs_symbol"],
     "income_annual":  ["qfs_symbol_id", "period_end_date"],
@@ -19,6 +19,11 @@ CONFLICT_COLUMNS = {
     "cf_annual":      ["qfs_symbol_id", "period_end_date"],
     "cf_quarter":     ["qfs_symbol_id", "period_end_date"],
 }
+
+
+# Statement columns filled by later migrations (migrate_op_assets_and_liabilities.py): the import writes
+# them as NULL, so an upsert must never touch them.
+COLUMNS_FILLED_BY_LATER_MIGRATIONS = ("operating_assets", "operating_liabilities", "net_operating_assets")
 
 
 def get_db_connection():
@@ -125,24 +130,47 @@ def get_relevant_columns(conn, staging_table, exclude_columns=["id"]):
     return columns
 
 
-def insert_from_staging(conn, staging_table, target_table, conflict_columns, cols_inserted_rows='qfs_symbol_id'):
-    """Move unique rows from staging to target table"""
+def insert_from_staging(conn, staging_table, target_table, conflict_columns, cols_inserted_rows='qfs_symbol_id',
+                        update_columns=None):
+    """Move rows from staging to target table.
+
+    update_columns=None: existing rows (same conflict_columns) are kept as they are (ON CONFLICT DO NOTHING).
+    update_columns=[...]: existing rows are updated with these columns from staging (upsert), so re-imports pick
+        up values the provider restated or backfilled (e.g. EODHD filling in the minority interest later). Only
+        the given columns are touched, never COLUMNS_FILLED_BY_LATER_MIGRATIONS (operating_assets, ...), and
+        rows whose values did not change are not rewritten. If staging holds the same key twice, one row wins.
+    Returns the cols_inserted_rows value of every inserted or updated row.
+    """
     conflict_cols = ", ".join(conflict_columns)
 
     #get all columns that should get inserted
     columns = get_relevant_columns(conn, staging_table)
+    select = f"SELECT {', '.join(columns)} FROM {staging_table}"
 
-    # print('relevant fields when inserting from staging to main: ', ', '.join(relevant_fields))
+    if update_columns is None:
+        on_conflict = "DO NOTHING"
+    else:
+        cols = [c for c in update_columns
+                if c in columns and c not in conflict_columns and c != "id"
+                and c not in COLUMNS_FILLED_BY_LATER_MIGRATIONS]
+        target_vals = ", ".join(f"{target_table}.{c}" for c in cols)
+        new_vals = ", ".join(f"EXCLUDED.{c}" for c in cols)
+        on_conflict = (f"DO UPDATE SET {', '.join(f'{c} = EXCLUDED.{c}' for c in cols)} "
+                       f"WHERE ({target_vals}) IS DISTINCT FROM ({new_vals})")
+        # DO UPDATE fails if one statement touches the same row twice -> one staging row per key
+        select = (f"SELECT DISTINCT ON ({conflict_cols}) {', '.join(columns)} FROM {staging_table} "
+                  f"ORDER BY {conflict_cols}")
+
     with conn.cursor() as cur:
         cur.execute(f"""
-            INSERT INTO {target_table} ({', '.join(columns)}) SELECT {', '.join(columns)} FROM {staging_table}
-            ON CONFLICT ({conflict_cols}) DO NOTHING
+            INSERT INTO {target_table} ({', '.join(columns)}) {select}
+            ON CONFLICT ({conflict_cols}) {on_conflict}
             RETURNING {cols_inserted_rows}
         """)
         inserted_rows = cur.fetchall()
     conn.commit()
 
-    # Return all qfs symbols that were inserted
+    # Return all qfs symbols that were inserted (or updated)
     return [row[0] for row in inserted_rows]
 
 def perform_consistency_check(df_migrated, df_database, file_name):

@@ -89,6 +89,10 @@
 
   --table-cell-color-valuation: white;
 
+  /* section header rows in the valuation model table (NOPAT DERIVATION, ...) */
+  --bg-color-val-model-title-row: #2c2c2c;
+  --color-val-model-title-row: rgb(176, 176, 176);
+
   --screener-table-menu-background-color: var(--background-color);
   --screener-table-cell-content-color: var(--inner-text-input-fields);
 
@@ -163,6 +167,9 @@
     --input-fields-hover-bg-color: rgba(235, 234, 236, 0.42);
   
     --table-cell-color-valuation: var(--border-input-fields);
+
+    --bg-color-val-model-title-row: rgba(107, 114, 128, 0.08);
+    --color-val-model-title-row: rgb(75 85 99);
 
     /* button group */
     --background-color-button-group-active: rgba(255, 255, 255, 0.4);
@@ -861,11 +868,11 @@ border-bottom: 1px solid var(--action-color) !important;
 }
 
 .MuiTableCell-root.valuation-model-title-row{
-  background: #2c2c2c;
+  background: var(--bg-color-val-model-title-row);
   border-bottom: none;
-  border-top: 1px solid #444444;
+  border-top: var(--table-border);
   padding: 10px 16px;
-  color: rgb(176, 176, 176);
+  color: var(--color-val-model-title-row);
   font-size: 0.75rem;
 }
 
@@ -1592,4 +1599,34 @@ fill: var(--color-table-text) !important;
 .MuiDialogActions-root {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   padding: 16px 24px !important;
+}
+/* light theme: chart + formula popovers in the valuation model (dark mode keeps the black terminal look) */
+.light-theme .MuiPopper-root.custom-popover-charts,
+.light-theme .MuiPopper-root.formula {
+  background: #ffffff;
+  color: var(--header-color);
+  border-radius: 12px;
+  box-shadow: var(--box-shadow-glass-card);
+}
+
+.light-theme .wrapper-nivo-bar-chart text {
+  fill: var(--text-color-grey-scale) !important;
+}
+
+.light-theme .wrapper-nivo-bar-chart line {
+  stroke: rgba(107, 114, 128, 0.2) !important;
+}
+
+/* light theme: the glass-card background (60% white, no blur) lets the page show through dialogs/menus */
+.light-theme .MuiDialog-paper,
+.light-theme .MuiPopover-paper,
+.light-theme .MuiMenu-paper {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(107, 114, 128, 0.2) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 32px 0 rgba(17, 24, 39, 0.12) !important;
+}
+
+.light-theme .MuiDialogActions-root {
+  border-top: 1px solid rgba(107, 114, 128, 0.2);
 }

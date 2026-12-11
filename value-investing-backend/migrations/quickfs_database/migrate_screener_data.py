@@ -3,6 +3,7 @@ from psycopg2.extras import execute_values, DictCursor
 from datetime import date
 from dateutil.relativedelta import relativedelta
 import os
+import re
 from dotenv import load_dotenv
 load_dotenv()
 # -----------------------------
@@ -12,6 +13,29 @@ load_dotenv()
 
 CUTOFF_DATE = date.today() - relativedelta(months=8)
 BATCH_SIZE = 200
+
+# Thai depositary receipts (DRs): the ticker ends in a 2-digit issuer code (AAPL01, BKNG80, ORCL01).
+THAI_DR_TICKER = re.compile(r'\d{2}$')
+
+
+def exclusion_reason(comp, reporting_currency):
+    """
+    Returns why a listing is kept out of the screener, or None if it belongs in it. The listing stays in
+    TradedCompanies and the financial tables; it is only left out of ScreenerData.
+
+    - Preferred shares: the fundamentals and share count belong to the common stock, so the per-share
+      valuation is compared against the wrong price.
+    - Thai DRs: one DR is a fraction of an underlying share (ORCL01.BK trades at 3 THB), so per-share
+      values computed from the underlying's share count are off by the DR ratio. The non-THB reporting
+      currency check keeps Thai companies whose ticker happens to end in digits (ATP30, B52, S11, SMD100).
+    """
+    if comp.get('company_type') == 'Preferred Stock':
+        return 'preferred stock'
+    if (comp.get('exchange') == 'BK'
+            and THAI_DR_TICKER.search(comp.get('ticker') or '')
+            and reporting_currency != 'THB'):
+        return 'thai depositary receipt'
+    return None
 
 
 
@@ -488,11 +512,20 @@ def main():
     fx_rates = {(r['from_currency'], r['to_currency']): r['rate'] for r in cur.fetchall()}
 
     screener_data_list = []
+    excluded_symbols = []
 
     print("Building denormalized screener data...")
     for comp in companies:
         qfs_symbol = comp['qfs_symbol']
         trading_currency = comp.get('currency')
+
+        income_stmt = income_statements.get(qfs_symbol)
+        reporting_currency = income_stmt.get('reporting_currency') if income_stmt else None
+
+        # Preferred shares and Thai DRs are not screenable - see exclusion_reason
+        if exclusion_reason(comp, reporting_currency):
+            excluded_symbols.append(qfs_symbol)
+            continue
 
         # Skip if the most recent quarterly filing is older than 8 months. Originally
         # gated on key_ratios_quarter (the last table populated by the old QuickFS
@@ -510,8 +543,6 @@ def main():
         # isn't populated yet, or no FxRate row exists for the pair (logged below so a
         # missing rate is visible rather than silently wrong).
         fx_rate = 1.0
-        income_stmt = income_statements.get(qfs_symbol)
-        reporting_currency = income_stmt.get('reporting_currency') if income_stmt else None
         if reporting_currency and trading_currency and reporting_currency != trading_currency:
             pair = (reporting_currency, trading_currency)
             if pair in fx_rates:
@@ -547,6 +578,12 @@ def main():
                 row.update(data)
 
         screener_data_list.append(row)
+
+    # The insert below is an upsert, so rows written by earlier runs for excluded listings would survive.
+    # Remove them from the screener table only (ScreenerData is derived; source tables are untouched).
+    print(f"Excluding {len(excluded_symbols)} preferred shares / Thai DRs from screenerdata...")
+    cur.execute("DELETE FROM quickfs_dj_screenerdata WHERE qfs_symbol_id = ANY(%s);", (excluded_symbols,))
+    conn.commit()
 
     if not screener_data_list:
         print("No data to insert. Exiting.")

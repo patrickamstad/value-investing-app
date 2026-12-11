@@ -9,7 +9,8 @@ function BarChartNivo({ data, xAxisLabel, yAxisLabel }) {
   //     { quarter: 4, earnings: 19000 },
   //   ];
 
-  const rootStyles = getComputedStyle(document.documentElement);
+  // read from <body>: the light-theme class (and its --action-color) is set there, not on <html>
+  const rootStyles = getComputedStyle(document.body);
   const barColor = rootStyles.getPropertyValue("--action-color").trim();
 
   // find max value

@@ -18,6 +18,7 @@ import {
 import {
   computeAto,
   computeEquityVal,
+  computeImpliedGrowth,
   computeNetOpAssets,
   computeNopatBottomUp,
   computeNopatTopDown,
@@ -39,6 +40,9 @@ import NumericTableCell from "./NumericTableCell";
 import PercentageTableCell from "./PercentageTableCell";
 import NumericTableCellInput from "./NumericTableCellInput";
 import PercentageTableCellInput from "./PercentageTableCellInput";
+import { downloadFile } from "../../../utils/downloadFile";
+import ExcelExportDialog from "./ExcelExportDialog";
+import { useSnackbar } from "../../GlobalComponents/SnackbarProvider";
 
 const valuationCases = ["BEAR", "BASE", "BULL"];
 const topDownEditableFields = ["revenue", "op_margins"];
@@ -83,6 +87,16 @@ function ValuationModel({ qfsSymbol, onToggleHistory, isHistoryOpen }) {
   const [scaling, setScaling] = useState("1000000");
   const [scalingBalanceSheet, setScalingBalanceSheet] = useState("1000000");
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const { showMessage } = useSnackbar();
+  const reportingCurrencyOverride = useSelector(
+    (state) => state.analysis?.reportingCurrencyOverride
+  );
+  const tradingCurrencyOverride = useSelector(
+    (state) => state.analysis?.tradingCurrencyOverride
+  );
+  const exportTaxRate = useSelector((state) => state.analysis?.taxRate) ?? 0.25;
 
   const dispatch = useDispatch();
 
@@ -138,6 +152,9 @@ function ValuationModel({ qfsSymbol, onToggleHistory, isHistoryOpen }) {
   let netOpAssets = [0, 0, 0];
   let rnoa = [0, 0, 0];
   let ato = [0, 0, 0];
+  let impliedGrowth = [null, null, null];
+  const marketCap =
+    data?.lastClosePrice && nrShares ? data.lastClosePrice * nrShares : null;
 
   if (valuationApproach === "topDown") {
     //compute metrics for bear, base, bull
@@ -158,27 +175,86 @@ function ValuationModel({ qfsSymbol, onToggleHistory, isHistoryOpen }) {
     }
   }
 
-  //compute equity val, netOperating assets, rnoa, asset turnover
+  // NOA = Op. Assets - Op. Liabilities of each case (the NOA row shown in the table), so edits of
+  // either one flow into the valuation; falls back to the stored NOA if OA/OL are missing
+  for (let i = 0; i < valuationCases.length; i++) {
+    const noa = computeNetOpAssets(valuationData, i);
+    netOpAssets[i] = Number.isFinite(noa)
+      ? noa
+      : valuationData?.netOperatingAssets?.[i] ?? null;
+  }
+
+  //compute equity val, rnoa, asset turnover
   for (let i = 0; i < valuationCases.length; i++) {
     equityVal[i] = computeEquityVal(
       valuationData?.bookValue,
       nopat,
       wacc,
-      valuationData?.netOperatingAssets,
+      netOpAssets,
       g,
       i
     );
+    impliedGrowth[i] = computeImpliedGrowth(
+      valuationData?.bookValue,
+      nopat,
+      wacc,
+      netOpAssets,
+      marketCap,
+      i
+    );
 
-    netOpAssets[i] = computeNetOpAssets(valuationData, i);
-    rnoa[i] = computeRnoa(nopat[i], netOpAssets[i], taxRate);
-    ato[i] = computeAto(valuationData, i);
+    rnoa[i] = computeRnoa(nopat[i], netOpAssets[i]);
+    ato[i] = computeAto(valuationData?.revenue?.[i], netOpAssets[i]);
   }
+
+  // BEAR/BASE/BULL inputs exactly as the valuation above uses them (trading currency, raw units);
+  // the Penman sheet of the Excel export starts from these instead of its default formulas
+  const toCaseList = (arr) =>
+    [0, 1, 2].map((i) => (Number.isFinite(Number(arr?.[i])) ? Number(arr[i]) : null));
+  const exportCases = {
+    approach: valuationApproach,
+    revenue: toCaseList(valuationData?.revenue),
+    op_margin: toCaseList(
+      valuationApproach === "bottomUp" ? opMargins : valuationData?.op_margins
+    ),
+    noa: toCaseList(netOpAssets),
+    book_value: toCaseList(valuationData?.bookValue),
+  };
+
+  const handleExportExcel = async (options) => {
+    if (!qfsSymbol) return;
+    setIsExporting(true);
+    try {
+      await downloadFile(axiosInstanceAuth, `quickfs/${qfsSymbol}/export/excel/`, {
+        params: {
+          ...options,
+          // Penman sheet uses the same r and g as the valuation model on this page
+          ...(Number.isFinite(Number(wacc)) ? { wacc: Number(wacc) } : {}),
+          ...(Number.isFinite(Number(g)) ? { terminal_growth: Number(g) } : {}),
+          cases: JSON.stringify(exportCases),
+          ...(reportingCurrencyOverride ? { reportingCurrency: reportingCurrencyOverride } : {}),
+          ...(tradingCurrencyOverride ? { tradingCurrency: tradingCurrencyOverride } : {}),
+        },
+        fallbackFilename: `${qfsSymbol}.xlsx`,
+      });
+      setIsExportDialogOpen(false);
+    } catch (error) {
+      showMessage(`Excel export failed: ${error.message}`, "error");
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   return (
     <>
       <div className="valuation-model-grip-wrapper">
         <ValuationSummary
           equityVals={equityVal}
+          impliedGrowth={impliedGrowth}
+          terminalGrowth={g}
+          penmanG={data?.penmanG}
+          penmanGTtm={data?.penmanGTtm}
+          penmanGDate={data?.penmanGDate}
           currencyCode={currencyCode}
           lastClosePrice={data?.lastClosePrice}
           nrShares={nrShares}
@@ -192,6 +268,18 @@ function ValuationModel({ qfsSymbol, onToggleHistory, isHistoryOpen }) {
         onSave={() => setIsSaveModalOpen(true)}
         onToggleHistory={onToggleHistory}
         isHistoryOpen={isHistoryOpen}
+        onExportExcel={() => setIsExportDialogOpen(true)}
+        isExporting={isExporting}
+      />
+      <ExcelExportDialog
+        open={isExportDialogOpen}
+        onClose={() => setIsExportDialogOpen(false)}
+        onExport={handleExportExcel}
+        isExporting={isExporting}
+        defaultCurrency={tableCurrencyMode}
+        defaultTaxRate={exportTaxRate}
+        reportingCurrencyCode={reportingCurrencyCode}
+        tradingCurrencyCode={currencyCode}
       />
       <GlassCardWrapper
         title="Valuation Model"
