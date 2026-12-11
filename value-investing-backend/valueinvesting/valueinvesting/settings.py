@@ -143,6 +143,8 @@ CORS_ALLOW_HEADERS = [
     *default_headers,
     "ticker"
 ]
+# Lets the frontend read the filename of file downloads (e.g. the Excel export).
+CORS_EXPOSE_HEADERS = ["Content-Disposition"]
 
 
 ROOT_URLCONF = "valueinvesting.urls"

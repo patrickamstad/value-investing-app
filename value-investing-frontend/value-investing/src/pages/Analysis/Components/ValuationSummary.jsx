@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import { computeNetLiqValue } from "./selectorFunctions";
 import SaveValuationModel from "./SaveValuationModel";
 import SaveModel from "./SaveModel.tsx";
+import MarketImpliedGrowthCard from "./MarketImpliedGrowthCard";
 
 const equityValTitles = [
   "Equity Val (bear)",
@@ -15,9 +16,14 @@ const equityValTitles = [
 function ValuationSummary({
   currencyCode,
   equityVals,
+  impliedGrowth,
+  terminalGrowth,
   lastClosePrice,
   nrShares,
   qfsSymbol,
+  penmanG,
+  penmanGTtm,
+  penmanGDate,
 }) {
   //compute the equity value for bear, base, bull
   const netLiqValue = useSelector((state) =>
@@ -65,6 +71,8 @@ function ValuationSummary({
               colorPrice={
                 valPerShare > lastClosePrice ? "undervalued" : "overvalued"
               }
+              impliedGrowth={impliedGrowth?.[index]}
+              terminalGrowth={terminalGrowth}
             />
           );
         })}
@@ -80,6 +88,12 @@ function ValuationSummary({
           colorPrice={
             netLiqValuePerShare > lastClosePrice ? "undervalued" : "overvalued"
           }
+        />
+        <MarketImpliedGrowthCard
+          penmanG={penmanG}
+          penmanGTtm={penmanGTtm}
+          penmanGDate={penmanGDate}
+          terminalGrowth={terminalGrowth}
         />
       </div>
     </div>

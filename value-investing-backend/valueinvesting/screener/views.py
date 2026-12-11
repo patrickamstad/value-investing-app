@@ -3363,7 +3363,25 @@ class LastClosePriceAPIView(APIView):
 
         # name, last_close_price = result
 
-        return Response({'qfsSymbol': qfs_symbol, 'lastClosePrice': result['last_close_price'], 'name' : result['name'], 'currency' : result['currency']})
+        # Market-implied growth from historical numbers, stored by migrate_valuation_data.py
+        # (wacc 10%, tax 30%, sustainable EBIT from 3y avg revenue x op margin, resp. TTM).
+        latest_valuation = (
+            Valuation.objects
+            .filter(qfs_symbol_id=qfs_symbol)
+            .order_by('-valuation_date')
+            .values('penman_g', 'penman_g_ttm', 'valuation_date')
+            .first()
+        ) or {}
+
+        return Response({
+            'qfsSymbol': qfs_symbol,
+            'lastClosePrice': result['last_close_price'],
+            'name' : result['name'],
+            'currency' : result['currency'],
+            'penmanG': latest_valuation.get('penman_g'),
+            'penmanGTtm': latest_valuation.get('penman_g_ttm'),
+            'penmanGDate': latest_valuation.get('valuation_date'),
+        })
 
 
 

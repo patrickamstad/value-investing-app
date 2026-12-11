@@ -69,17 +69,17 @@ The same tier structure applies to the balance sheet.
     treasury_stock, minority_interest_liability
 
   Derived connector:
-    total_liabilities_and_equity = total_liabilities + total_equity
+    total_liabilities_and_equity = total_liabilities + total_equity + minority_interest
 
   Residuals — absorb whatever EODHD does not explicitly break out:
     other_current_assets  = total_current_assets − cash − st_inv − recv − inv
     other_lt_assets       = (total_assets − total_current_assets)
                             − ppe_net − goodwill − intangibles − lt_investments
     other_current_liabs   = total_current_liabilities − ap − st_debt − def_rev
-    other_lt_liabs        = (total_liabilities − total_current_liabilities)
-                            − lt_debt − noncurrent_capital_leases
+    other_lt_liabs        = (total_assets − total_equity − minority_interest
+                             − total_current_liabilities) − lt_debt − noncurrent_capital_leases
     other_equity          = total_equity − common − pfd − retained − aoci
-                            − apic − treasury − minority_interest
+                            − apic − treasury
 
 Identities guaranteed by construction:
   cash + st_investments + receivables + inventories + other_current_assets
@@ -90,14 +90,20 @@ Identities guaranteed by construction:
       = total_current_liabilities
   total_current_liabilities + lt_debt + noncurrent_capital_leases
       + other_lt_liabs = total_liabilities
-  common + pfd + retained + aoci + apic + treasury + minority + other_equity
+  common + pfd + retained + aoci + apic + treasury + other_equity
       = total_equity
 
-Note: total_assets = total_liabilities + total_equity is NOT guaranteed by
-construction (all three are raw anchors); the test_accounting_equation test
-validates this as a data-quality check — EODHD defines
-totalStockholderEquity = totalAssets − totalLiab, so failures indicate
-genuine provider inconsistency.
+Minority interest (non-controlling interest) is NOT part of total_equity:
+EODHD's totalStockholderEquity is the parent shareholders' equity only, so
+  totalAssets = totalLiab + totalStockholderEquity + noncontrollingInterestInConsolidatedEntity
+(verified on TZOO.US 2026-03-31: 50.935M = 54.090M − 8.269M + 5.114M; EODHD's own
+liabilitiesAndStockholdersEquity = 50.935M includes it). minority_interest_liability is
+stored separately and never folded into equity or liabilities.
+
+Note: total_assets = total_liabilities + total_equity + minority_interest is NOT
+guaranteed by construction (all are raw anchors); test_accounting_equation checks it
+as a data-quality signal. When EODHD leaves the minority interest empty, the
+remaining gap is absorbed by other_lt_liabilities (see transform_balance_sheet).
 """
 
 
@@ -352,8 +358,10 @@ def transform_balance_sheet(raw: dict, qfs_symbol: str) -> dict:
     minority        = _float(raw.get("noncontrollingInterestInConsolidatedEntity"))
 
     # ── Derived connector ──────────────────────────────────────────────────────
+    # totalStockholderEquity excludes the minority interest, which sits between
+    # liabilities and equity: L + E + MI = total assets.
     total_liabilities_and_equity = (
-        total_liabilities + total_equity
+        total_liabilities + total_equity + (minority or 0)
         if total_liabilities is not None and total_equity is not None
         else None
     )
@@ -387,14 +395,17 @@ def transform_balance_sheet(raw: dict, qfs_symbol: str) -> dict:
         else None
     )
 
-    # other_lt_liabilities is anchored on (total_assets - total_equity) rather than
-    # totalLiab, absorbing provisions and any items EODHD excludes from totalLiab.
-    # This guarantees the accounting equation by construction:
+    # other_lt_liabilities is anchored on (total_assets - total_equity - minority)
+    # rather than totalLiab, absorbing provisions and any items EODHD excludes from
+    # totalLiab. This guarantees the accounting equation by construction:
     #   total_current_liabilities + lt_debt + noncurrent_leases
-    #     + other_lt_liabilities + total_equity  =  total_assets
+    #     + other_lt_liabilities + total_equity + minority  =  total_assets
+    # The minority interest must be subtracted: totalStockholderEquity excludes it,
+    # so without it other_lt_liabilities would wrongly contain the minority interest.
+    # If EODHD leaves the minority interest empty, the gap stays in other_lt_liabilities.
     # Falls back to totalLiab when either anchor is missing.
     effective_total_liabilities = (
-        total_assets - total_equity
+        total_assets - total_equity - (minority or 0)
         if total_assets is not None and total_equity is not None
         else total_liabilities
     )
@@ -406,9 +417,11 @@ def transform_balance_sheet(raw: dict, qfs_symbol: str) -> dict:
 
     # other_equity absorbs warrants, temporary equity, and any sign-convention
     # differences; treasury_stock retains its sign from EODHD (typically negative).
+    # The minority interest is not a component of totalStockholderEquity, so it is
+    # not subtracted here.
     other_equity = (
         total_equity - (common_stock or 0) - (preferred_stock or 0) - (retained or 0)
-        - (aoci or 0) - (apic or 0) - (treasury or 0) - (minority or 0)
+        - (aoci or 0) - (apic or 0) - (treasury or 0)
         if total_equity is not None
         else None
     )

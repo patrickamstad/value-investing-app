@@ -51,6 +51,26 @@ export function computeEquityVal(b0, nopat, wacc, noa, g, caseIndex) {
   return b0[caseIndex] + re1 + re2;
 }
 
+/**
+ * Market-implied growth g: the terminal growth rate at which computeEquityVal reproduces the market cap.
+ * Solves market_cap = b0 + RE/(1+r) + RE/((1+r)(r-g)) for g (same formula as the valuation migration,
+ * see penman_core/SPEC.md §6):
+ *   X = (1+r)(market_cap - b0) - RE ,  g = r - RE/X
+ * A solution with g < r exists only if RE and X have the same sign, otherwise returns null (undefined):
+ * - RE > 0, X <= 0: price at/below the no-growth floor, the market expects RE to turn negative
+ * - RE < 0, X > 0: price above book despite negative RE, the market expects RE to turn positive
+ */
+export function computeImpliedGrowth(b0, nopat, wacc, noa, marketCap, caseIndex) {
+  if (!b0 || !noa || !marketCap || wacc == null) return null;
+
+  const re = nopat[caseIndex] - wacc * noa[caseIndex];
+  const x = (1 + wacc) * (marketCap - b0[caseIndex]) - re;
+  if (!Number.isFinite(re) || !Number.isFinite(x) || x === 0 || re / x <= 0) {
+    return null;
+  }
+  return wacc - re / x;
+}
+
 export function computeNetOpAssets(data, caseIndex) {
   if (!data?.operatingAssets || !data?.operatingLiabilities) return null;
   return data.operatingAssets[caseIndex] - data.operatingLiabilities[caseIndex];
@@ -79,11 +99,13 @@ export function computeNetLiqValue(balanceSheet) {
   return totalAssets - totalLiabilities;
 }
 
-export function computeRnoa(nopat, noa, taxRate) {
-  return (nopat * (1 - taxRate)) / noa;
+// nopat is already after tax (computeNopatTopDown / computeNopatBottomUp) - don't tax it again
+export function computeRnoa(nopat, noa) {
+  return nopat / noa;
 }
 
-export function computeAto(data, caseIndex) {
-  if (!data?.revenue || !data?.netOperatingAssets) return null;
-  return data.revenue[caseIndex] / data.netOperatingAssets[caseIndex];
+// asset turnover = revenue / NOA of one case
+export function computeAto(revenue, noa) {
+  if (revenue == null || !noa) return null;
+  return revenue / noa;
 }

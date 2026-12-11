@@ -3,6 +3,7 @@ from quickfs_dj.models import IncomeStatementAnnual, LatestIncomeStatementAnnual
 from django.forms.models import model_to_dict
 from django.apps import apps
 from django.db import transaction
+from quickfs_dj.excel_export.classification import FINANCIAL_CASH_SHARE
 
 INCOME_FIELDS_TO_EXCLUDE = ["id", "ticker"]
 BALANCE_FIELDS_TO_EXCLUDE = ["id", "ticker"]
@@ -45,7 +46,9 @@ USER_AGENTS = [
 
 def update_operating_entries(model):
     """
-    This function computes operating_asset, operating_liabilities and net_operating_assets
+    This function computes operating_asset, operating_liabilities and net_operating_assets.
+    Classification: see quickfs_dj/excel_export/classification.py (reference:
+    migrations/quickfs_database/migrate_op_assets_and_liabilities.py).
 
     para model:
         - type: django model; possible values BalanceSheetAnnual, BalanceSheetQuarter
@@ -62,8 +65,8 @@ def update_operating_entries(model):
             st_inv = row.st_investments or 0
             equity_inv = row.equity_and_other_investments or 0
 
-            #operating assets
-            operating_assets = total_assets - cash - st_inv - equity_inv
+            #operating assets (only FINANCIAL_CASH_SHARE of cash is financial)
+            operating_assets = total_assets - FINANCIAL_CASH_SHARE * cash - st_inv - equity_inv
             row.operating_assets = operating_assets
 
             # Compute operating_liabilities

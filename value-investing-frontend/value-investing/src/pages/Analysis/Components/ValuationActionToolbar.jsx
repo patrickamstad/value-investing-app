@@ -1,6 +1,7 @@
 import React from "react";
-import { Box, Stack, Button } from "@mui/material";
+import { Box, Stack, Button, CircularProgress } from "@mui/material";
 import SaveIcon from "@mui/icons-material/Save";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import HistoryIcon from "@mui/icons-material/History";
 import ToggleButtonsScaling from "./ToggleButtonsScaling";
 
@@ -10,6 +11,8 @@ const ValuationActionToolbar = ({
   onSave,
   onToggleHistory,
   isHistoryOpen,
+  onExportExcel,
+  isExporting,
 }) => {
   return (
     <Box
@@ -43,6 +46,26 @@ const ValuationActionToolbar = ({
             },
           }}>
           Save Analysis
+        </Button>
+
+        <Button
+          variant="outlined"
+          startIcon={
+            isExporting ? <CircularProgress size={18} color="inherit" /> : <FileDownloadIcon />
+          }
+          onClick={onExportExcel}
+          disabled={isExporting}
+          sx={{
+            fontFamily: "var(--font-family)",
+            fontWeight: 600,
+            color: "var(--action-color)",
+            borderColor: "var(--action-color)",
+            "&:hover": {
+              borderColor: "var(--header-color)",
+              color: "var(--header-color)",
+            },
+          }}>
+          Export Excel
         </Button>
 
         <Button

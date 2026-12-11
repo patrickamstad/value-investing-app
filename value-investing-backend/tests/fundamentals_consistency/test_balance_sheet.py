@@ -105,7 +105,8 @@ def test_accounting_equation():
     balance_sheets = BalanceSheetAnnual.objects.all()
     total, passed, failures = check_identity(
         balance_sheets,
-        compute_expected=lambda r: r.total_liabilities + r.total_equity,
+        # total_equity (EODHD totalStockholderEquity) excludes the minority interest
+        compute_expected=lambda r: r.total_liabilities + r.total_equity + (r.minority_interest_liability or 0),
         get_actual=lambda r: r.total_assets,
         get_key=_key,
     )
