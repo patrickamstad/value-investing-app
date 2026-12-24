@@ -10,7 +10,6 @@ import CircularProgress from "@mui/material/CircularProgress";
 import AttachMoneyOutlinedIcon from "@mui/icons-material/AttachMoneyOutlined";
 import {
   initializeAssetValuations,
-  initializeEPVValuations,
   initializePenmanValuations,
 } from "../../../features/valuationSlice";
 import { useSnackbar } from "../../GlobalComponents/SnackbarProvider";
@@ -51,7 +50,7 @@ function CompanySearchField() {
             (tickerObject) => tickerObject.qfs_symbol
           );
 
-          // prepare request body for EPV calculation
+          // prepare request body for the valuations
           const requestBody = {
             qfs_symbols: qfs_symbols,
             // years_op_margin: values.operatingMarginYears,
@@ -63,20 +62,6 @@ function CompanySearchField() {
             qfs_symbols: qfs_symbols,
             years_eps: values.epsAvgYears,
           };
-
-          axiosInstanceAuth
-            .post("/screener/epv-fundamentals/", requestBody)
-            .then((response) => {
-              console.log("response.data epv fundamentals: ", response.data);
-              //   dispatch(setEpvData(response.data));
-              dispatch(initializeEPVValuations(response.data));
-              showMessage("Computed EPV successfully", "success");
-            })
-            .catch((error) => {
-              showMessage(`Error computing EPV ${error}`, "error");
-              // setBackdropOpen(false);
-              console.error("ERROR: POST /screener/compute-epv/: ", error);
-            });
 
           //make request for asset valuation
           axiosInstanceAuth

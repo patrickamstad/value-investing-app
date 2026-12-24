@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import ToggleButtonsValuation from "./ToggleButtonsValuation";
 import ValuationAccordion from "./ValuationAccordion";
 
-function CompanyValuation({ epvData, qfsSymbol }) {
+function CompanyValuation({ qfsSymbol }) {
   const [valuationMethod, setValuationMethod] = useState("av");
 
   const handleToggleButtonChange = (e, newValue) => {
@@ -19,13 +19,10 @@ function CompanyValuation({ epvData, qfsSymbol }) {
         value={valuationMethod}
       />
       <ValuationAccordion
-        epvData={epvData}
         qfsSymbol={qfsSymbol}
         valuationMethod={valuationMethod}
       />
       {/* <div>button grou</div> */}
-      {/* <div>EPV accordion</div>
-      <div>Penman Accordion</div> */}
     </div>
   );
 }

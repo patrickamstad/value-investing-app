@@ -56,10 +56,6 @@ class FxRate(models.Model):
 class Valuation(models.Model):
     qfs_symbol = models.ForeignKey(TradedCompanies, to_field='qfs_symbol', on_delete=models.CASCADE, db_index=True)
     valuation_date = models.DateField(db_index=True)
-    epv_business = models.FloatField(null=True, blank=True)
-    epv_per_share = models.FloatField(null=True, blank=True)
-    epv_business_ttm = models.FloatField(null=True, blank=True)
-    epv_per_share_ttm = models.FloatField(null=True, blank=True)
     penman_equity = models.FloatField(null=True, blank=True)
     penman_per_share = models.FloatField(null=True, blank=True)
     penman_g = models.FloatField(null=True, blank=True) #implied growth rate
@@ -69,6 +65,17 @@ class Valuation(models.Model):
     penman_g_ttm = models.FloatField(null=True, blank=True) #implied growth rate
     rnoa_ttm = models.FloatField(null=True, blank=True)
     price = models.FloatField(null=True, blank=True)
+
+    # Residual earnings: definitions and formulas in migrations/quickfs_database/migrate_valuation_data.py
+    valuation_basis = models.CharField(max_length=20, null=True, blank=True)  # operating / equity
+    residual_earnings_50_mos = models.FloatField(null=True, blank=True)
+    residual_earnings_30_mos = models.FloatField(null=True, blank=True)
+    residual_earnings_ttm = models.FloatField(null=True, blank=True)
+    residual_earnings_3y_avg = models.FloatField(null=True, blank=True)
+    residual_earnings_ttm_operating = models.FloatField(null=True, blank=True)
+    residual_earnings_ttm_equity = models.FloatField(null=True, blank=True)
+    re_method_diff = models.FloatField(null=True, blank=True)
+    re_methods_disagree = models.IntegerField(null=True, blank=True)  # 1 / 0
 
     class Meta:
         unique_together = ('qfs_symbol', 'valuation_date')
@@ -1220,10 +1227,6 @@ class ScreenerData(models.Model):
     last_close_price = models.FloatField(verbose_name="Last close price", null=True, blank=True)
 
     # Valuation
-    epv_business = models.FloatField(null=True, blank=True)
-    epv_per_share = models.FloatField(null=True, blank=True)
-    epv_business_ttm = models.FloatField(null=True, blank=True)
-    epv_per_share_ttm = models.FloatField(null=True, blank=True)
     penman_equity = models.FloatField(null=True, blank=True)
     penman_per_share = models.FloatField(null=True, blank=True)
     penman_g = models.FloatField(null=True, blank=True)  # Implied growth rate
@@ -1233,6 +1236,17 @@ class ScreenerData(models.Model):
     penman_g_ttm = models.FloatField(null=True, blank=True)  # Implied growth rate
     rnoa_ttm = models.FloatField(null=True, blank=True)
     price = models.FloatField(null=True, blank=True)
+
+    # Residual earnings: definitions and formulas in migrations/quickfs_database/migrate_valuation_data.py
+    valuation_basis = models.CharField(max_length=20, null=True, blank=True, verbose_name="Valuation Basis")  # operating / equity
+    residual_earnings_50_mos = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings Required (50 MoS)")
+    residual_earnings_30_mos = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings Required (30 MoS)")
+    residual_earnings_ttm = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings TTM")
+    residual_earnings_3y_avg = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings 3Y Avg")
+    residual_earnings_ttm_operating = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings TTM (operating method)")
+    residual_earnings_ttm_equity = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings TTM (equity method)")
+    re_method_diff = models.FloatField(null=True, blank=True, verbose_name="RE Method Difference (share of market cap)")
+    re_methods_disagree = models.IntegerField(null=True, blank=True, verbose_name="RE Methods Disagree (1 = yes)")  # 1 / 0
 
     # Income Statement (Annual)
     revenue_y = models.FloatField(null=True, blank=True)
@@ -1559,10 +1573,6 @@ class ScreenerData(models.Model):
     'currency' : 'Company Info',
 
     #valuation fields
-    'epv_business': 'valuation',
-    'epv_per_share': 'valuation',
-    'epv_business_ttm': 'valuation',
-    'epv_per_share_ttm': 'valuation',
     'penman_equity': 'valuation',
     'penman_per_share': 'valuation',
     'penman_g': 'valuation',
@@ -1572,6 +1582,15 @@ class ScreenerData(models.Model):
     'penman_g_ttm': 'valuation',
     'rnoa_ttm': 'valuation',
     'price': 'valuation',
+    'valuation_basis': 'valuation',
+    'residual_earnings_50_mos': 'valuation',
+    'residual_earnings_30_mos': 'valuation',
+    'residual_earnings_ttm': 'valuation',
+    'residual_earnings_3y_avg': 'valuation',
+    'residual_earnings_ttm_operating': 'valuation',
+    'residual_earnings_ttm_equity': 'valuation',
+    're_method_diff': 'valuation',
+    're_methods_disagree': 'valuation',
 
     #income statement annual
     'revenue_y': 'Income Statement (Y)',

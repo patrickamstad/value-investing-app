@@ -3,7 +3,6 @@ import Editor from "@monaco-editor/react";
 import * as math from "mathjs";
 import MathJax from "react-mathjax";
 import { useSelector } from "react-redux";
-// const ALLOWED_VARIABLES = ["Price", "EPV", "Revenue"];
 
 function EditorTestingFinal() {
   const screenerState = useSelector((state) => state.stockscrenner);

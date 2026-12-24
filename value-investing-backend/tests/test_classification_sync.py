@@ -22,6 +22,6 @@ def _load_migration_module():
 
 def test_classification_constants_match():
     migration = _load_migration_module()
-    assert migration.FINANCIAL_CASH_SHARE == backend.FINANCIAL_CASH_SHARE == 0.7
+    assert migration.FINANCIAL_CASH_SHARE == backend.FINANCIAL_CASH_SHARE == 0.8
     assert migration.FINANCIAL_ASSET_FIELDS == backend.FINANCIAL_ASSET_FIELDS
     assert migration.FINANCIAL_LIABILITY_FIELDS == backend.FINANCIAL_LIABILITY_FIELDS

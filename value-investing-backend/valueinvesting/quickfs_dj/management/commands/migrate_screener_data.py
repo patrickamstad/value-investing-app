@@ -66,10 +66,6 @@ class Command(BaseCommand):
 
             if valuation_data:
                 defaults.update({
-                    'epv_business': valuation_data.epv_business,
-                    'epv_per_share': valuation_data.epv_per_share,
-                    'epv_business_ttm': valuation_data.epv_business_ttm,
-                    'epv_per_share_ttm': valuation_data.epv_per_share_ttm,
                     'penman_equity': valuation_data.penman_equity,
                     'penman_per_share': valuation_data.penman_per_share,
                     'penman_g': valuation_data.penman_g,

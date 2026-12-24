@@ -3,9 +3,6 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
   tickerSymbols: [],
   selectedTickerSymbols: [],
-  epvData: [],
-  equityValuePenman: [],
-  epvValuations: [],
   assetValuations: [],
   penmanValuations: [],
 };
@@ -19,15 +16,6 @@ export const valuationSlice = createSlice({
     },
     setSelectedTickers: (state, action) => {
       state.selectedTickerSymbols = action.payload;
-    },
-    setEpvData: (state, action) => {
-      state.epvData = action.payload;
-    },
-    setPenmanEquityValue: (state, action) => {
-      state.equityValuePenman = action.payload;
-    },
-    initializeEPVValuations: (state, action) => {
-      state.epvValuations = action.payload;
     },
     initializeAssetValuations: (state, action) => {
       state.assetValuations = action.payload;
@@ -73,49 +61,12 @@ export const valuationSlice = createSlice({
 
       target.value = newValue; // Immer lets you mutate directly
     },
-    updateEPVValuationData: (state, action) => {
-      const { newValue, qfsSymbol, metricName, caseIndex } = action.payload;
-
-      //get target object
-      const index = state.epvValuations?.findIndex(
-        (item) => Object.keys(item)[0] === qfsSymbol
-      );
-
-      if (index !== -1) {
-        const targetObj = state.epvValuations[index];
-
-        //create new array based on old state
-        const updatedState = targetObj[qfsSymbol].map((metricObj) => {
-          const key = Object.keys(metricObj)[0];
-
-          // Only update the matching metric
-          if (key === metricName) {
-            const updatedValues = [...metricObj[key]]; // copy the array
-
-            updatedValues[caseIndex] = newValue; // update the specific case
-
-            return { [key]: updatedValues }; // return updated object
-          }
-
-          return metricObj; // leave others unchanged
-        });
-
-        targetObj[qfsSymbol] = updatedState;
-
-        //update state
-        state.epvValuations[index] = targetObj;
-      }
-    },
   },
 });
 
 export const {
   initializeTickerSymbols,
   setSelectedTickers,
-  initializeEPVValuations,
-  setEpvData,
-  setPenmanEquityValue,
-  updateEPVValuationData,
   updateAssetValuationData,
   updateAssetValMultChange,
   initializeAssetValuations,

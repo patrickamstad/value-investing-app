@@ -71,6 +71,9 @@ The same tier structure applies to the balance sheet.
   Derived connector:
     total_liabilities_and_equity = total_liabilities + total_equity + minority_interest
 
+  Filled from the total debt when EODHD leaves them empty (see _fill_missing_debt):
+    lt_debt, st_debt
+
   Residuals — absorb whatever EODHD does not explicitly break out:
     other_current_assets  = total_current_assets − cash − st_inv − recv − inv
     other_lt_assets       = (total_assets − total_current_assets)
@@ -143,6 +146,24 @@ def _sga(raw: dict) -> float | None:
     return _float(sga)
 
 
+
+
+def _fill_missing_debt(st_debt, lt_debt, noncurrent_leases, total_debt):
+    """
+    EODHD often leaves long-term debt (and leases) empty on the newest quarter although the total debt is there
+    (DE.US 2026-10-31: total 61.2bn, short-term 20.6bn, long-term empty). Unfilled, that debt would count as an
+    operating liability, NOA would be far too low and the company would look much too cheap.
+    The part of the total debt that is not explained by the known items goes to the missing item. It can include
+    leases, which are financial debt as well. Reported values are never changed.
+    """
+    if total_debt is None or (st_debt and lt_debt):
+        return st_debt, lt_debt
+    unexplained = total_debt - (st_debt or 0) - (lt_debt or 0) - (noncurrent_leases or 0)
+    if unexplained <= 0:
+        return st_debt, lt_debt
+    if not lt_debt:
+        return st_debt, unexplained
+    return unexplained, lt_debt
 
 
 # ── TradedCompanies ────────────────────────────────────────────────────────────
@@ -348,6 +369,8 @@ def transform_balance_sheet(raw: dict, qfs_symbol: str) -> dict:
 
     lt_debt            = _float(raw.get("longTermDebt")) or _float(raw.get("longTermDebtTotal"))
     noncurrent_leases  = _float(raw.get("capitalLeaseObligations"))
+
+    st_debt, lt_debt = _fill_missing_debt(st_debt, lt_debt, noncurrent_leases, _float(raw.get("shortLongTermDebtTotal")))
 
     common_stock    = _float(raw.get("commonStock")) or _float(raw.get("capitalStock")) or _float(raw.get("commonStockTotalEquity"))
     preferred_stock = _float(raw.get("preferredStockRedeemable")) or _float(raw.get("preferredStockTotalEquity"))

@@ -8,8 +8,6 @@ urlpatterns = [
     path("filter-query/", views.StocksFilterQueryOptimizedAPIView.as_view()),
     path("nr-of-filtered-stocks/", views.StocksFilterNumberOfStocksAPIView.as_view()),
     path("filter-quantities/", views.StockFilterAvailableQuantitiesAPIView.as_view()),
-    path("compute-epv/", views.ComputeEPVAPIView.as_view()),
-    path("epv-fundamentals/", views.EPVFundamentalsAPIView.as_view()),
     path("penman-fundamentals/", views.PenmanFundamentalsAPIView.as_view()),
     path("asset-val-fundamentals/", views.AssetValFundamentalsAPIView.as_view()),
     path("equity-value-penman/", views.ComputeEquityValuePenmanAPIView.as_view()),

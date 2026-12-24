@@ -115,24 +115,24 @@ def test_reformulated_noa(data):
     def val(label, col):
         return evaluate(wb, L.REFORMULATED, f"{col}{find_row(ws, label)}")
 
-    # annual: cash 100 -> OA = 1000 - 0.7*100 - 50 - 20 = 860; OL = 600 - 10 - 5 - 100 - 15 = 470
-    assert val("Operating Assets", "D") == pytest.approx(860)
+    # annual: cash 100 -> OA = 1000 - 0.8*100 - 50 - 20 = 850; OL = 600 - 10 - 5 - 100 - 15 = 470
+    assert val("Operating Assets", "D") == pytest.approx(850)
     assert val("Operating Liabilities", "D") == pytest.approx(470)
-    assert val("Net Operating Assets (NOA)", "D") == pytest.approx(390)
-    # latest quarter column comes from the quarterly sheet: cash 200 -> OA 790, NOA 320
-    assert val("Net Operating Assets (NOA)", "C") == pytest.approx(320)
+    assert val("Net Operating Assets (NOA)", "D") == pytest.approx(380)
+    # latest quarter column comes from the quarterly sheet: cash 200 -> OA 770, NOA 300
+    assert val("Net Operating Assets (NOA)", "C") == pytest.approx(300)
     # line-item breakdown always adds up to OA thanks to the "Unallocated" row
     gap = val("Unallocated (Operating Assets - line items)", "D")
-    assert gap == pytest.approx(860 - (30 + 300 + 400))
-    # financing side: ND = (10+5+100+15+0) + 30 pref - (70+50+20) = 20 ; CSE = 390 - 20 - 5
-    assert val("Net Financial Debt", "D") == pytest.approx(20)
+    assert gap == pytest.approx(850 - (20 + 300 + 400))
+    # financing side: ND = (10+5+100+15+0) + 30 pref - (80+50+20) = 10 ; CSE = 380 - 10 - 5
+    assert val("Net Financial Debt", "D") == pytest.approx(10)
     assert val("Common Shareholders' Equity (NOA - ND - MI)", "D") == pytest.approx(365)
 
 
 def test_reformulated_source_mentions_formula(data):
     ws = load(data)[L.REFORMULATED]
     src = ws.cell(find_row(ws, "Operating Assets"), 2).value
-    assert "Total Assets" in src and "70% of Cash" in src
+    assert "Total Assets" in src and "80% of Cash" in src
 
 
 def test_source_text_is_never_a_formula(data):
@@ -208,10 +208,10 @@ def test_nopat_uses_fixed_tax_rate_from_assumptions(data):
     r = find_row(ws, "NOPAT")
     assert ws.cell(r, 4).value.endswith(f"'{L.ASSUMPTIONS}'!$B$5)")
     assert "Assumptions: Tax Rate" in ws.cell(r, 2).value
-    # annual 2025: operating income 200 -> NOPAT 140; NOA 390 -> RNOA 140/390
+    # annual 2025: operating income 200 -> NOPAT 140; NOA 380 -> RNOA 140/380
     assert evaluate(wb, L.INCOME, f"D{r}") == pytest.approx(140)
     rnoa_row = find_row(ws, RNOA)
-    assert evaluate(wb, L.INCOME, f"D{rnoa_row}") == pytest.approx(140 / 390)
+    assert evaluate(wb, L.INCOME, f"D{rnoa_row}") == pytest.approx(140 / 380)
     # editing the assumption changes NOPAT in every column
     wb[L.ASSUMPTIONS]["B5"].value = 0.0
     assert evaluate(wb, L.INCOME, f"C{r}") == pytest.approx(4 * 260 * 0.2)
@@ -230,7 +230,7 @@ def test_rnoa_uses_average_noa_and_is_blank_without_prior_year(data):
     wb = load(data)
     ws = wb[L.INCOME]
     nopat_ttm = 4 * 260 * 0.2 * 0.75
-    noa_latest, noa_year_ago = 320, 390     # cash 200 vs 100 (see test_reformulated_noa)
+    noa_latest, noa_year_ago = 300, 380     # cash 200 vs 100 (see test_reformulated_noa)
     assert evaluate(wb, L.INCOME, f"C{r}") == pytest.approx(nopat_ttm / ((noa_latest + noa_year_ago) / 2))
 
 
@@ -272,8 +272,8 @@ def test_penman_cases_match_app_defaults(data):
     assert penman_value(wb, "Revenue", "B") == pytest.approx(700)
     assert penman_value(wb, "Operating margin", "B") == pytest.approx(0.14)
     assert penman_value(wb, "Revenue", "D") == pytest.approx(1000)
-    # base: NOPAT = 200 * 0.75 = 150, NOA0 = 320 (latest quarter), B0 = 400, r = 10%, g = 0
-    re = 150 - 0.1 * 320
+    # base: NOPAT = 200 * 0.75 = 150, NOA0 = 300 (latest quarter), B0 = 400, r = 10%, g = 0
+    re = 150 - 0.1 * 300
     v0 = 400 + re / 1.1 + re / (1.1 * 0.1)
     assert penman_value(wb, "Residual earnings RE", "C") == pytest.approx(re)
     assert penman_value(wb, "Equity value V0", "C") == pytest.approx(v0)
@@ -287,7 +287,7 @@ def test_penman_implied_growth_reproduces_market_cap(data):
     wb = load(data, wacc=0.09)
     ws = wb[L.PENMAN]
     g = penman_value(wb, "Market-implied growth g", "C")     # base case
-    re = 150 - 0.09 * 320
+    re = 150 - 0.09 * 300
     market_cap = 200 * 10 / 1.1
     assert 400 + re / 1.09 + re / (1.09 * (0.09 - g)) == pytest.approx(market_cap)
     # writing g back into the Assumptions sheet values the company at its market price
@@ -303,7 +303,7 @@ def test_penman_hist_and_ttm_implied_growth(data):
     hist_ttm_g = find_row(ws, "Market-implied growth g")          # last match = historical section
     market_cap = 200 * 10 / 1.1
     for col, ebit in (("B", 1000 * 0.2), ("C", 4 * 260 * 0.2)):
-        re = ebit * 0.75 - 0.1 * 320
+        re = ebit * 0.75 - 0.1 * 300
         x = 1.1 * (market_cap - 400) - re
         assert evaluate(wb, L.PENMAN, f"{col}{hist_ttm_g}") == pytest.approx(0.1 - re / x)
     stored = find_row(ws, "Stored in app (quickfs_dj_valuation)")
@@ -355,7 +355,7 @@ def test_penman_edited_case_drives_the_valuation(data):
     ws = wb[L.PENMAN]
     before = penman_value(wb, "Equity value V0", "C")
     ws[f"{penman_col(ws, 'BASE')}{first_row(ws, 'Operating margin')}"].value = 0.3
-    re = 1000 * 0.3 * 0.75 - 0.1 * 320
+    re = 1000 * 0.3 * 0.75 - 0.1 * 300
     assert penman_value(wb, "Equity value V0", "C") == pytest.approx(400 + re / 1.1 + re / 0.11)
     assert penman_value(wb, "Equity value V0", "C") > before
     assert first_row(ws, "How the BEAR / BASE / BULL cases are set")

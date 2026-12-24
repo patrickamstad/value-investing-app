@@ -2,10 +2,10 @@ import React, { useState, useEffect, useRef } from "react";
 import Editor from "@monaco-editor/react";
 import * as math from "mathjs";
 import MathJax from "react-mathjax";
-const ALLOWED_VARIABLES = ["Price", "EPV", "Revenue"];
+const ALLOWED_VARIABLES = ["Price", "Penman", "Revenue"];
 
 function EditorTesting() {
-  const [formula, setFormula] = useState("(EPV - Price) / Price");
+  const [formula, setFormula] = useState("(Penman - Price) / Price");
   const [error, setError] = useState(null);
   const [latex, setLatex] = useState("");
   const editorRef = useRef(null);
@@ -185,7 +185,7 @@ function EditorTesting() {
   );
 
   // WORKING EXAMPLE
-  //   const [formula, setFormula] = useState("(EPV - Price) / Price");
+  //   const [formula, setFormula] = useState("(Penman - Price) / Price");
   //   const [error, setError] = useState(null);
   //   const [latex, setLatex] = useState("");
   //   const editorRef = useRef(null);

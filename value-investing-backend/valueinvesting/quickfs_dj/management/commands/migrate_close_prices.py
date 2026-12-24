@@ -4,7 +4,6 @@ from datetime import datetime, date
 from django.db.models import Q
 #from valueinvesting.quickfs_dj.management.commands.helpers import update_denormalized_model
 import requests
-#from .epv import migrate_valuation_data #this is from cpp package
 from quickfs_dj.models import TradedCompanies, Valuation
 from django.db.models import F
 from screener.CppModules.EPV.build.epv import migrate_close_prices #this is C++ package

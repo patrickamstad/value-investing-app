@@ -112,7 +112,7 @@ def _download_and_process(key: str) -> dict | None:
 
     # Skip SPACs and shells that have no financial history. These would be
     # inserted into TradedCompanies but have no balance sheet / income statement
-    # rows, causing the valuation script to crash when it tries to compute EPV.
+    # rows, causing the valuation script to crash when it runs.
     financials = data.get("Financials", {})
     has_any_data = (
         financials.get("Income_Statement", {}).get("yearly")

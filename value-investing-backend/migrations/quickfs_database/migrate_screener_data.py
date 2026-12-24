@@ -55,19 +55,24 @@ SCREENERDATA_MAPPING = {
     # Valuation
     "Valuation" : 
         {
-        "epv_business": "epv_business",
-        "epv_per_share": "epv_per_share",
-        "epv_business_ttm": "epv_business_ttm",
-        "epv_per_share_ttm": "epv_per_share_ttm",
         "penman_equity": "penman_equity",
         "penman_per_share": "penman_per_share",
         "penman_g": "penman_g",
-        "rnoa": "rnoa_y",
+        "rnoa": "rnoa",
         "penman_equity_ttm": "penman_equity_ttm",
         "penman_per_share_ttm": "penman_per_share_ttm",
         "penman_g_ttm": "penman_g_ttm",
         "rnoa_ttm": "rnoa_ttm",
         "price": "price",
+        "valuation_basis": "valuation_basis",
+        "residual_earnings_50_mos": "residual_earnings_50_mos",
+        "residual_earnings_30_mos": "residual_earnings_30_mos",
+        "residual_earnings_ttm": "residual_earnings_ttm",
+        "residual_earnings_3y_avg": "residual_earnings_3y_avg",
+        "residual_earnings_ttm_operating": "residual_earnings_ttm_operating",
+        "residual_earnings_ttm_equity": "residual_earnings_ttm_equity",
+        "re_method_diff": "re_method_diff",
+        "re_methods_disagree": "re_methods_disagree",
         },
 
     # IncomeStatementAnnual
@@ -459,14 +464,15 @@ FUNDAMENTALS_TABLES = {"IncomeAnnual", "BalanceAnnual", "BalanceQuarter", "CashF
 
 def map_columns(row, table_name, fx_rate=1.0):
     """fx_rate: units of trading currency per 1 unit of reporting currency for this
-    company (see main() - looked up once per company from quickfs_dj_fxrate)."""
+    company (see main() - looked up once per company from quickfs_dj_fxrate). None if the
+    rate is missing: monetary fundamentals are then left empty, not mixed with the price currency."""
     mapped_row = {}
     mapping = SCREENERDATA_MAPPING[table_name]
     apply_fx = fx_rate != 1.0 and table_name in FUNDAMENTALS_TABLES
     for col, value in row.items():
         if col in mapping:
             if apply_fx and col not in NON_MONETARY_COLUMNS and isinstance(value, (int, float)):
-                value = value * fx_rate
+                value = value * fx_rate if fx_rate is not None else None
             mapped_row.update({mapping[col] : value})
         # else:
         #     print(f"Warning: No mapping for column '{col}', table: {table_name}")
@@ -520,7 +526,11 @@ def main():
         trading_currency = comp.get('currency')
 
         income_stmt = income_statements.get(qfs_symbol)
-        reporting_currency = income_stmt.get('reporting_currency') if income_stmt else None
+        # the provider sometimes leaves the currency empty on one statement: take the first one that has it
+        reporting_currency = next(
+            (s['reporting_currency'] for s in (income_stmt, balance_sheet_annual.get(qfs_symbol),
+                                               balance_sheet_quarter.get(qfs_symbol), cash_flow_annual.get(qfs_symbol))
+             if s and s.get('reporting_currency')), None)
 
         # Preferred shares and Thai DRs are not screenable - see exclusion_reason
         if exclusion_reason(comp, reporting_currency):
@@ -539,16 +549,16 @@ def main():
 
         # Determine the FX factor to convert this company's fundamentals (filed in
         # reporting_currency) into its trading currency (= last_close_price's currency).
-        # Defaults to 1.0 - the common case - when they already match, reporting_currency
-        # isn't populated yet, or no FxRate row exists for the pair (logged below so a
-        # missing rate is visible rather than silently wrong).
+        # 1.0 - the common case - when they already match or the reporting currency is unknown.
+        # None if the currencies differ but no FxRate row exists: the monetary fundamentals stay empty.
         fx_rate = 1.0
         if reporting_currency and trading_currency and reporting_currency != trading_currency:
             pair = (reporting_currency, trading_currency)
             if pair in fx_rates:
                 fx_rate = fx_rates[pair]
             else:
-                print(f"[WARN] {qfs_symbol}: no FxRate for {reporting_currency}->{trading_currency}, using 1.0")
+                fx_rate = None
+                print(f"[WARN] {qfs_symbol}: no FxRate for {reporting_currency}->{trading_currency}, fundamentals left empty")
 
         # Merge all available data into one row
         row = {

@@ -73,7 +73,7 @@ def test_fx_rate_coverage():
 
 def test_valuation_within_sane_multiple_of_price():
     """
-    epv_per_share / penman_per_share should stay within a broad plausible multiple of
+    penman_per_share should stay within a broad plausible multiple of
     the trading price for every company. A missed currency conversion blows this ratio
     out by roughly the FX rate magnitude (e.g. ~7x for CNY/USD, ~150x for JPY/USD) -
     this is the tripwire that catches that regression regardless of which code path
@@ -83,7 +83,7 @@ def test_valuation_within_sane_multiple_of_price():
     failures = []
     checked = 0
 
-    for field in ("epv_per_share", "penman_per_share"):
+    for field in ("penman_per_share",):
         rows = ScreenerData.objects.exclude(price__isnull=True).exclude(**{f"{field}__isnull": True})
         for row in rows.iterator(chunk_size=2000):
             price = row.price

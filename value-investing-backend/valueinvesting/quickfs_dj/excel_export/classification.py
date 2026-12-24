@@ -10,7 +10,7 @@ tests/test_classification_sync.py checks that both copies stay identical).
     net_operating_assets  = operating_assets - operating_liabilities
 """
 
-FINANCIAL_CASH_SHARE = 0.7
+FINANCIAL_CASH_SHARE = 0.8
 FINANCIAL_ASSET_FIELDS = ["st_investments", "equity_and_other_investments"]
 FINANCIAL_LIABILITY_FIELDS = [
     "st_debt",
