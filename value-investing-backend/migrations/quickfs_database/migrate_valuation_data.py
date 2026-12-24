@@ -154,7 +154,7 @@ def equity_val_penman(conn, qfs_symbol, fx_rate, nr_years_avg_rev=3, nr_years_av
         --   X = (1+wacc)(market_cap - b0) - RE ,  g = wacc - RE / X
         -- A solution with g < wacc exists only if RE and X have the same sign (negative g shrinks the continuing
         -- value towards 0 but never changes its sign). Otherwise implied growth is undefined → NULL
-        -- (previously -0.01 or a value above wacc). See penman_core/SPEC.md §6.
+        -- (previously -0.01 or a value above wacc).
         SELECT
             CASE
                 WHEN residual_earnings / NULLIF((1+wacc) * (mc.market_cap - b0) - residual_earnings, 0) > 0
@@ -309,7 +309,7 @@ def equity_val_penman_ttm(conn, qfs_symbol, fx_rate, wacc=WACC, tax_rate=TAX_RAT
         --   X = (1+wacc)(market_cap - b0) - RE ,  g = wacc - RE / X
         -- A solution with g < wacc exists only if RE and X have the same sign (negative g shrinks the continuing
         -- value towards 0 but never changes its sign). Otherwise implied growth is undefined → NULL
-        -- (previously -0.01 or a value above wacc). See penman_core/SPEC.md §6.
+        -- (previously -0.01 or a value above wacc).
         SELECT
             CASE
                 WHEN residual_earnings / NULLIF((1+wacc) * (mc.market_cap - b0) - residual_earnings, 0) > 0

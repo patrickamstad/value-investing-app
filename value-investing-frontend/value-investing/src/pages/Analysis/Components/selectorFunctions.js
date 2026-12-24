@@ -53,8 +53,7 @@ export function computeEquityVal(b0, nopat, wacc, noa, g, caseIndex) {
 
 /**
  * Market-implied growth g: the terminal growth rate at which computeEquityVal reproduces the market cap.
- * Solves market_cap = b0 + RE/(1+r) + RE/((1+r)(r-g)) for g (same formula as the valuation migration,
- * see penman_core/SPEC.md §6):
+ * Solves market_cap = b0 + RE/(1+r) + RE/((1+r)(r-g)) for g (same formula as the valuation migration):
  *   X = (1+r)(market_cap - b0) - RE ,  g = r - RE/X
  * A solution with g < r exists only if RE and X have the same sign, otherwise returns null (undefined):
  * - RE > 0, X <= 0: price at/below the no-growth floor, the market expects RE to turn negative

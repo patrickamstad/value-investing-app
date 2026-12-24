@@ -10,4 +10,5 @@ value-investing-backend/valueinvesting/.env
 value-investing-backend/valueinvesting/.env.prod
 value-investing-backend/.env.local
 value-investing-backend/tests/.venv/
-value-investing-backend/tests/failure_reports/value-investing-frontend/value-investing/build/
+value-investing-backend/tests/failure_reports/
+value-investing-frontend/value-investing/build/
