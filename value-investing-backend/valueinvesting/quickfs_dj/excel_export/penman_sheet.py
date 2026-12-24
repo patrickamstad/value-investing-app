@@ -24,6 +24,7 @@ from openpyxl.styles import Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter, quote_sheetname
 
 from . import layout as L
+from .classification import FINANCIAL_CASH_SHARE
 
 CASE_YEARS = 5      # screener/views.py: years=5 for the valuation defaults
 HIST_YEARS = 3      # migrate_valuation_data.equity_val_penman: nr_years_avg_rev / _op_margin = 3
@@ -391,7 +392,7 @@ def write_penman(ws, data, opt, plans):
         "NOA_0 and B0 = the latest balance sheet (latest quarter if available), see 'NOA_0 (latest)' and "
         "'B0 book value of equity (latest)' in the Inputs above:",
         "    NOA_0 = operating assets − operating liabilities (Reformulated Balance Sheet, first column).",
-        "    Operating assets = total assets − 70% of cash − short-term investments − equity & other investments.",
+        f"    Operating assets = total assets − {FINANCIAL_CASH_SHARE:.0%} of cash − short-term investments − equity & other investments.",
         "    Operating liabilities = total liabilities − short-term debt − capital leases − long-term debt − pension.",
         "    Negative NOA_0 means operating liabilities (payables, deferred revenue, accruals) exceed operating assets.",
         "Cases that match the app defaults are written as formulas (AVERAGE / MAX over the Income Statement); "

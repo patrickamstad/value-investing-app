@@ -3162,7 +3162,8 @@ class StockFilterAvailableQuantitiesAPIView(APIView):
         endpoint that returns all available fields that can be used as a filter for the stock screener
         {incomeStatement: ["field1", "field2", "field3", "field4", "field5", etc.], balanceSheet: ["fieldb1", "fieldb2", etc.], ...}
         """
-        FIELDS_TO_EXCLUDE = ["id", "ticker", "period_end_date"]
+        # rnoa_y is always empty since the move to EODHD (use rnoa / rnoa_ttm)
+        FIELDS_TO_EXCLUDE = ["id", "ticker", "period_end_date", "rnoa_y"]
 
         valuation_fields = get_model_fields(ScreenerData, filter_value="valuation", fields_to_exclude=FIELDS_TO_EXCLUDE)
         company_fields = get_model_fields(ScreenerData, filter_value="Company Info", fields_to_exclude=FIELDS_TO_EXCLUDE)
@@ -3364,7 +3365,7 @@ class LastClosePriceAPIView(APIView):
         # name, last_close_price = result
 
         # Market-implied growth from historical numbers, stored by migrate_valuation_data.py
-        # (wacc 10%, tax 30%, sustainable EBIT from 3y avg revenue x op margin, resp. TTM).
+        # (wacc 10%, tax 25%, sustainable EBIT from 3y avg revenue x op margin, resp. TTM).
         latest_valuation = (
             Valuation.objects
             .filter(qfs_symbol_id=qfs_symbol)
@@ -3570,6 +3571,8 @@ class CharFieldFilterOptionsAPIView(APIView):
 
                 data[field] = distinct_values
 
+        # char field of ScreenerData, see valuation_basis() in migrate_valuation_data.py
+        data['valuation_basis'] = ['operating', 'equity']
 
         serializable_data = {'field_options': data}
 

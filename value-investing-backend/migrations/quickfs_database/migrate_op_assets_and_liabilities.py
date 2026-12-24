@@ -16,7 +16,7 @@ data provider leaves line items empty or lumps them into "other" positions.
     net_operating_assets  = operating_assets - operating_liabilities
 
 Financial assets (subtracted from total_assets):
-    cash_and_equiv                 70%  (the other 30% is treated as operating / working cash)
+    cash_and_equiv                 80%  (the other 20% is treated as operating / working cash)
     st_investments                 100%
     equity_and_other_investments   100%
 
@@ -41,7 +41,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-FINANCIAL_CASH_SHARE = 0.7
+FINANCIAL_CASH_SHARE = 0.8
 FINANCIAL_ASSET_FIELDS = ["st_investments", "equity_and_other_investments"]
 FINANCIAL_LIABILITY_FIELDS = [
     "st_debt",

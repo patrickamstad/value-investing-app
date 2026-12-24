@@ -1,0 +1,267 @@
+"""
+Valuation job (migrations/quickfs_database/migrate_valuation_data.py): required and actual residual earnings,
+exchange rates, net operating assets, and the debt that EODHD leaves empty on the newest quarter.
+
+The formula tests need no database. The tests with `conn` run the real SQL on temporary tables that hide the
+real ones, on the dev database (DB_HOST / DB_PORT / POSTGRES_* env vars). Stored data is not read or changed.
+"""
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+MIGRATION_DIR = Path(__file__).resolve().parents[1] / "migrations" / "quickfs_database"
+sys.path.insert(0, str(MIGRATION_DIR))
+
+import migrate_screener_data as screener  # noqa: E402
+import migrate_valuation_data as mv  # noqa: E402
+from eodhd_field_mappings import transform_balance_sheet  # noqa: E402
+
+M = 1e6
+
+
+# --- formulas -----------------------------------------------------------------------------------
+def test_required_travelzoo_by_hand():
+    # price 5.65 x 10.197M shares = 57.6M market cap, B0 = -14.956M
+    mcap = 5.65 * 10.197 * M
+    # 50%: 0.1 * (115.226 + 14.956) = 13.018    30%: 0.1 * (82.304 + 14.956) = 9.726
+    assert mv.required_residual_earnings(mcap, -14.956 * M, 0.5) == pytest.approx(13.018 * M, rel=1e-3)
+    assert mv.required_residual_earnings(mcap, -14.956 * M, 0.3) == pytest.approx(9.726 * M, rel=1e-3)
+
+
+def test_required_puts_the_full_model_on_the_target_value():
+    mcap, b0, r, g = 500.0, 120.0, mv.WACC, 0.0
+    re = mv.required_residual_earnings(mcap, b0, 0.5)
+    full_model = b0 + re / (1 + r) + re / ((1 + r) * (r - g))
+    assert full_model == pytest.approx(mcap / (1 - 0.5))
+
+
+def test_required_is_negative_far_below_book_value():
+    assert mv.required_residual_earnings(100.0, 1000.0, 0.5) == pytest.approx(-80.0)
+
+
+def test_actual_operating_and_equity():
+    assert mv.actual_residual_earnings_operating(200.0, 1000.0) == pytest.approx(200 * 0.75 - 100)
+    assert mv.actual_residual_earnings_equity(15.0, 100.0) == pytest.approx(5.0)
+
+
+def test_both_methods_agree_if_debt_costs_exactly_r():
+    noa, debt, op_income = 1000.0, 400.0, 200.0
+    b0 = noa - debt
+    net_income = op_income * (1 - mv.TAX_RATE) - mv.WACC * debt
+    assert (mv.actual_residual_earnings_equity(net_income, b0)
+            == pytest.approx(mv.actual_residual_earnings_operating(op_income, noa)))
+
+
+@pytest.mark.parametrize("pe,passes", [(4.9, True), (5.1, False)])
+def test_equity_basis_at_50_percent_means_pe_of_5(pe, passes):
+    r = mv.residual_earnings_from_inputs("equity", 1000.0, 333.0, 0.0, 0.0, 0.0, 1000.0 / pe, 0.0)
+    assert (r["residual_earnings_ttm"] >= r["residual_earnings_50_mos"]) is passes
+
+
+@pytest.mark.parametrize("industry,basis", [
+    ("Credit Services", "equity"), (" Credit Services ", "equity"),
+    ("Banks - Diversified", None), ("Insurance - Life", None), ("Asset Management", None),
+    ("Mortgage Finance", None), ("Insurance Brokers", "operating"),
+    ("Auto Manufacturers", "operating"), (None, "operating"),
+])
+def test_valuation_basis(industry, basis):
+    assert mv.valuation_basis(industry) == basis
+
+
+def test_basis_selects_the_method_and_comparison_uses_both():
+    args = (100.0, 50.0, -500.0, 40.0, 40.0, 8.0, 6.0)   # required at 50% = 15, operating = 80, equity = 3
+    op, eq = (mv.residual_earnings_from_inputs(b, *args) for b in ("operating", "equity"))
+    assert (op["residual_earnings_ttm"], eq["residual_earnings_ttm"]) == (pytest.approx(80), pytest.approx(3))
+    assert eq["residual_earnings_3y_avg"] == pytest.approx(1)
+    for r in (op, eq):
+        assert r["re_method_diff"] == pytest.approx((3 - 80) / 100)
+        assert r["re_methods_disagree"] == 1
+
+
+def test_missing_inputs_stay_empty():
+    r = mv.residual_earnings_from_inputs("operating", None, 50.0, 100.0, 40.0, None, 8.0, 8.0)
+    assert r["residual_earnings_50_mos"] is None and r["residual_earnings_3y_avg"] is None
+    assert r["re_method_diff"] is None and r["re_methods_disagree"] is None
+    assert r["residual_earnings_ttm"] == pytest.approx(20)
+    assert set(mv.residual_earnings_from_inputs(None, *[1.0] * 7).values()) == {None}
+
+
+# --- import: long-term debt empty on the newest quarter -------------------------------------------
+def _bs(**kw):
+    return transform_balance_sheet({"date": "2026-10-31", "currency_symbol": "USD", **kw}, "X.US")
+
+
+def test_missing_long_term_debt_comes_from_total_debt():
+    # Deere 2026-10-31 as returned by EODHD
+    row = _bs(totalAssets=105568 * M, totalLiab=77313 * M, totalCurrentLiabilities=34844 * M,
+              totalStockholderEquity=28248 * M, shortTermDebt=20605 * M, shortLongTermDebtTotal=61217 * M)
+    assert row["lt_debt"] == pytest.approx(40612 * M)
+    assert row["st_debt"] == pytest.approx(20605 * M)
+    assert (row["total_current_liabilities"] + row["lt_debt"] + row["other_lt_liabilities"]
+            == pytest.approx((105568 - 28248) * M))
+
+
+def test_reported_debt_is_never_changed():
+    row = _bs(shortTermDebt=10, longTermDebt=20, shortLongTermDebtTotal=99)
+    assert (row["st_debt"], row["lt_debt"]) == (10, 20)
+    row = _bs(shortTermDebt=10, capitalLeaseObligations=5, shortLongTermDebtTotal=12)   # nothing unexplained
+    assert (row["st_debt"], row["lt_debt"]) == (10, None)
+    assert _bs(longTermDebt=20, shortLongTermDebtTotal=26)["st_debt"] == 6
+
+
+# --- screener -------------------------------------------------------------------------------------
+def test_every_valuation_column_reaches_the_screener():
+    mapping = screener.SCREENERDATA_MAPPING["Valuation"]
+    for column in mv.VALUATION_COLUMNS[2:]:
+        assert mapping[column] == column
+
+
+def test_screener_leaves_fundamentals_empty_without_rate():
+    row = {"revenue": 100.0, "shares_diluted": 5.0}
+    assert screener.map_columns(row, "IncomeAnnual", 2.0) == {"revenue_y": 200.0, "shares_diluted_y": 5.0}
+    assert screener.map_columns(row, "IncomeAnnual", None) == {"revenue_y": None, "shares_diluted_y": 5.0}
+
+
+# --- SQL on temporary tables ------------------------------------------------------------------------
+TABLES = ["tradedcompanies", "incomestatementannual", "incomestatementquarter", "balancesheetquarter", "fxrate",
+          "valuation"]
+
+
+@pytest.fixture
+def conn():
+    psycopg2 = pytest.importorskip("psycopg2")
+    try:
+        c = psycopg2.connect(host=os.environ.get("DB_HOST", "localhost"), port=os.environ.get("DB_PORT", "5433"),
+                             dbname=os.environ["POSTGRES_DB"], user=os.environ["POSTGRES_USER"],
+                             password=os.environ["POSTGRES_PASSWORD"], connect_timeout=3)
+    except Exception as e:  # noqa: BLE001
+        pytest.skip(f"dev database not reachable: {e}")
+    with c.cursor() as cur:
+        for t in TABLES:
+            # no constraints except the unique one the upsert needs; temp tables are found before the real ones
+            cur.execute(f"CREATE TEMP TABLE quickfs_dj_{t} AS SELECT * FROM public.quickfs_dj_{t} LIMIT 0")
+        cur.execute("CREATE UNIQUE INDEX ON pg_temp.quickfs_dj_valuation (qfs_symbol_id, valuation_date)")
+    c.commit()
+    yield c
+    c.close()
+
+
+QUARTERS = ["2026-09-30", "2026-06-30", "2026-03-31", "2025-12-31", "2025-09-30"]
+HALVES = ["2026-06-30", "2025-12-31", "2025-06-30"]
+
+
+def _insert(conn, table, **values):
+    with conn.cursor() as cur:
+        cur.execute(f"INSERT INTO pg_temp.quickfs_dj_{table} ({', '.join(values)}) "
+                    f"VALUES ({', '.join(['%s'] * len(values))})", list(values.values()))
+    conn.commit()
+
+
+def _company(conn, symbol="X.US", industry="Software", dates=QUARTERS, reporting="USD", trading="USD",
+             noa=(1000, 900, 900, 900, 600), op_income=(50, 40, 30, 20, 999), newest_currency=True):
+    _insert(conn, "tradedcompanies", qfs_symbol=symbol, industry=industry, currency=trading, last_close_price=10.0,
+            has_new_financials=True)
+    for i, date in enumerate(dates):
+        currency = reporting if (i or newest_currency) else None
+        _insert(conn, "incomestatementquarter", qfs_symbol_id=symbol, period_end_date=date, revenue=500,
+                operating_income=op_income[i], net_income_available_to_shareholders=25, shares_diluted=60,
+                reporting_currency=currency)
+        _insert(conn, "balancesheetquarter", qfs_symbol_id=symbol, period_end_date=date, total_equity=700 + i,
+                net_operating_assets=noa[i], total_assets=5000, total_liabilities=4000, reporting_currency=currency)
+    for i, year in enumerate((2025, 2024, 2023, 2022)):
+        _insert(conn, "incomestatementannual", qfs_symbol_id=symbol, period_end_date=f"{year}-12-31", revenue=1000,
+                operating_income=(100, 200, 300, 9999)[i], net_income_available_to_shareholders=(70, 80, 90, 9999)[i],
+                reporting_currency=reporting)
+
+
+def _values(conn, symbol="X.US", industry="Software"):
+    fx = mv.get_fx_rates(conn)[symbol]
+    return dict(zip(mv.VALUATION_COLUMNS[2:], mv.value_company(conn, symbol, industry, fx)))
+
+
+def test_newest_noa_for_valuation_average_for_rnoa(conn):
+    _company(conn)
+    v = _values(conn)
+    # TTM = 50+40+30+20 = 140 -> NOPAT 105; NOA0 = 1000 (newest), B0 = 700
+    assert v["residual_earnings_ttm"] == pytest.approx(105 - 100)
+    assert v["penman_equity_ttm"] == pytest.approx(700 + 5 / 0.1)
+    assert v["rnoa_ttm"] == pytest.approx(105 / ((1000 + 600) / 2))     # today and one year ago
+    # 3y average = 200 -> NOPAT 150, last three years only
+    assert v["residual_earnings_3y_avg"] == pytest.approx(150 - 100)
+    # required: market cap 600
+    assert v["residual_earnings_50_mos"] == pytest.approx(0.1 * (1200 - 700))
+    assert v["residual_earnings_ttm_equity"] == pytest.approx(100 - 70)
+
+
+def test_rnoa_uses_todays_noa_if_last_year_is_missing(conn):
+    _company(conn, dates=QUARTERS[:4])
+    assert _values(conn)["rnoa_ttm"] == pytest.approx(105 / 1000)
+
+
+def test_half_year_reporter(conn):
+    _company(conn, dates=HALVES, noa=(1000, 900, 600), op_income=(80, 60, 999))
+    v = _values(conn)
+    assert v["residual_earnings_ttm"] == pytest.approx(105 - 100)
+    assert v["rnoa_ttm"] == pytest.approx(105 / 800)
+
+
+def test_new_filter_equals_old_filter(conn):
+    """RE_ttm >= RE_required  <=>  penman value per share / price >= 1 / (1 - MoS)."""
+    for i, op in enumerate((10, 60, 90, 120, 123, 124, 130, 400)):
+        s = f"S{i}.US"
+        _company(conn, symbol=s, op_income=(op, op, op, op, 0))
+        v = _values(conn, symbol=s)
+        ratio = v["penman_per_share_ttm"] / 10.0
+        assert (v["residual_earnings_ttm"] >= v["residual_earnings_50_mos"]) == (ratio >= 1 / 0.5)
+        assert (v["residual_earnings_ttm"] >= v["residual_earnings_30_mos"]) == (ratio >= 1 / 0.7)
+
+
+def test_missing_quarter_is_not_a_year(conn):
+    _company(conn, op_income=(50, None, 30, 20, 999))
+    v = _values(conn)
+    assert v["residual_earnings_ttm"] is None and v["penman_equity_ttm"] is None
+    assert v["residual_earnings_ttm_equity"] is not None
+
+
+def test_foreign_currency_converts_financials_but_not_the_price(conn):
+    _company(conn, reporting="CNY", newest_currency=False)     # currency empty on the newest quarter
+    _insert(conn, "fxrate", from_currency="CNY", to_currency="USD", rate=0.15)
+    v = _values(conn)
+    assert v["residual_earnings_ttm"] == pytest.approx(0.15 * 5)
+    assert v["residual_earnings_50_mos"] == pytest.approx(0.1 * (1200 - 0.15 * 700))
+    assert v["penman_equity_ttm"] == pytest.approx(0.15 * 750)
+
+
+@pytest.mark.parametrize("reporting", ["CNY", None])
+def test_missing_rate_or_currency_gives_empty_values(conn, reporting):
+    _company(conn, reporting=reporting)
+    v = _values(conn)
+    assert v.pop("valuation_basis") == "operating"
+    assert set(v.values()) == {None}
+
+
+def test_credit_services_and_banks(conn):
+    _company(conn, symbol="C.US", industry="Credit Services")
+    v = _values(conn, "C.US", "Credit Services")
+    assert v["residual_earnings_ttm"] == v["residual_earnings_ttm_equity"] == pytest.approx(30)
+    assert v["residual_earnings_3y_avg"] == pytest.approx(80 - 70)
+    assert v["penman_equity"] is None and v["rnoa"] is None
+    _company(conn, symbol="B.US", industry="Banks - Regional")
+    v = _values(conn, "B.US", "Banks - Regional")
+    assert all(v[c] is None for c in mv.RESIDUAL_EARNINGS_COLUMNS)
+
+
+def test_second_run_on_the_same_day_replaces_the_first(conn):
+    _company(conn)
+    # the temp table has no id default: values are all this test is about
+    for price in (10.0, 12.0):
+        with conn.cursor() as cur:
+            cur.execute("UPDATE pg_temp.quickfs_dj_tradedcompanies SET last_close_price = %s", (price,))
+        row = ("X.US", "2026-12-24") + mv.value_company(conn, "X.US", "Software", 1.0)
+        mv.save_valuations(conn, [row])
+        mv.update_prices(conn, ["X.US"], "2026-12-24")
+    with conn.cursor() as cur:
+        cur.execute("SELECT price, residual_earnings_50_mos FROM quickfs_dj_valuation")
+        assert cur.fetchall() == [(12.0, pytest.approx(0.1 * (1440 - 700)))]
