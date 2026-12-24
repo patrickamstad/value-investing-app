@@ -56,10 +56,6 @@ class FxRate(models.Model):
 class Valuation(models.Model):
     qfs_symbol = models.ForeignKey(TradedCompanies, to_field='qfs_symbol', on_delete=models.CASCADE, db_index=True)
     valuation_date = models.DateField(db_index=True)
-    epv_business = models.FloatField(null=True, blank=True)
-    epv_per_share = models.FloatField(null=True, blank=True)
-    epv_business_ttm = models.FloatField(null=True, blank=True)
-    epv_per_share_ttm = models.FloatField(null=True, blank=True)
     penman_equity = models.FloatField(null=True, blank=True)
     penman_per_share = models.FloatField(null=True, blank=True)
     penman_g = models.FloatField(null=True, blank=True) #implied growth rate
@@ -1231,10 +1227,6 @@ class ScreenerData(models.Model):
     last_close_price = models.FloatField(verbose_name="Last close price", null=True, blank=True)
 
     # Valuation
-    epv_business = models.FloatField(null=True, blank=True)
-    epv_per_share = models.FloatField(null=True, blank=True)
-    epv_business_ttm = models.FloatField(null=True, blank=True)
-    epv_per_share_ttm = models.FloatField(null=True, blank=True)
     penman_equity = models.FloatField(null=True, blank=True)
     penman_per_share = models.FloatField(null=True, blank=True)
     penman_g = models.FloatField(null=True, blank=True)  # Implied growth rate
@@ -1581,10 +1573,6 @@ class ScreenerData(models.Model):
     'currency' : 'Company Info',
 
     #valuation fields
-    'epv_business': 'valuation',
-    'epv_per_share': 'valuation',
-    'epv_business_ttm': 'valuation',
-    'epv_per_share_ttm': 'valuation',
     'penman_equity': 'valuation',
     'penman_per_share': 'valuation',
     'penman_g': 'valuation',

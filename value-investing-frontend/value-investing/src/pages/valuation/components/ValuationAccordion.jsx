@@ -1,12 +1,11 @@
 import React from "react";
 import Accordion from "@mui/material/Accordion";
 import AccordionTitle from "./AccordionTitle";
-import AccordionBodyEpv from "./AccordionBodyEpv";
 import AccordionBodyAssetVal from "./AccordionBodyAssetVal";
 import { useSelector } from "react-redux";
 import AccordionBodyPenman from "./AccordionBodyPenman";
 
-function ValuationAccordion({ epvData, qfsSymbol, valuationMethod }) {
+function ValuationAccordion({ qfsSymbol, valuationMethod }) {
   //extract asset valuation data
   const assetValuations = useSelector(
     (state) => state.valuation.assetValuations
@@ -39,9 +38,6 @@ function ValuationAccordion({ epvData, qfsSymbol, valuationMethod }) {
   return (
     <Accordion className="custom-accordion">
       <AccordionTitle qfsSymbol={qfsSymbol} />
-      {valuationMethod === "epv" && (
-        <AccordionBodyEpv data={epvData} qfsSymbol={qfsSymbol} />
-      )}
       {valuationMethod === "av" && (
         <AccordionBodyAssetVal
           data={data}

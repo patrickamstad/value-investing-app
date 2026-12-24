@@ -5,7 +5,7 @@ import PriceTag from "./PriceTag";
 import useAxiosWithAuth from "../../../axios/useAxiosWithAuth";
 import { useQuery } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
-import { computeEpvPerShare, computeEquityPerShare } from "./selectorFunctions";
+import { computeEquityPerShare } from "./selectorFunctions";
 
 export function useLastClosePrice(qfsSymbol, axiosInstance) {
   return useQuery({
@@ -23,16 +23,6 @@ export function useLastClosePrice(qfsSymbol, axiosInstance) {
 function AccordionTitle({ qfsSymbol }) {
   const axiosInstanceAuth = useAxiosWithAuth();
   const [compInfo, setCompInfo] = useState({});
-  const epvPerShareBase = useSelector((state) =>
-    computeEpvPerShare(
-      state.valuation.epvValuations?.find(
-        (item) => Object.keys(item)[0] === qfsSymbol
-      ),
-      qfsSymbol,
-      1
-    )
-  );
-
   const equityPerShare = useSelector((state) =>
     computeEquityPerShare(
       state.valuation.assetValuations?.find(
@@ -44,8 +34,6 @@ function AccordionTitle({ qfsSymbol }) {
   const { data, isLoading } = useLastClosePrice(qfsSymbol, axiosInstanceAuth);
 
   if (isLoading) return;
-
-  // const epvBase = useSelector((state) => )
 
   // var lastClosePrice;
 
@@ -85,16 +73,6 @@ function AccordionTitle({ qfsSymbol }) {
             price={equityPerShare?.toFixed(2)}
             colorPrice={
               equityPerShare > data?.lastClosePrice
-                ? "undervalued"
-                : "overvalued"
-            }
-          />
-          <PriceTag
-            currencyCode={data?.currency}
-            title="EPV (base case)"
-            price={epvPerShareBase?.toFixed(2)}
-            colorPrice={
-              epvPerShareBase > data?.lastClosePrice
                 ? "undervalued"
                 : "overvalued"
             }

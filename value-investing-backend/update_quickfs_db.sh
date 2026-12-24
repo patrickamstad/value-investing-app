@@ -38,9 +38,6 @@ if [ $? -eq 0 ]; then
     #migrate operating assets and liabilities
     python3 manage.py migrate_operating_assets_and_liabilities
 
-    #migrate valuation data
-    python3 manage.py migrate_valuation_data
-
     #migrate screener data
     python3 manage.py migrate_screener_data
 else

@@ -4,7 +4,6 @@ from datetime import datetime, date
 from django.db.models import Q
 from quickfs_dj.management.commands.helpers import update_denormalized_model
 import requests
-#from .epv import migrate_valuation_data #this is from cpp package
 from quickfs_dj.models import TradedCompanies, Valuation, EPSForecasts
 from django.db.models import F
 import random

@@ -5,7 +5,6 @@ from datetime import datetime, date
 from django.db.models import Q
 #from valueinvesting.quickfs_dj.management.commands.helpers import update_denormalized_model
 import requests
-#from .epv import migrate_valuation_data #this is from cpp package
 from quickfs_dj.models import TradedCompanies, Valuation
 from django.db.models import F
 import csv
@@ -26,18 +25,14 @@ class Command(BaseCommand):
         query = """
             SELECT qfs_symbol_id, name, industry, exchange, market_cap_q as market_cap_q,
                 market_cap_q as market_cap_q,
-                ((epv_per_share_ttm)-(price))/NULLIF((price),0) as _EPV___Price__Price,
                 ((penman_per_share_ttm)-(price))/NULLIF((price),0) as _Penman___Price__Price,
-                epv_per_share_ttm as epv_per_share_ttm,
                 penman_per_share_ttm as penman_per_share_ttm,
                 operating_income_y as operating_income_y,
                 exchange as Exchange, industry as Industry
             FROM quickfs_dj_screenerdata
             WHERE market_cap_q >= 20000000
             AND market_cap_q <= 500000000
-            AND ((epv_per_share_ttm)-(price))/NULLIF((price),0) >= 0
             AND ((penman_per_share_ttm)-(price))/NULLIF((price),0) >= 0
-            AND epv_per_share_ttm != -1
             AND penman_per_share_ttm != -1
             AND operating_income_y >= 0
             AND exchange in ('Paris', 'London', 'Hamburg', 'XETRA', 'Stockholm', 'NYSEAMERICAN', 'NYSE', 'Toronto', 'NASDAQ', 'Helsinki', 'Frankfurt', 'SIX Swiss Exchange')
@@ -49,7 +44,7 @@ class Command(BaseCommand):
                 'Biotechnology', 'Specialized REITs', 'Retail REITs', 'Equity Real Estate Investment Trusts (REITs)',
                 'Office REITs', 'Insurance Brokerage & Other', 'Equity Real Estate Investment Trusts (REITs)'
             )
-            ORDER BY _EPV___Price__Price DESC
+            ORDER BY _Penman___Price__Price DESC
         """
         with connection.cursor() as cursor:
             cursor.execute(query)

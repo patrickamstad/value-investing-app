@@ -460,53 +460,6 @@ function AccordionBodyAssetVal({ data, reportingDate, qfsSymbol }) {
             </TableCell>
           </TableRow> */}
 
-          {/* {data?.map((row) => {
-            const metricName = Object.keys(row)[0];
-            var [bear, base, bull] = row[metricName];
-
-            //check for derived quantities
-            switch (metricName) {
-              case "EBIT":
-                bear = ebitBear.toFixed(2);
-                base = ebitBase.toFixed(2);
-                bull = ebitBull.toFixed(2);
-                break;
-              case "Adjusted Income":
-                bear = adjIncBear.toFixed(2);
-                base = adjIncBase.toFixed(2);
-                bull = adjIncBull.toFixed(2);
-                break;
-              case "Sustainable NOPAT":
-                bear = susNopatBear.toFixed(2);
-                base = susNopatBase.toFixed(2);
-                bull = susNopatBull.toFixed(2);
-                break;
-              case "EPV operating business":
-                bear = epvOpBusinessBear.toFixed(2);
-                base = epvOpBusinessBase.toFixed(2);
-                bull = epvOpBusinessBull.toFixed(2);
-                break;
-              case "EPV per share":
-                bear = epvPerShareBear.toFixed(2);
-                base = epvPerShareBase.toFixed(2);
-                bull = epvPerShareBull.toFixed(2);
-                break;
-            }
-
-            return (
-              <EPVBodyTableRow
-                metricName={metricName}
-                bear={bear}
-                bull={bull}
-                base={base}
-                qfsSymbol={qfsSymbol}
-                isDerived={row.isDerived}
-                hasData={row.hasData}
-                ts={row.ts} //stores time series data of this quantity
-                description={row.description}
-              />
-            );
-          })} */}
         </TableBody>
       </Table>
     </TableContainer>

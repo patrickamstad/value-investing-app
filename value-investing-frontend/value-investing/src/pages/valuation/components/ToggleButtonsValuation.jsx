@@ -19,7 +19,6 @@ function ToggleButtonsValuation({ handleChange, value }) {
       aria-label="Platform"
       style={{ marginBottom: "6px" }}>
       <ToggleButton value="av">Asset Value</ToggleButton>
-      <ToggleButton value="epv">EPV</ToggleButton>
       <ToggleButton value="penman">Penman</ToggleButton>
     </ToggleButtonGroup>
   );

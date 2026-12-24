@@ -55,10 +55,6 @@ SCREENERDATA_MAPPING = {
     # Valuation
     "Valuation" : 
         {
-        "epv_business": "epv_business",
-        "epv_per_share": "epv_per_share",
-        "epv_business_ttm": "epv_business_ttm",
-        "epv_per_share_ttm": "epv_per_share_ttm",
         "penman_equity": "penman_equity",
         "penman_per_share": "penman_per_share",
         "penman_g": "penman_g",

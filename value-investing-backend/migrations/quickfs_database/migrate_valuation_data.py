@@ -43,180 +43,6 @@ def get_fx_rates(conn):
         return {symbol: (float(rate) if rate is not None else None) for symbol, rate in cur.fetchall()}
 
 
-def compute_epv(conn, qfs_symbol, fx_rate, nr_years_avg_rev=4, nr_years_avg_op_margin=4, wacc=WACC, tax_rate=TAX_RATE):
-    """
-    Compute EPV for a single symbol and update the valuation_data table.
-    Returns epv_equity and epv_business.
-    """
-    
-
-    query = """
-    WITH params AS (
-        SELECT
-            %s::text AS qfs_symbol,
-            %s::float AS tax_rate,
-            %s::float AS wacc
-    ),
-    fx AS (
-        SELECT %s::float AS rate  -- trading currency per 1 unit of reporting currency, see get_fx_rates()
-    ),
-    avg_vals AS (
-        SELECT
-            (SELECT AVG(revenue) * (SELECT rate FROM fx)
-             FROM (
-                 SELECT revenue
-                 FROM quickfs_dj_incomestatementannual, params
-                 WHERE qfs_symbol_id = params.qfs_symbol
-                 ORDER BY period_end_date DESC
-                 LIMIT %s
-             ) t) AS avg_revenue,
-            (SELECT AVG(operating_income / NULLIF(revenue, 0))
-             FROM (
-                 SELECT revenue, operating_income
-                 FROM quickfs_dj_incomestatementannual, params
-                 WHERE qfs_symbol_id = params.qfs_symbol
-                 ORDER BY period_end_date DESC
-                 LIMIT %s
-             ) t) AS avg_op_margin
-    ),
-    calc_epv AS (
-        SELECT (avg_revenue * avg_op_margin) AS sustainable_ebit
-        FROM avg_vals
-    ),
-    cash_debt AS (
-        SELECT
-            (cash_and_equiv + st_investments) * (SELECT rate FROM fx) AS cash,
-            (st_debt + lt_debt) * (SELECT rate FROM fx) AS debt
-        FROM quickfs_dj_balancesheetquarter, params
-        WHERE qfs_symbol_id = params.qfs_symbol
-          AND (qfs_symbol_id, period_end_date) IN (
-              SELECT qfs_symbol_id, MAX(period_end_date)
-              FROM quickfs_dj_balancesheetquarter, params
-              WHERE qfs_symbol_id = params.qfs_symbol
-              GROUP BY qfs_symbol_id
-          )
-    ),
-    shares AS (
-        SELECT shares_diluted
-        FROM quickfs_dj_incomestatementquarter, params
-        WHERE qfs_symbol_id = params.qfs_symbol
-          AND period_end_date = (
-              SELECT MAX(period_end_date)
-              FROM quickfs_dj_incomestatementquarter, params
-              WHERE qfs_symbol_id = params.qfs_symbol
-          )
-    )
-    SELECT
-    CASE
-        WHEN (SELECT shares_diluted FROM shares) > 0 THEN
-                COALESCE((
-                ((SELECT sustainable_ebit FROM calc_epv) * (1 - (SELECT tax_rate FROM params))) / (SELECT wacc FROM params)
-                + (SELECT cash FROM cash_debt) - (SELECT debt FROM cash_debt)
-            ) / (SELECT shares_diluted FROM shares), -1)
-        ELSE -1
-    END AS epv_equity,
-    COALESCE(
-    ((SELECT sustainable_ebit FROM calc_epv) * (1 - (SELECT tax_rate FROM params))) / (SELECT wacc FROM params)
-    + (SELECT cash FROM cash_debt) - (SELECT debt FROM cash_debt), -1) AS epv_business;
-    """
-    
-
-    with conn.cursor() as cur:
-        cur.execute(query, (qfs_symbol, tax_rate, wacc, fx_rate, nr_years_avg_rev, nr_years_avg_op_margin))
-        result = cur.fetchone()
-        conn.commit()
-        return result if result is not None else (-1, -1)
-
-
-def compute_epv_ttm(conn, qfs_symbol, fx_rate, wacc=WACC, tax_rate=TAX_RATE):
-    query = """
-    WITH params AS (
-        SELECT
-            %s::text AS qfs_symbol,
-            %s::float AS tax_rate,
-            %s::float AS wacc
-    ),
-    fx AS (
-        SELECT %s::float AS rate  -- trading currency per 1 unit of reporting currency, see get_fx_rates()
-    ),
-    interim AS (
-        SELECT revenue, operating_income, period_end_date,
-               ROW_NUMBER() OVER (ORDER BY period_end_date DESC) AS rn
-        FROM quickfs_dj_incomestatementquarter, params
-        WHERE qfs_symbol_id = params.qfs_symbol
-    ),
-    freq AS (
-        -- rows per year: 4 for quarterly reporters, 2 for semi-annual reporters (gap between the two latest periods)
-        SELECT CASE
-                 WHEN (MAX(period_end_date) FILTER (WHERE rn = 1) - MAX(period_end_date) FILTER (WHERE rn = 2))
-                      BETWEEN 75 AND 105 THEN 4
-                 WHEN (MAX(period_end_date) FILTER (WHERE rn = 1) - MAX(period_end_date) FILTER (WHERE rn = 2))
-                      BETWEEN 165 AND 200 THEN 2
-               END AS n
-        FROM interim
-    ),
-    ttm_rows AS (
-        -- the interim periods covering the last 12 months; empty if they don't span about one year
-        SELECT i.*
-        FROM interim i, freq
-        WHERE i.rn <= freq.n
-          AND ((SELECT period_end_date FROM interim WHERE rn = 1)
-               - (SELECT period_end_date FROM interim WHERE rn = freq.n))
-              BETWEEN CASE freq.n WHEN 4 THEN 250 ELSE 150 END
-                  AND CASE freq.n WHEN 4 THEN 300 ELSE 200 END
-    ),
-    op_margin_data AS (
-        SELECT
-            COALESCE(SUM(operating_income) / NULLIF(SUM(revenue), 0), 0) AS avg_op_margin,
-            -- NULL (→ epv -1, "not computable") if no clean 12-month period exists; otherwise as before
-            CASE WHEN COUNT(*) = 0 THEN NULL ELSE COALESCE(SUM(revenue), 0) END * (SELECT rate FROM fx) AS revenue_ttm
-        FROM ttm_rows
-    ),
-    cash_debt AS (
-        SELECT
-            COALESCE(cash_and_equiv + st_investments, 0) * (SELECT rate FROM fx) AS cash_and_equiv,
-            COALESCE(st_debt + lt_debt, 0) * (SELECT rate FROM fx) AS debt
-        FROM quickfs_dj_balancesheetquarter, params
-        WHERE qfs_symbol_id = params.qfs_symbol
-          AND (qfs_symbol_id, period_end_date) IN (
-              SELECT qfs_symbol_id, MAX(period_end_date)
-              FROM quickfs_dj_balancesheetquarter, params
-              WHERE qfs_symbol_id = params.qfs_symbol
-              GROUP BY qfs_symbol_id
-          )
-    ),
-    shares_data AS (
-        SELECT 
-            COALESCE(shares_diluted, 0) AS shares_diluted
-        FROM quickfs_dj_incomestatementquarter, params
-        WHERE qfs_symbol_id = params.qfs_symbol
-          AND period_end_date = (
-              SELECT MAX(period_end_date)
-              FROM quickfs_dj_incomestatementquarter, params
-              WHERE qfs_symbol_id = params.qfs_symbol
-          )
-    )
-    SELECT
-    CASE
-        WHEN (SELECT shares_diluted FROM shares_data) > 0 THEN
-            COALESCE((
-                ((SELECT revenue_ttm * avg_op_margin FROM op_margin_data) * (1 - (SELECT tax_rate FROM params))) / (SELECT wacc FROM params)
-                + (SELECT cash_and_equiv FROM cash_debt) - (SELECT debt FROM cash_debt)
-            ) / (SELECT shares_diluted FROM shares_data), -1)
-        ELSE -1
-    END AS epv_equity,
-    COALESCE(
-        ((SELECT revenue_ttm * avg_op_margin FROM op_margin_data) * (1 - (SELECT tax_rate FROM params))) / (SELECT wacc FROM params)
-        + (SELECT cash_and_equiv FROM cash_debt) - (SELECT debt FROM cash_debt), -1
-    ) AS epv_business
-    FROM op_margin_data, cash_debt, shares_data;
-    """
-    with conn.cursor() as cur:
-        cur.execute(query, (qfs_symbol, tax_rate, wacc, fx_rate))
-        result = cur.fetchone()
-        conn.commit()
-        return result if result is not None else (-1, -1)
-
 def equity_val_penman(conn, qfs_symbol, fx_rate, nr_years_avg_rev=3, nr_years_avg_op_margin=3, wacc=WACC, tax_rate=TAX_RATE):
     """
     Computes the equity value of a company according to Stephan Penman's book
@@ -758,10 +584,6 @@ def update_prices(conn, qfs_symbols, valuation_date):
 VALUATION_COLUMNS = (
     'qfs_symbol_id',
     'valuation_date',
-    'epv_business',
-    'epv_per_share',
-    'epv_business_ttm',
-    'epv_per_share_ttm',
     'penman_equity',
     'penman_g',
     'penman_per_share',
@@ -775,26 +597,18 @@ VALUATION_COLUMNS = (
 
 def value_company(conn, qfs_symbol, industry, fx_rate):
     """All values of one company in the order of VALUATION_COLUMNS, without symbol and date."""
-    epv_business = epv_equity = epv_business_ttm = epv_equity_ttm = None
     equity_val_per_share = equity_val_total = implied_growth = rnoa = None
     equity_val_per_share_ttm = equity_val_total_ttm = implied_growth_ttm = rnoa_ttm = None
 
     # Without an exchange rate nothing can be compared with the price - everything stays NULL
-    if fx_rate is not None:
-        epv_equity, epv_business = compute_epv(conn, qfs_symbol, fx_rate)
-        epv_equity_ttm, epv_business_ttm = compute_epv_ttm(conn, qfs_symbol, fx_rate)
-        # Penman (and RNOA) not meaningful for financials - store NULL rather than a misleading value
-        if not is_financial_industry(industry):
-            equity_val_per_share, equity_val_total, implied_growth, rnoa = equity_val_penman(conn, qfs_symbol, fx_rate)
-            equity_val_per_share_ttm, equity_val_total_ttm, implied_growth_ttm, rnoa_ttm = equity_val_penman_ttm(conn, qfs_symbol, fx_rate)
+    # Penman (and RNOA) not meaningful for financials - store NULL rather than a misleading value
+    if fx_rate is not None and not is_financial_industry(industry):
+        equity_val_per_share, equity_val_total, implied_growth, rnoa = equity_val_penman(conn, qfs_symbol, fx_rate)
+        equity_val_per_share_ttm, equity_val_total_ttm, implied_growth_ttm, rnoa_ttm = equity_val_penman_ttm(conn, qfs_symbol, fx_rate)
 
     residual_earnings = compute_residual_earnings(conn, qfs_symbol, industry, fx_rate)
 
     return (
-        epv_business,
-        epv_equity,
-        epv_business_ttm,
-        epv_equity_ttm,
         equity_val_total,
         implied_growth,
         equity_val_per_share,

@@ -10,8 +10,6 @@ const preferredColumnOrder = [
   "Symbol",
   "Sector",
   "Price Today",
-  "EPV (TTM)",
-  "EPV",
   "Penman (TTM)",
   "Penman",
   "g (TTM)",
