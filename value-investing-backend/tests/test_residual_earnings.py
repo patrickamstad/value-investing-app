@@ -57,7 +57,7 @@ def test_both_methods_agree_if_debt_costs_exactly_r():
 @pytest.mark.parametrize("pe,passes", [(4.9, True), (5.1, False)])
 def test_equity_basis_at_50_percent_means_pe_of_5(pe, passes):
     r = mv.residual_earnings_from_inputs("equity", 1000.0, 333.0, 0.0, 0.0, 0.0, 1000.0 / pe, 0.0)
-    assert (r["residual_earnings_ttm"] >= r["residual_earnings_50_mos"]) is passes
+    assert (r["residual_earnings_ttm"] >= r["required_residual_earnings_50_mos"]) is passes
 
 
 @pytest.mark.parametrize("industry,basis", [
@@ -82,7 +82,7 @@ def test_basis_selects_the_method_and_comparison_uses_both():
 
 def test_missing_inputs_stay_empty():
     r = mv.residual_earnings_from_inputs("operating", None, 50.0, 100.0, 40.0, None, 8.0, 8.0)
-    assert r["residual_earnings_50_mos"] is None and r["residual_earnings_3y_avg"] is None
+    assert r["required_residual_earnings_50_mos"] is None and r["residual_earnings_3y_avg"] is None
     assert r["re_method_diff"] is None and r["re_methods_disagree"] is None
     assert r["residual_earnings_ttm"] == pytest.approx(20)
     assert set(mv.residual_earnings_from_inputs(None, *[1.0] * 7).values()) == {None}
@@ -191,7 +191,7 @@ def test_newest_noa_for_valuation_average_for_rnoa(conn):
     # 3y average = 200 -> NOPAT 150, last three years only
     assert v["residual_earnings_3y_avg"] == pytest.approx(150 - 100)
     # required: market cap 600
-    assert v["residual_earnings_50_mos"] == pytest.approx(0.1 * (1200 - 700))
+    assert v["required_residual_earnings_50_mos"] == pytest.approx(0.1 * (1200 - 700))
     assert v["residual_earnings_ttm_equity"] == pytest.approx(100 - 70)
 
 
@@ -214,8 +214,8 @@ def test_new_filter_equals_old_filter(conn):
         _company(conn, symbol=s, op_income=(op, op, op, op, 0))
         v = _values(conn, symbol=s)
         ratio = v["penman_per_share_ttm"] / 10.0
-        assert (v["residual_earnings_ttm"] >= v["residual_earnings_50_mos"]) == (ratio >= 1 / 0.5)
-        assert (v["residual_earnings_ttm"] >= v["residual_earnings_30_mos"]) == (ratio >= 1 / 0.7)
+        assert (v["residual_earnings_ttm"] >= v["required_residual_earnings_50_mos"]) == (ratio >= 1 / 0.5)
+        assert (v["residual_earnings_ttm"] >= v["required_residual_earnings_30_mos"]) == (ratio >= 1 / 0.7)
 
 
 def test_missing_quarter_is_not_a_year(conn):
@@ -230,7 +230,7 @@ def test_foreign_currency_converts_financials_but_not_the_price(conn):
     _insert(conn, "fxrate", from_currency="CNY", to_currency="USD", rate=0.15)
     v = _values(conn)
     assert v["residual_earnings_ttm"] == pytest.approx(0.15 * 5)
-    assert v["residual_earnings_50_mos"] == pytest.approx(0.1 * (1200 - 0.15 * 700))
+    assert v["required_residual_earnings_50_mos"] == pytest.approx(0.1 * (1200 - 0.15 * 700))
     assert v["penman_equity_ttm"] == pytest.approx(0.15 * 750)
 
 
@@ -263,5 +263,5 @@ def test_second_run_on_the_same_day_replaces_the_first(conn):
         mv.save_valuations(conn, [row])
         mv.update_prices(conn, ["X.US"], "2026-12-24")
     with conn.cursor() as cur:
-        cur.execute("SELECT price, residual_earnings_50_mos FROM quickfs_dj_valuation")
+        cur.execute("SELECT price, required_residual_earnings_50_mos FROM quickfs_dj_valuation")
         assert cur.fetchall() == [(12.0, pytest.approx(0.1 * (1440 - 700)))]

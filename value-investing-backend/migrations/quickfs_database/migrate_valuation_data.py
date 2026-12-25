@@ -6,8 +6,8 @@ load_dotenv()
 
 WACC = 0.1        # required return r
 TAX_RATE = 0.25   # fixed tax rate for all companies
-MOS_HIGH = 0.5    # margin of safety for residual_earnings_50_mos
-MOS_LOW = 0.3     # margin of safety for residual_earnings_30_mos
+MOS_HIGH = 0.5    # margin of safety for required_residual_earnings_50_mos
+MOS_LOW = 0.3     # margin of safety for required_residual_earnings_30_mos
 
 
 def get_fx_rates(conn):
@@ -154,7 +154,7 @@ def equity_val_penman(conn, qfs_symbol, fx_rate, nr_years_avg_rev=3, nr_years_av
         --   X = (1+wacc)(market_cap - b0) - RE ,  g = wacc - RE / X
         -- A solution with g < wacc exists only if RE and X have the same sign (negative g shrinks the continuing
         -- value towards 0 but never changes its sign). Otherwise implied growth is undefined → NULL
-        -- (previously -0.01 or a value above wacc). See penman_core/SPEC.md §6.
+        -- (previously -0.01 or a value above wacc).
         SELECT
             CASE
                 WHEN residual_earnings / NULLIF((1+wacc) * (mc.market_cap - b0) - residual_earnings, 0) > 0
@@ -309,7 +309,7 @@ def equity_val_penman_ttm(conn, qfs_symbol, fx_rate, wacc=WACC, tax_rate=TAX_RAT
         --   X = (1+wacc)(market_cap - b0) - RE ,  g = wacc - RE / X
         -- A solution with g < wacc exists only if RE and X have the same sign (negative g shrinks the continuing
         -- value towards 0 but never changes its sign). Otherwise implied growth is undefined → NULL
-        -- (previously -0.01 or a value above wacc). See penman_core/SPEC.md §6.
+        -- (previously -0.01 or a value above wacc).
         SELECT
             CASE
                 WHEN residual_earnings / NULLIF((1+wacc) * (mc.market_cap - b0) - residual_earnings, 0) > 0
@@ -434,10 +434,11 @@ def actual_residual_earnings_equity(net_income, b0, r=WACC):
     return net_income - r * b0
 
 
+# required_*: calculated backwards from the price (what must be earned). Without prefix: actually achieved.
 RESIDUAL_EARNINGS_COLUMNS = (
     'valuation_basis',
-    'residual_earnings_50_mos',
-    'residual_earnings_30_mos',
+    'required_residual_earnings_50_mos',
+    'required_residual_earnings_30_mos',
     'residual_earnings_ttm',
     'residual_earnings_3y_avg',
     'residual_earnings_ttm_operating',
@@ -462,8 +463,8 @@ def residual_earnings_from_inputs(basis, market_cap, b0, noa0, op_income_ttm, op
     ttm_operating = actual_residual_earnings_operating(op_income_ttm, noa0)
     ttm_equity = actual_residual_earnings_equity(net_income_ttm, b0)
 
-    result['residual_earnings_50_mos'] = required_50
-    result['residual_earnings_30_mos'] = required_residual_earnings(market_cap, b0, MOS_LOW)
+    result['required_residual_earnings_50_mos'] = required_50
+    result['required_residual_earnings_30_mos'] = required_residual_earnings(market_cap, b0, MOS_LOW)
     if basis == 'equity':
         result['residual_earnings_ttm'] = ttm_equity
         result['residual_earnings_3y_avg'] = actual_residual_earnings_equity(net_income_3y, b0)
