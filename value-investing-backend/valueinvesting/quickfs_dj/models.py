@@ -67,9 +67,10 @@ class Valuation(models.Model):
     price = models.FloatField(null=True, blank=True)
 
     # Residual earnings: definitions and formulas in migrations/quickfs_database/migrate_valuation_data.py
+    # required_*: calculated backwards from the price (what must be earned). Without prefix: actually achieved.
     valuation_basis = models.CharField(max_length=20, null=True, blank=True)  # operating / equity
-    residual_earnings_50_mos = models.FloatField(null=True, blank=True)
-    residual_earnings_30_mos = models.FloatField(null=True, blank=True)
+    required_residual_earnings_50_mos = models.FloatField(null=True, blank=True)
+    required_residual_earnings_30_mos = models.FloatField(null=True, blank=True)
     residual_earnings_ttm = models.FloatField(null=True, blank=True)
     residual_earnings_3y_avg = models.FloatField(null=True, blank=True)
     residual_earnings_ttm_operating = models.FloatField(null=True, blank=True)
@@ -1238,13 +1239,14 @@ class ScreenerData(models.Model):
     price = models.FloatField(null=True, blank=True)
 
     # Residual earnings: definitions and formulas in migrations/quickfs_database/migrate_valuation_data.py
+    # required_*: calculated backwards from the price (what must be earned). Without prefix: actually achieved.
     valuation_basis = models.CharField(max_length=20, null=True, blank=True, verbose_name="Valuation Basis")  # operating / equity
-    residual_earnings_50_mos = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings Required (50 MoS)")
-    residual_earnings_30_mos = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings Required (30 MoS)")
-    residual_earnings_ttm = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings TTM")
-    residual_earnings_3y_avg = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings 3Y Avg")
-    residual_earnings_ttm_operating = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings TTM (operating method)")
-    residual_earnings_ttm_equity = models.FloatField(null=True, blank=True, verbose_name="Residual Earnings TTM (equity method)")
+    required_residual_earnings_50_mos = models.FloatField(null=True, blank=True, verbose_name="Required Residual Earnings (50% MoS)")
+    required_residual_earnings_30_mos = models.FloatField(null=True, blank=True, verbose_name="Required Residual Earnings (30% MoS)")
+    residual_earnings_ttm = models.FloatField(null=True, blank=True, verbose_name="Actual Residual Earnings (TTM)")
+    residual_earnings_3y_avg = models.FloatField(null=True, blank=True, verbose_name="Actual Residual Earnings (3Y Avg)")
+    residual_earnings_ttm_operating = models.FloatField(null=True, blank=True, verbose_name="Actual Residual Earnings (TTM, operating method)")
+    residual_earnings_ttm_equity = models.FloatField(null=True, blank=True, verbose_name="Actual Residual Earnings (TTM, equity method)")
     re_method_diff = models.FloatField(null=True, blank=True, verbose_name="RE Method Difference (share of market cap)")
     re_methods_disagree = models.IntegerField(null=True, blank=True, verbose_name="RE Methods Disagree (1 = yes)")  # 1 / 0
 
@@ -1583,8 +1585,8 @@ class ScreenerData(models.Model):
     'rnoa_ttm': 'valuation',
     'price': 'valuation',
     'valuation_basis': 'valuation',
-    'residual_earnings_50_mos': 'valuation',
-    'residual_earnings_30_mos': 'valuation',
+    'required_residual_earnings_50_mos': 'valuation',
+    'required_residual_earnings_30_mos': 'valuation',
     'residual_earnings_ttm': 'valuation',
     'residual_earnings_3y_avg': 'valuation',
     'residual_earnings_ttm_operating': 'valuation',
