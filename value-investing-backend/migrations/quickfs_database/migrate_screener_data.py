@@ -5,6 +5,7 @@ from dateutil.relativedelta import relativedelta
 import os
 import re
 from dotenv import load_dotenv
+from main_listing import hidden_listings
 load_dotenv()
 # -----------------------------
 # Configuration
@@ -16,6 +17,10 @@ BATCH_SIZE = 200
 
 # Thai depositary receipts (DRs): the ticker ends in a 2-digit issuer code (AAPL01, BKNG80, ORCL01).
 THAI_DR_TICKER = re.compile(r'\d{2}$')
+# Brazilian depositary receipts (BDRs): 4 characters + 31..39 (E2NP34, AAPL34). Brazilian shares end in 3-8 or 11.
+BRAZILIAN_DR_TICKER = re.compile(r'^[A-Z0-9]{4}3[1-9]$')
+# Canadian depositary receipts (CDRs): only recognisable by the name ("Rheinmetall CDR (CAD Hedged)")
+CANADIAN_DR_NAME = re.compile(r'\bCDRs?\b')
 
 
 def exclusion_reason(comp, reporting_currency):
@@ -28,6 +33,7 @@ def exclusion_reason(comp, reporting_currency):
     - Thai DRs: one DR is a fraction of an underlying share (ORCL01.BK trades at 3 THB), so per-share
       values computed from the underlying's share count are off by the DR ratio. The non-THB reporting
       currency check keeps Thai companies whose ticker happens to end in digits (ATP30, B52, S11, SMD100).
+    - Brazilian and Canadian DRs: also a fraction of a share, and the provider does not give the ratio.
     """
     if comp.get('company_type') == 'Preferred Stock':
         return 'preferred stock'
@@ -35,6 +41,10 @@ def exclusion_reason(comp, reporting_currency):
             and THAI_DR_TICKER.search(comp.get('ticker') or '')
             and reporting_currency != 'THB'):
         return 'thai depositary receipt'
+    if comp.get('exchange') == 'SA' and BRAZILIAN_DR_TICKER.match(comp.get('ticker') or ''):
+        return 'brazilian depositary receipt'
+    if comp.get('exchange') in ('NEO', 'TO') and CANADIAN_DR_NAME.search(comp.get('name') or ''):
+        return 'canadian depositary receipt'
     return None
 
 
@@ -478,6 +488,25 @@ def map_columns(row, table_name, fx_rate=1.0):
         #     print(f"Warning: No mapping for column '{col}', table: {table_name}")
     return mapped_row
 
+def fetch_annual_reports(cur):
+    """
+    Identifies the reports behind each listing: {symbol: {(currency, date, revenue, net income, total assets), ...}}
+    for the last 3 years. EODHD's numbers differ slightly between listings of the same company, mostly in the
+    newest year (Rémy Cointreau: net income 78.6M in Paris, 78.7M for the ADR), so they are rounded to 4 digits and
+    one common year is enough. Years without one of the numbers, and tiny companies, are left out.
+    """
+    cur.execute("""
+        SELECT i.qfs_symbol_id, i.reporting_currency, i.period_end_date, i.revenue, i.net_income, b.total_assets
+        FROM quickfs_dj_incomestatementannual i
+        JOIN quickfs_dj_balancesheetannual b USING (qfs_symbol_id, period_end_date)
+        WHERE i.period_end_date > %s AND i.reporting_currency IS NOT NULL
+          AND i.revenue <> 0 AND i.net_income <> 0 AND b.total_assets > 1000000
+    """, (date.today() - relativedelta(years=4),))
+    reports = {}
+    for symbol, currency, period, *values in cur.fetchall():
+        reports.setdefault(symbol, set()).add((currency, period, *(f"{v:.3e}" for v in values)))
+    return reports
+
 # -----------------------------
 # Main script
 # -----------------------------
@@ -517,8 +546,12 @@ def main():
     cur.execute("SELECT from_currency, to_currency, rate FROM quickfs_dj_fxrate;")
     fx_rates = {(r['from_currency'], r['to_currency']): r['rate'] for r in cur.fetchall()}
 
+    print("Fetching annual reports to match listings of the same company...")
+    annual_reports = fetch_annual_reports(cur)
+
     screener_data_list = []
-    excluded_symbols = []
+    listings = []  # same companies as screener_data_list, with what is needed to find the main listing
+    excluded = outdated = 0
 
     print("Building denormalized screener data...")
     for comp in companies:
@@ -532,9 +565,9 @@ def main():
                                                balance_sheet_quarter.get(qfs_symbol), cash_flow_annual.get(qfs_symbol))
              if s and s.get('reporting_currency')), None)
 
-        # Preferred shares and Thai DRs are not screenable - see exclusion_reason
+        # Preferred shares and some depositary receipts are not screenable - see exclusion_reason
         if exclusion_reason(comp, reporting_currency):
-            excluded_symbols.append(qfs_symbol)
+            excluded += 1
             continue
 
         # Skip if the most recent quarterly filing is older than 8 months. Originally
@@ -545,6 +578,7 @@ def main():
         # instead, which the live EODHD pipeline actually populates every run.
         bs_q = balance_sheet_quarter.get(qfs_symbol)
         if not bs_q or bs_q['period_end_date'] < CUTOFF_DATE:
+            outdated += 1
             continue
 
         # Determine the FX factor to convert this company's fundamentals (filed in
@@ -589,15 +623,29 @@ def main():
 
         screener_data_list.append(row)
 
-    # The insert below is an upsert, so rows written by earlier runs for excluded listings would survive.
-    # Remove them from the screener table only (ScreenerData is derived; source tables are untouched).
-    print(f"Excluding {len(excluded_symbols)} preferred shares / Thai DRs from screenerdata...")
-    cur.execute("DELETE FROM quickfs_dj_screenerdata WHERE qfs_symbol_id = ANY(%s);", (excluded_symbols,))
-    conn.commit()
+        listings.append({
+            **{k: comp.get(k) for k in ('qfs_symbol', 'ticker', 'exchange', 'venue', 'primary_ticker', 'isin', 'name')},
+            'has_price': bool(comp.get('last_close_price')),
+            'reports': annual_reports.get(qfs_symbol, ()),
+        })
 
     if not screener_data_list:
         print("No data to insert. Exiting.")
         return
+
+    # One listing per company. Only listings that made it this far are compared, so a company never
+    # disappears because its main listing is missing or outdated.
+    hidden = hidden_listings(listings)
+    screener_data_list = [r for r in screener_data_list if r['qfs_symbol_id'] not in hidden]
+    print(f"Not in the screener: {outdated} without a balance sheet of the last 8 months, "
+          f"{excluded} preferred shares / depositary receipts, {len(hidden)} secondary listings")
+
+    # The insert below is an upsert, so rows of earlier runs would survive with old prices and values.
+    # Remove every row that is not written now, in the same transaction as the insert. Only the screener
+    # table is changed (ScreenerData is derived); companies and statements are untouched.
+    cur.execute("DELETE FROM quickfs_dj_screenerdata WHERE qfs_symbol_id <> ALL(%s);",
+                ([r['qfs_symbol_id'] for r in screener_data_list],))
+    print(f"Deleted {cur.rowcount} old rows from screenerdata")
 
     print(f"Inserting/updating {len(screener_data_list)} records into screenerdata...")
 

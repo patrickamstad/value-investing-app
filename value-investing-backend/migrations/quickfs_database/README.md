@@ -19,6 +19,8 @@ python main.py                    # default, reads eodhd-fundamentals/
 
 Built daily by `download_eodhd_bulk.py`. Uses the EODHD bulk endpoint: 100 credits per request, 500 companies returned. With 100K daily credits that covers 500K companies per day — enough to refresh every exchange in a single run.
 
+The code `US` returns only NYSE, NASDAQ and AMEX. Over-the-counter stocks have their own codes (`US_OTC_CODES`) and are saved as `.US`.
+
 **Limitation:** bulk data is truncated to the last 4 annual and 4 quarterly periods. The historical S3 files are never touched.
 
 ```bash
@@ -50,6 +52,18 @@ Both download scripts track progress in a local text file (one completed exchang
 |---|---|
 | `download_eodhd_data.py` | `download_progress.txt` |
 | `download_eodhd_bulk.py` | `bulk_download_progress.txt` |
+
+---
+
+## What is in the screener
+
+`migrate_screener_data.py` rewrites the screener table completely in each run. Left out are:
+
+- companies without a balance sheet of the last 8 months
+- preferred shares, and Thai, Brazilian and Canadian depositary receipts (`exclusion_reason`)
+- second listings of a company that is already in it (`main_listing.py`): NYSE / NASDAQ first, otherwise the home exchange
+
+Companies and statements stay in the database.
 
 ---
 
