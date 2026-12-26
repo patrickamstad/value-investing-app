@@ -1,4 +1,4 @@
-import psycopg2, os
+import psycopg2, os, time
 from datetime import datetime, date
 from psycopg2.extras import execute_values
 from dotenv import load_dotenv
@@ -8,6 +8,8 @@ WACC = 0.1        # required return r
 TAX_RATE = 0.25   # fixed tax rate for all companies
 MOS_HIGH = 0.5    # margin of safety for required_residual_earnings_50_mos
 MOS_LOW = 0.3     # margin of safety for required_residual_earnings_30_mos
+BATCH_SIZE = 1000        # companies per save
+MAX_FAILED_SHARE = 0.01  # the job fails if a larger share of the companies cannot be valued
 
 
 def get_fx_rates(conn):
@@ -636,34 +638,55 @@ def save_valuations(conn, rows):
     conn.commit()
 
 
+def value_companies(conn, industries, fx_rates, valuation_date):
+    """
+    Values all companies and saves them batch by batch, so that a stopped run keeps what it has done so far.
+    A company whose numbers cannot be calculated is reported and skipped. A lost connection still stops the run.
+    Returns the symbols of the skipped companies.
+    """
+    qfs_symbols = list(industries)
+    failed = []
+    start = time.monotonic()
+
+    for i in range(0, len(qfs_symbols), BATCH_SIZE):
+        rows = []
+        for qfs_symbol in qfs_symbols[i:i + BATCH_SIZE]:
+            try:
+                rows.append((qfs_symbol, valuation_date)
+                            + value_company(conn, qfs_symbol, industries[qfs_symbol], fx_rates.get(qfs_symbol)))
+            except (psycopg2.DataError, ArithmeticError) as e:
+                failed.append(qfs_symbol)
+                print(f'[SKIPPED] {qfs_symbol}: {type(e).__name__}: {str(e).strip()}')
+        if rows:
+            save_valuations(conn, rows)
+            update_prices(conn, [row[0] for row in rows], valuation_date)
+        print(f'valued {min(i + BATCH_SIZE, len(qfs_symbols))} of {len(qfs_symbols)} companies, '
+              f'{time.monotonic() - start:.0f} seconds')
+    return failed
+
+
 def main():
     conn = psycopg2.connect(host=os.environ['DB_HOST'], database=os.environ['POSTGRES_DB'], user=os.environ['POSTGRES_USER'], password=os.environ['POSTGRES_PASSWORD'], port=os.environ['DB_PORT'])
+    # Every statement stands alone. Saves two round trips (BEGIN, COMMIT) per query, and an error in one
+    # company does not affect the next one.
+    conn.autocommit = True
 
     print('START MIGRATE_VALUATION_DATA')
     try:
         with conn.cursor() as cur:
             cur.execute("SELECT qfs_symbol, industry FROM quickfs_dj_tradedcompanies WHERE has_new_financials = true;")
             industries = dict(cur.fetchall())
-        qfs_symbols = list(industries)
         fx_rates = get_fx_rates(conn)
 
-        missing_fx = [s for s in qfs_symbols if fx_rates.get(s) is None]
-        print(f'[FX] {len(missing_fx)} of {len(qfs_symbols)} companies without currency or exchange rate, '
+        missing_fx = [s for s in industries if fx_rates.get(s) is None]
+        print(f'[FX] {len(missing_fx)} of {len(industries)} companies without currency or exchange rate, '
               f'valuation left empty. First ones: {missing_fx[:20]}')
 
-        today = datetime.today().strftime('%Y-%m-%d')
-        valuation_data = [
-            (qfs_symbol, today) + value_company(conn, qfs_symbol, industries[qfs_symbol], fx_rates.get(qfs_symbol))
-            for qfs_symbol in qfs_symbols
-        ]
-
-        print('start insert query: ')
-        if valuation_data:
-            save_valuations(conn, valuation_data)
-
-        #update price in valuation model
-        print('start update prices')
-        update_prices(conn, qfs_symbols, today)
+        failed = value_companies(conn, industries, fx_rates, datetime.today().strftime('%Y-%m-%d'))
+        print(f'DONE MIGRATE_VALUATION_DATA, {len(failed)} companies skipped')
+        # A few bad data sets are normal, many mean that something is broken: stop the chain
+        if len(failed) > MAX_FAILED_SHARE * len(industries):
+            raise RuntimeError(f'{len(failed)} of {len(industries)} companies could not be valued')
     finally:
         conn.close()
 
