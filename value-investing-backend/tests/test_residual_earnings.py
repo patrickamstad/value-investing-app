@@ -80,6 +80,16 @@ def test_basis_selects_the_method_and_comparison_uses_both():
         assert r["re_methods_disagree"] == 1
 
 
+def test_equity_value_lexin_by_hand():
+    # LX.US 2026-12-25: B0 = 1710.1M, 165.49M shares, RE 3y average = 18.42M, RE ttm = -183.58M
+    per_share, total = mv.equity_value_from_residual_earnings(1710.098 * M, 18.424 * M, 165.49 * M)
+    assert (per_share, total) == (pytest.approx(11.447, rel=1e-3), pytest.approx(1894.34 * M, rel=1e-3))
+    assert mv.equity_value_from_residual_earnings(1710.098 * M, -183.58 * M, 165.49 * M)[0] < 0
+    assert mv.equity_value_from_residual_earnings(None, 1.0, 1.0) == (None, None)
+    assert mv.equity_value_from_residual_earnings(100.0, None, 1.0) == (None, None)
+    assert mv.equity_value_from_residual_earnings(100.0, 1.0, None) == (None, pytest.approx(110.0))
+
+
 def test_missing_inputs_stay_empty():
     r = mv.residual_earnings_from_inputs("operating", None, 50.0, 100.0, 40.0, None, 8.0, 8.0)
     assert r["required_residual_earnings_50_mos"] is None and r["residual_earnings_3y_avg"] is None
@@ -247,10 +257,26 @@ def test_credit_services_and_banks(conn):
     v = _values(conn, "C.US", "Credit Services")
     assert v["residual_earnings_ttm"] == v["residual_earnings_ttm_equity"] == pytest.approx(30)
     assert v["residual_earnings_3y_avg"] == pytest.approx(80 - 70)
-    assert v["penman_equity"] is None and v["rnoa"] is None
+    # value = B0 + RE / r, 60 shares; RNOA and implied growth stay empty
+    assert v["penman_equity_ttm"] == pytest.approx(700 + 30 / 0.1)
+    assert v["penman_equity"] == pytest.approx(700 + 10 / 0.1)
+    assert v["penman_per_share_ttm"] == pytest.approx(1000 / 60)
+    assert v["penman_per_share"] == pytest.approx(800 / 60)
+    assert all(v[c] is None for c in ("rnoa", "rnoa_ttm", "penman_g", "penman_g_ttm"))
     _company(conn, symbol="B.US", industry="Banks - Regional")
     v = _values(conn, "B.US", "Banks - Regional")
-    assert all(v[c] is None for c in mv.RESIDUAL_EARNINGS_COLUMNS)
+    assert set(v.values()) == {None}
+
+
+def test_credit_services_filter_and_currency(conn):
+    """Same rule as for all other companies: RE >= RE_required  <=>  value per share / price >= 1 / (1 - MoS)."""
+    _insert(conn, "fxrate", from_currency="CNY", to_currency="USD", rate=0.15)
+    for symbol, reporting, rate in (("U.US", "USD", 1.0), ("F.US", "CNY", 0.15)):
+        _company(conn, symbol=symbol, industry="Credit Services", reporting=reporting)
+        v = _values(conn, symbol, "Credit Services")
+        assert v["penman_per_share_ttm"] == pytest.approx(rate * 1000 / 60)
+        assert ((v["residual_earnings_ttm"] >= v["required_residual_earnings_30_mos"])
+                == (v["penman_per_share_ttm"] / 10.0 >= 1 / 0.7))
 
 
 def test_second_run_on_the_same_day_replaces_the_first(conn):
