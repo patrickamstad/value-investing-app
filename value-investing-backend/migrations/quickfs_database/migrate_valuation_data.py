@@ -436,6 +436,17 @@ def actual_residual_earnings_equity(net_income, b0, r=WACC):
     return net_income - r * b0
 
 
+def equity_value_from_residual_earnings(b0, residual_earnings, shares, r=WACC):
+    """
+    (value per share, total value) with V = B0 + RE/r. Used for the equity basis (Credit Services), where
+    equity_val_penman does not apply. A negative value is stored as it is, like for all other companies.
+    """
+    if b0 is None or residual_earnings is None:
+        return None, None
+    total = b0 + residual_earnings / r
+    return (total / shares if shares and shares > 0 else None), total
+
+
 # required_*: calculated backwards from the price (what must be earned). Without prefix: actually achieved.
 RESIDUAL_EARNINGS_COLUMNS = (
     'valuation_basis',
@@ -485,10 +496,13 @@ def residual_earnings_from_inputs(basis, market_cap, b0, noa0, op_income_ttm, op
 
 
 def compute_residual_earnings(conn, qfs_symbol, industry, fx_rate):
-    """Reads the inputs of one company, converts them to trading currency and applies the formulas above."""
+    """
+    Reads the inputs of one company, converts them to trading currency and applies the formulas above.
+    Returns (dict with RESIDUAL_EARNINGS_COLUMNS, B0, diluted shares).
+    """
     basis = valuation_basis(industry)
     if basis is None or fx_rate is None:
-        return residual_earnings_from_inputs(basis, *[None] * 7)
+        return residual_earnings_from_inputs(basis, *[None] * 7), None, None
 
     query = """
     WITH params AS (
@@ -550,6 +564,7 @@ def compute_residual_earnings(conn, qfs_symbol, industry, fx_rate):
     SELECT
         (SELECT tc.last_close_price FROM quickfs_dj_tradedcompanies tc, params WHERE tc.qfs_symbol = params.qfs_symbol)
             * (SELECT shares_diluted FROM interim WHERE rn = 1) AS market_cap,
+        (SELECT shares_diluted FROM interim WHERE rn = 1),
         (SELECT b0 FROM balance),
         (SELECT noa0 FROM balance),
         (SELECT operating_income FROM ttm),
@@ -559,13 +574,13 @@ def compute_residual_earnings(conn, qfs_symbol, industry, fx_rate):
     """
     with conn.cursor() as cur:
         cur.execute(query, (qfs_symbol,))
-        market_cap, *reported = cur.fetchone()
+        market_cap, shares, *reported = cur.fetchone()
     conn.commit()
 
     # shares must be known, as for penman_per_share. The price is already in trading currency.
     market_cap = market_cap or None
-    return residual_earnings_from_inputs(
-        basis, market_cap, *[v * fx_rate if v is not None else None for v in reported])
+    converted = [v * fx_rate if v is not None else None for v in reported]
+    return residual_earnings_from_inputs(basis, market_cap, *converted), converted[0], shares
 
 
 def update_prices(conn, qfs_symbols, valuation_date):
@@ -604,12 +619,19 @@ def value_company(conn, qfs_symbol, industry, fx_rate):
     equity_val_per_share_ttm = equity_val_total_ttm = implied_growth_ttm = rnoa_ttm = None
 
     # Without an exchange rate nothing can be compared with the price - everything stays NULL
-    # Penman (and RNOA) not meaningful for financials - store NULL rather than a misleading value
+    # The operating model (and RNOA) is not meaningful for financials - store NULL rather than a misleading value
     if fx_rate is not None and not is_financial_industry(industry):
         equity_val_per_share, equity_val_total, implied_growth, rnoa = equity_val_penman(conn, qfs_symbol, fx_rate)
         equity_val_per_share_ttm, equity_val_total_ttm, implied_growth_ttm, rnoa_ttm = equity_val_penman_ttm(conn, qfs_symbol, fx_rate)
 
-    residual_earnings = compute_residual_earnings(conn, qfs_symbol, industry, fx_rate)
+    residual_earnings, b0, shares = compute_residual_earnings(conn, qfs_symbol, industry, fx_rate)
+
+    # Credit Services: value from net income and book value. RNOA and implied growth stay NULL.
+    if residual_earnings['valuation_basis'] == 'equity':
+        equity_val_per_share, equity_val_total = equity_value_from_residual_earnings(
+            b0, residual_earnings['residual_earnings_3y_avg'], shares)
+        equity_val_per_share_ttm, equity_val_total_ttm = equity_value_from_residual_earnings(
+            b0, residual_earnings['residual_earnings_ttm'], shares)
 
     return (
         equity_val_total,
