@@ -21,6 +21,11 @@ BASE_URL = "https://eodhd.com/api"
 MAX_RETRIES = 3
 RETRY_BACKOFF = 10  # seconds; multiplied by attempt number (10s, 20s, 30s)
 
+# The bulk endpoint returns only NYSE, NASDAQ and AMEX stocks for "US". The over-the-counter stocks have
+# their own codes, which are missing in the exchange list. Their symbols still end in .US (CNSWY.US), so
+# they are saved as US.
+US_OTC_CODES = ["PINK", "OTCQX", "OTCQB", "OTCGREY", "OTCCE", "OTCMKTS", "OTCBB", "OTCPK"]
+
 log_dir = Path(__file__).parent / "logs"
 log_dir.mkdir(exist_ok=True)
 
@@ -158,11 +163,13 @@ def _fetch_bulk_page(exchange_code: str, offset: int) -> list[dict]:
     raise requests.HTTPError(f"[{exchange_code}] offset={offset}: failed after {MAX_RETRIES} retries")
 
 
-def process_exchange(exchange_code: str) -> tuple[int, int]:
+def process_exchange(exchange_code: str, save_as: str | None = None) -> tuple[int, int]:
     """
     Fetch all companies for one exchange via paginated bulk endpoint,
     normalize, and save each to S3. Returns (companies_saved, api_calls_used).
+    save_as: exchange of the symbol, if it differs from the code to download (PINK -> US).
     """
+    save_as = save_as or exchange_code
     offset = 0
     total_saved = 0
     api_calls = 0
@@ -183,12 +190,12 @@ def process_exchange(exchange_code: str) -> tuple[int, int]:
             code = company.get("General", {}).get("Code")
             if not code:
                 continue
-            ticker_exchange = f"{code}.{exchange_code}"
+            ticker_exchange = f"{code}.{save_as}"
             try:
                 normalized = normalize_company(company)
                 s3.put_object(
                     Bucket=S3_BUCKET,
-                    Key=_s3_key(exchange_code, ticker_exchange),
+                    Key=_s3_key(save_as, ticker_exchange),
                     Body=json.dumps(normalized),
                     ContentType="application/json",
                 )
@@ -218,14 +225,14 @@ if __name__ == "__main__":
     total_companies = 0
     total_api_calls = 0
 
-    for exchange in exchanges:
-        code = exchange.get("Code", "")
-        if not code:
-            continue
-        name = exchange.get("Name", code)
+    downloads = [(e["Code"], e.get("Name", e["Code"]), e["Code"]) for e in exchanges if e.get("Code")]
+    listed = {code for code, _, _ in downloads}
+    downloads += [(code, "US over-the-counter", "US") for code in US_OTC_CODES if code not in listed]
+
+    for code, name, save_as in downloads:
         logging.info(f"[{code}] {name} — starting bulk download...")
         try:
-            count, calls = process_exchange(code)
+            count, calls = process_exchange(code, save_as)
             total_companies += count
             total_api_calls += calls
             logging.info(f"[{code}] done — {count} companies, {calls} API calls (~{calls * 100} credits)")

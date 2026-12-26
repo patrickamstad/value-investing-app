@@ -44,6 +44,9 @@ S3_BUCKET    = os.environ["S3_BUCKET_NAME"]
 S3_PREFIX_HISTORICAL = "eodhd-fundamentals"
 S3_PREFIX_BULK       = "eodhd-fundamentals-bulk"
 
+# columns of TradedCompanies that are refreshed for companies that already exist
+LISTING_COLUMNS = ["primary_ticker", "isin", "venue"]
+
 # ── Logging ────────────────────────────────────────────────────────────────────
 log_dir = Path(__file__).parent / "logs"
 log_dir.mkdir(exist_ok=True)
@@ -314,7 +317,8 @@ def flush_batch(conn, batch: dict, registry: dict) -> None:
             conflict_columns=CONFLICT_COLUMNS[key],
             cols_inserted_rows="qfs_symbol" if key == "companies" else "qfs_symbol_id",
             # statements: upsert, so restated / backfilled EODHD values replace what is stored
-            update_columns=None if key == "companies" else list(df.columns),
+            # companies: existing rows only get the listing information
+            update_columns=LISTING_COLUMNS if key == "companies" else list(df.columns),
         )
         if key in ("income_annual", "income_quarter"):
             _update_shares_from_staging(conn, staging, target)

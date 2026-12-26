@@ -17,6 +17,10 @@ class TradedCompanies(models.Model):
     industry = models.CharField(max_length=300, null=True, blank=True, verbose_name="Industry")
     has_new_financials = models.BooleanField(null=True, blank=True, default=True)
     last_close_price = models.FloatField(null=True, blank=True)
+    # from EODHD, used to keep one listing per company in the screener (see main_listing.py)
+    primary_ticker = models.CharField(max_length=30, null=True, blank=True)  # e.g. ESEA.US for 2LE1.F
+    isin = models.CharField(max_length=30, null=True, blank=True)
+    venue = models.CharField(max_length=30, null=True, blank=True)  # NYSE, NASDAQ, PINK, ... (exchange is US for all)
 
     column_metadata = {
         'qfs_symbol' : 'comp',

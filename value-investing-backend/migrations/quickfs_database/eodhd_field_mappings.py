@@ -192,6 +192,10 @@ def transform_traded_company(general: dict, exchange_code: str) -> dict:
         "company_type": general.get("Type"),
         "currency":     general.get("CurrencyCode"),
         "industry":     general.get("Industry"),
+        # used to keep one listing per company in the screener, see main_listing.py
+        "primary_ticker": general.get("PrimaryTicker") or None,
+        "isin":           general.get("ISIN") or None,
+        "venue":          general.get("Exchange") or None,
         # has_new_financials defaults to True in the model
         # last_close_price is populated separately by migrate_close_prices.py
     }
