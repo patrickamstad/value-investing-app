@@ -265,3 +265,37 @@ def test_second_run_on_the_same_day_replaces_the_first(conn):
     with conn.cursor() as cur:
         cur.execute("SELECT price, required_residual_earnings_50_mos FROM quickfs_dj_valuation")
         assert cur.fetchall() == [(12.0, pytest.approx(0.1 * (1440 - 700)))]
+
+
+def test_one_bad_company_does_not_stop_the_job(conn, capsys):
+    conn.autocommit = True
+    _company(conn, symbol="A.US")
+    _company(conn, symbol="BAD.US", noa=(1e308, 1e308, 1, 1, 1e308), op_income=(1e308,) * 5)
+    _company(conn, symbol="C.US")
+    industries = dict.fromkeys(("A.US", "BAD.US", "C.US"), "Software")
+    failed = mv.value_companies(conn, industries, mv.get_fx_rates(conn), "2026-12-24")
+    assert failed == ["BAD.US"]
+    assert "[SKIPPED] BAD.US" in capsys.readouterr().out
+    with conn.cursor() as cur:
+        cur.execute("SELECT qfs_symbol_id, price FROM quickfs_dj_valuation ORDER BY 1")
+        assert cur.fetchall() == [("A.US", 10.0), ("C.US", 10.0)]
+
+
+def test_batches_are_saved_as_they_are_done(conn, monkeypatch):
+    conn.autocommit = True
+    monkeypatch.setattr(mv, "BATCH_SIZE", 1)
+    _company(conn, symbol="A.US")
+    _company(conn, symbol="B.US")
+    original = mv.value_company
+
+    def killed_at_second(c, symbol, *args):
+        if symbol == "B.US":
+            raise RuntimeError("stopped")
+        return original(c, symbol, *args)
+
+    monkeypatch.setattr(mv, "value_company", killed_at_second)
+    with pytest.raises(RuntimeError):
+        mv.value_companies(conn, dict.fromkeys(("A.US", "B.US"), "Software"), mv.get_fx_rates(conn), "2026-12-24")
+    with conn.cursor() as cur:
+        cur.execute("SELECT qfs_symbol_id FROM quickfs_dj_valuation")
+        assert cur.fetchall() == [("A.US",)]

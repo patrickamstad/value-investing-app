@@ -28,4 +28,6 @@ COPY . .
 
 #ENTRYPOINT ["sh", "./migrate_quickfs_db_prd.sh"]
 
-CMD ["sh", "-c", "python download_eodhd_bulk.py && python main.py --type bulk && python migrate_close_prices.py && python migrate_op_assets_and_liabilities.py && python migrate_fx_rates.py && python migrate_valuation_data.py && python migrate_screener_data.py"]
+# The end of the command reports how a failed job ended, also if Python was killed and could not write anything:
+#   1 = Python error (see the traceback above), 137 = killed, mostly out of memory, 143 = asked to stop (e.g. new deploy)
+CMD ["sh", "-c", "python download_eodhd_bulk.py && python main.py --type bulk && python migrate_close_prices.py && python migrate_op_assets_and_liabilities.py && python migrate_fx_rates.py && python migrate_valuation_data.py && python migrate_screener_data.py || { code=$?; echo \"JOB FAILED with exit code $code\"; exit $code; }"]
