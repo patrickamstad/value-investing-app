@@ -68,11 +68,13 @@ jobs:
     steps:
       - name: Redeploy Railway service
         run: |
-          railway redeploy --service=${{ secrets.RAILWAY_SVC_ID }} --yes
+          # --from-source pulls the image that was just pushed. Without it, a service whose last deployment
+          # crashed cannot be redeployed.
+          railway redeploy --service=${{ secrets.RAILWAY_SVC_ID }} --yes --from-source
           # Redeploy second service if provided
           if [ -n "${{ secrets.RAILWAY_SVC2_ID }}" ]; then
             echo "RAILWAY_SVC2_ID is set, redeploying second service..."
-            railway redeploy --service=${{ secrets.RAILWAY_SVC2_ID }} --yes
+            railway redeploy --service=${{ secrets.RAILWAY_SVC2_ID }} --yes --from-source
           fi
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
