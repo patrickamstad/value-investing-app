@@ -5,9 +5,11 @@ import {
 import React, { useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import PlaylistAddIcon from "@mui/icons-material/PlaylistAdd";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import ColumnAddModal from "./ColumnAddModal";
+import { downloadTableAsCsv } from "./exportCsv";
 import { setDataViewTickers } from "../../../features/stockScreenerSlice";
 import "./screenerTableStyles.css";
 import PanToolOutlinedIcon from "@mui/icons-material/PanToolOutlined";
@@ -276,6 +278,23 @@ function DataView() {
         enableSorting
         enablePagination
         enableStickyHeader
+        renderTopToolbarCustomActions={({ table }) => {
+          const nrOfRows = table.getPrePaginationRowModel().rows.length;
+          return (
+            <Tooltip title={`Export ${nrOfRows} companies as CSV`} arrow>
+              {/* the span keeps the tooltip working while the button is disabled */}
+              <span>
+                <IconButton
+                  aria-label="Export as CSV"
+                  disabled={nrOfRows === 0}
+                  onClick={() => downloadTableAsCsv(table)}
+                  sx={{ color: "var(--header-color)" }}>
+                  <FileDownloadOutlinedIcon />
+                </IconButton>
+              </span>
+            </Tooltip>
+          );
+        }}
         initialState={{
           density: "compact",
           columnVisibility: { id: false },
