@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import CustomMetrics from "./CustomMetrics";
 import useAxiosWithAuth from "../../../axios/useAxiosWithAuth";
 import CustomMetricsList from "./CustomMetricsList";
+import FormulaEditorDrawer from "./FormulaEditorDrawer";
 import { useSnackbar } from "../../GlobalComponents/SnackbarProvider";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -12,6 +13,7 @@ import {
 function CustomMetricsCard() {
   //fetch all existing custom metrics for given user
   // const [customMetrics, setCustomMetrics] = useState([]);
+  const [editedMetric, setEditedMetric] = useState(null);
   const screenerState = useSelector((state) => state.stockscrenner);
 
   const dispatch = useDispatch();
@@ -61,15 +63,23 @@ function CustomMetricsCard() {
       <div className="flex-wrapper-filter-views-compo custom-list">
         {/* <SavedFilterViews />
         <SaveView /> */}
-        {screenerState?.customMetrics.length > 2 ? (
+        {screenerState?.customMetrics.length > 0 ? (
           <CustomMetricsList
             customMetrics={screenerState.customMetrics}
             handleMetricDelete={handleMetricDelete}
+            handleMetricEdit={setEditedMetric}
           />
         ) : (
           <div className="no-custom-metrics-element">No custom metrics </div>
         )}
         <CustomMetrics />
+        {editedMetric && (
+          <FormulaEditorDrawer
+            open
+            metric={editedMetric}
+            handleClose={() => setEditedMetric(null)}
+          />
+        )}
       </div>
     </div>
   );

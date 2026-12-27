@@ -398,7 +398,13 @@ background-color: var(--background-color-mui-backdrop);
 }
 
 .MuiPopper-root.MuiAutocomplete-popper.autocomplete-filter-metric{
-  min-width: 400px;
+  /* wider than the field, so that long names fit on one line */
+  min-width: min(480px, 90vw);
+}
+
+.autocomplete-filter-metric .MuiAutocomplete-listbox{
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-color-grey-scale) transparent;
 }
 
 .MuiDrawer-root.custom-drawer-val-history > .MuiPaper-root {
@@ -737,6 +743,12 @@ font-size: 15px;
   font-weight: 600 !important;
 }
 
+/* selected suggestion: its background has the same color as the highlighted letters */
+.monaco-editor .suggest-widget .monaco-list-row.focused .monaco-highlighted-label > .highlight,
+.monaco-editor .suggest-widget .monaco-list-row .contents:hover .monaco-highlighted-label > .highlight {
+  color: var(--monaco-suggest-line-item-color) !important;
+}
+
 .MuiButtonBase-root.MuiChip-root{
   color: var(--action-color);
   background-color: var(--chip-applied-filter-bg-color);
@@ -745,6 +757,14 @@ font-size: 15px;
   font-weight: 600;
   border: 1px solid var(--action-color);
   border-radius: var(--var-border-radius);
+}
+
+.MuiButtonBase-root.MuiChip-root.custom-chip:hover{
+  background-color: var(--action-color-more-transparent);
+}
+
+.MuiButtonBase-root.MuiChip-root.custom-chip-editing{
+  background-color: var(--action-color-transparent);
 }
 
 .button-group-wrapper{
@@ -961,6 +981,13 @@ height: 0;
   background-color: var(--action-color) !important;
   color: #000000 !important;
   border-radius: 0px !important;
+  font-weight: 700;
+}
+
+.MuiButtonBase-root.outlined-custom-button{
+  color: var(--action-color);
+  border-color: var(--action-color);
+  border-radius: 0px;
   font-weight: 700;
 }
 

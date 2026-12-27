@@ -1,8 +1,9 @@
 import { Formik } from "formik";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as Yup from "yup";
 import Button from "@mui/material/Button";
 import AddCircleOutlineOutlinedIcon from "@mui/icons-material/AddCircleOutlineOutlined";
+import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import TextField from "@mui/material/TextField";
 import Autocomplete from "@mui/material/Autocomplete";
 import { useDispatch, useSelector } from "react-redux";
@@ -12,20 +13,17 @@ import Select from "@mui/material/Select";
 import InputLabel from "@mui/material/InputLabel";
 import FormHelperText from "@mui/material/FormHelperText";
 import { NumericFormat } from "react-number-format";
-import Checkbox from "@mui/material/Checkbox";
-import CheckBoxIcon from "@mui/icons-material/CheckBox";
-import CheckBoxOutlineBlankIcon from "@mui/icons-material/CheckBoxOutlineBlank";
 import {
   addSelectedFilter,
   setQueryResult,
+  updateSelectedFilter,
 } from "../../../features/stockScreenerSlice";
 import SelectedFilterChip from "./SelectedFilterChip";
+import ValuesAutocomplete from "./ValuesAutocomplete";
+import { sqlToValues, valuesToSql } from "./filterValues";
 import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
 import Tooltip from "@mui/material/Tooltip";
 import useAxiosWithAuth from "../../../axios/useAxiosWithAuth";
-
-const icon = <CheckBoxOutlineBlankIcon fontSize="small" />;
-const checkedIcon = <CheckBoxIcon fontSize="small" />;
 
 function FiltersCard() {
   const screenerState = useSelector((state) => state.stockscrenner);
@@ -43,8 +41,6 @@ function FiltersCard() {
     size: "small",
   };
 
-  var transformedQty = [];
-
   const handleFilterStocks = () => {
     axiosInstanceAuth
       .post("/screener/filter-query/", screenerState.selectedFilters)
@@ -57,7 +53,49 @@ function FiltersCard() {
       });
   };
 
-  const [qty, setQty] = useState(transformedQty);
+  const [qty, setQty] = useState([]);
+  const [editingId, setEditingId] = useState(null); //id of the applied filter that is being edited
+  const formikRef = useRef(null);
+
+  const resetFields = () => {
+    formikRef.current?.resetForm();
+    setFieldType("");
+    setValue(null);
+    setQty([]);
+    setEditingId(null);
+  };
+
+  //load an applied filter into the three fields
+  const handleEditFilter = (filter) => {
+    const option =
+      screenerState.autoCompleteFilters.find((item) =>
+        filter.metricId !== undefined
+          ? item.metricId === filter.metricId
+          : item.techName === filter.techName &&
+            item.readableName === filter.readableName
+      ) ?? filter;
+
+    setEditingId(filter.id);
+    setValue(option);
+    setFieldType(option.fieldType);
+    setQty(option.fieldType === "CharField" ? sqlToValues(filter.qty) : []);
+    formikRef.current?.setTouched({}, false);
+    formikRef.current?.setValues({
+      filter: option,
+      comparison: filter.comparison,
+      qty: filter.qty,
+    });
+  };
+
+  //the edited filter was removed, or another template was loaded
+  useEffect(() => {
+    if (
+      editingId &&
+      !screenerState.selectedFilters.some((item) => item.id === editingId)
+    ) {
+      resetFields();
+    }
+  }, [screenerState.selectedFilters, editingId]);
 
   const validationSchema = Yup.object({
     filter: Yup.object().nullable().required("Filter is required"),
@@ -67,11 +105,17 @@ function FiltersCard() {
   });
 
   const handleFilterChange = (e, newValue, formik) => {
-    console.log("newValue in handlefilterHCange: ", newValue);
+    //comparison and value of a number do not fit a text field, and exchanges do not fit industries
+    const isText = newValue?.fieldType === "CharField";
+    if (isText || fieldType === "CharField") {
+      setQty([]);
+      formik.setFieldValue("qty", "");
+      if (isText !== (fieldType === "CharField")) {
+        formik.setFieldValue("comparison", "");
+      }
+    }
     setValue(newValue);
     setFieldType(newValue?.fieldType);
-    console.log("we set this formik filter value: ", newValue);
-    //   formik.setFieldValue("filter", newValue?.techName);
     formik.setFieldValue("filter", newValue);
   };
 
@@ -80,20 +124,9 @@ function FiltersCard() {
     formik.setFieldValue("comparison", e.target.value);
   };
 
-  const handleValueChange = (e, newValue, formik) => {
-    let oldValue = qty;
+  const handleValueChange = (newValue, formik) => {
     setQty(newValue);
-
-    formik.setFieldValue(
-      "qty",
-      `(${newValue.map((item) => `'${item}'`).join(", ")})`
-    );
-
-    console.log("newValue handleValueChange: ", newValue);
-    console.log(
-      "newValue transformed: ",
-      `(${newValue.map((item) => `'${item}'`).join(", ")})`
-    );
+    formik.setFieldValue("qty", newValue.length ? valuesToSql(newValue) : "");
   };
 
   const handleNumberChange = (values, formik) => {
@@ -110,6 +143,7 @@ function FiltersCard() {
       <div>
         {/* three fields: Filter autocomplete, comparison (select), value (depends on field type) */}
         <Formik
+          innerRef={formikRef}
           initialValues={{
             filter: "",
             comparison: "",
@@ -117,19 +151,26 @@ function FiltersCard() {
           }}
           enableReinitialize={true}
           validationSchema={validationSchema}
-          onSubmit={(values, { resetForm }) => {
+          onSubmit={(values) => {
             //flatten the values object
+            //a custom metric can have been edited since it was selected
+            const current = screenerState.autoCompleteFilters.find(
+              (item) =>
+                item.metricId !== undefined &&
+                item.metricId === values.filter.metricId
+            );
             var filter = {
-              ...values.filter,
+              ...(current ?? values.filter),
               comparison: values.comparison,
               qty: values.qty,
             };
 
-            dispatch(addSelectedFilter(filter));
-            resetForm();
-            setFieldType("");
-            setValue(null);
-            // here we need to more filter, qty, comparison and add to active filters
+            if (editingId) {
+              dispatch(updateSelectedFilter({ ...filter, id: editingId }));
+            } else {
+              dispatch(addSelectedFilter(filter));
+            }
+            resetFields();
           }}>
           {(formik) => (
             <form onSubmit={formik.handleSubmit}>
@@ -140,6 +181,7 @@ function FiltersCard() {
                     slotProps={{
                       popper: {
                         className: "autocomplete-filter-metric",
+                        placement: "bottom-start",
                       },
                     }}
                     // className="autocomplete-filter-metric"
@@ -300,71 +342,57 @@ function FiltersCard() {
                         />
                       </div>
                     ) : (
-                      <Autocomplete
-                        multiple
-                        id="checkboxes-tags-demo"
-                        options={
-                          screenerState.charFieldOptions?.field_options[
-                            value?.techName
-                          ]
-                        }
-                        disabled={formik?.values.filter ? false : true}
-                        disableCloseOnSelect
-                        value={qty}
-                        getOptionLabel={(option) => option}
-                        onChange={(e, newValue) =>
-                          handleValueChange(e, newValue, formik)
-                        }
-                        // onInputChange={(event, newInputValue) => {
-                        //   console.log("onInputChange: ", newInputValue);
-                        // }}
-                        renderOption={(props, option, { selected }) => {
-                          const { key, ...optionProps } = props;
-                          return (
-                            <li key={key} {...optionProps}>
-                              <Checkbox
-                                icon={icon}
-                                checkedIcon={checkedIcon}
-                                style={{ marginRight: 8 }}
-                                checked={selected}
-                              />
-                              {option}
-                            </li>
-                          );
-                        }}
-                        // style={{ width: 500 }}
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            size="small"
-                            name="qty"
-                            helperText={
-                              formik?.errors.qty && formik?.touched.qty
-                                ? formik?.errors.qty
-                                : " "
-                            }
-                            error={
-                              formik?.errors.qty && formik?.touched.qty
-                                ? true
-                                : false
-                            }
-                            label="Value"
-                            // placeholder="Favorites"
-                          />
-                        )}
-                      />
+                      <div className="flex-item-filter-field">
+                        <ValuesAutocomplete
+                          //a new field starts with an empty search
+                          key={value?.techName}
+                          options={
+                            screenerState.charFieldOptions?.field_options?.[
+                              value?.techName
+                            ]
+                          }
+                          disabled={!formik.values.filter}
+                          value={qty}
+                          onChange={(newValue) =>
+                            handleValueChange(newValue, formik)
+                          }
+                          textFieldProps={{
+                            helperText:
+                              formik.errors.qty && formik.touched.qty
+                                ? formik.errors.qty
+                                : " ",
+                            error: Boolean(
+                              formik.errors.qty && formik.touched.qty
+                            ),
+                          }}
+                        />
+                      </div>
                     )}
                   </Tooltip>
                 </div>
+                <div className="filter-buttons">
                 <Button
                   type="submit"
                   variant="contained"
                   className="contained-custom-button fit-content-button"
                   startIcon={
-                    <AddCircleOutlineOutlinedIcon className="button-icon" />
+                    editingId ? (
+                      <CheckCircleOutlineOutlinedIcon className="button-icon" />
+                    ) : (
+                      <AddCircleOutlineOutlinedIcon className="button-icon" />
+                    )
                   }>
-                  Add Filter
+                  {editingId ? "Update Filter" : "Add Filter"}
                 </Button>
+                {editingId && (
+                  <Button
+                    variant="outlined"
+                    className="outlined-custom-button fit-content-button"
+                    onClick={resetFields}>
+                    Cancel
+                  </Button>
+                )}
+                </div>
                 {/* <Button
                 type="submit"
                 variant="contained"
@@ -386,7 +414,14 @@ function FiltersCard() {
       <div className="applied-filters-flexbox-wrapper">
         {screenerState.selectedFilters.length > 0 ? (
           screenerState.selectedFilters.map((filter) => {
-            return <SelectedFilterChip filter={filter} key={filter.id} />;
+            return (
+              <SelectedFilterChip
+                key={filter.id}
+                filter={filter}
+                onEdit={handleEditFilter}
+                isEditing={filter.id === editingId}
+              />
+            );
           })
         ) : (
           <div style={{ fontStyle: "italic" }} className="text-empty-filters">

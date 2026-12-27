@@ -12,9 +12,15 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import CalculateOutlinedIcon from "@mui/icons-material/CalculateOutlined";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 
-function CustomMetricsList({ customMetrics, handleMetricDelete }) {
+function CustomMetricsList({
+  customMetrics,
+  handleMetricDelete,
+  handleMetricEdit,
+}) {
   return (
     <List
       className="custom-list-transparent"
@@ -35,8 +41,9 @@ function CustomMetricsList({ customMetrics, handleMetricDelete }) {
             secondaryAction={
               <div className="checkbox-wrapper-div">
                 <IconButton
+                  onClick={() => handleMetricEdit(metric)}
                   style={{ padding: "4px" }}
-                  aria-label="delete"
+                  aria-label="edit"
                   className="custom-iconbutton-list">
                   <EditIcon className="icon-custom-metrics-list" />
                 </IconButton>
@@ -65,7 +72,17 @@ function CustomMetricsList({ customMetrics, handleMetricDelete }) {
               <ListItemText
                 className="list-item-text-custom"
                 id={metric.id}
-                primary={metric.readable_name}
+                primary={
+                  <span className="custom-metric-name">
+                    {metric.readable_name}
+                    <Tooltip arrow title={metric.description}>
+                      <HelpOutlineIcon
+                        className="custom-metric-help"
+                        aria-label="description"
+                      />
+                    </Tooltip>
+                  </span>
+                }
               />
             </ListItemButton>
           </ListItem>

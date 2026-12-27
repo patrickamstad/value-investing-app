@@ -5,6 +5,8 @@ import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import TextField from "@mui/material/TextField";
 import {
+  setSavedFilterViews,
+  updateCustomMetric,
   addCustomMetric,
   setCustomMetricDescription,
   setCustomMetricName,
@@ -17,7 +19,8 @@ import { Persist } from "formik-persist";
 import useAxiosWithAuth from "../../../axios/useAxiosWithAuth";
 import { useSnackbar } from "../../GlobalComponents/SnackbarProvider";
 
-function FormulaEditorDrawer({ open, handleClose }) {
+//metric: the custom metric to edit; without it a new one is created
+function FormulaEditorDrawer({ open, handleClose, metric }) {
   const screenerState = useSelector((state) => state.stockscrenner);
   const dispatch = useDispatch();
   const [errorFormula, setErrorFormula] = useState(false);
@@ -62,9 +65,9 @@ function FormulaEditorDrawer({ open, handleClose }) {
   //   };
 
   const initialValues = {
-    metricName: "",
-    metricDescription: "",
-    formulaEditor: "",
+    metricName: metric?.readable_name ?? "",
+    metricDescription: metric?.description ?? "",
+    formulaEditor: metric?.tech_name ?? "",
   };
 
   return (
@@ -74,7 +77,7 @@ function FormulaEditorDrawer({ open, handleClose }) {
       anchor="top"
       className="custom-drawer">
       <div className="title-mid-size" style={{ marginBottom: "20px" }}>
-        Create custom Filter
+        {metric ? "Edit custom Filter" : "Create custom Filter"}
       </div>
       <Formik
         initialValues={initialValues}
@@ -89,6 +92,32 @@ function FormulaEditorDrawer({ open, handleClose }) {
             description: values.metricDescription,
             // html_formula: screenerState.formulaInnerHtml,
           };
+
+          if (metric) {
+            axiosInstanceAuth
+              .put("/screener/custom-metrics/", { ...payload, id: metric.id })
+              .then((response) => {
+                //also updates the applied filters that use the metric
+                dispatch(updateCustomMetric(response.data));
+                dispatch(
+                  setRefetchFilterQuantities(
+                    !screenerState.refetchFilterQuantities
+                  )
+                );
+                showMessage("Custom metric was successfully updated", "success");
+                handleClose();
+
+                //the backend changed the saved templates that use the metric
+                return axiosInstanceAuth
+                  .get("/screener/filter-view/")
+                  .then((views) => dispatch(setSavedFilterViews(views.data)));
+              })
+              .catch((error) => {
+                showMessage(`Error updating custom metric: ${error}`, "error");
+                console.error("ERROR: PUT /screener/custom-metrics/: ", error);
+              });
+            return;
+          }
 
           axiosInstanceAuth
             .post("/screener/custom-metrics/", payload)
@@ -186,9 +215,11 @@ function FormulaEditorDrawer({ open, handleClose }) {
               error={errorFormula}
               setError={setErrorFormula}
               formik={formik}
+              submitLabel={metric ? "Save changes" : "Save custom filter"}
             />
 
-            <Persist name="custom-filter-form" />
+            {/* keeps a half-written new metric; editing must not overwrite it */}
+            {!metric && <Persist name="custom-filter-form" />}
           </form>
         )}
       </Formik>
