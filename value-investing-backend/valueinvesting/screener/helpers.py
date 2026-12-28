@@ -190,7 +190,7 @@ def tokenize(expression):
     token = ''  # Temporary variable to build multi-character tokens
 
     for char in expression:
-        if char.isalnum() or char in '_':  # Check if the character is alphanumeric
+        if char.isalnum() or char in '_.':  # part of a name or a number (0.5)
             token += char
         else:
             if token:  # If a token exists, append it to tokens

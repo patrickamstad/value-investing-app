@@ -203,6 +203,7 @@ SCREENERDATA_MAPPING = {
         "apic": "apic_q",
         "treasury_stock": "treasury_stock_q",
         "other_equity": "other_equity_q",
+        "net_operating_assets": "net_operating_assets_q",
         },
     # CashFlowAnnual (CFO, CFI, CFF)
     "CashFlowAnnual" : 
@@ -488,6 +489,14 @@ def map_columns(row, table_name, fx_rate=1.0):
         #     print(f"Warning: No mapping for column '{col}', table: {table_name}")
     return mapped_row
 
+def market_cap_usd(price, shares, currency, fx_rates):
+    """Market cap in USD, so companies of all exchanges can be compared. None if a number or the rate is missing."""
+    rate = 1.0 if currency == "USD" else fx_rates.get((currency, "USD"))
+    if price is None or shares is None or rate is None:
+        return None
+    return price * shares * rate
+
+
 def fetch_annual_reports(cur):
     """
     Identifies the reports behind each listing: {symbol: {(currency, date, revenue, net income, total assets), ...}}
@@ -620,6 +629,9 @@ def main():
             if data:
                 data = map_columns(data, table_name=source[1], fx_rate=fx_rate)
                 row.update(data)
+
+        row['market_cap_usd'] = market_cap_usd(
+            comp.get('last_close_price'), row.get('shares_eop_y'), trading_currency, fx_rates)
 
         screener_data_list.append(row)
 

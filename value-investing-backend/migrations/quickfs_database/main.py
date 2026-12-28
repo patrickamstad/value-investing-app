@@ -159,6 +159,47 @@ def _nearest_shares(lkp: dict, date_str: str, max_days: int = 65) -> float | Non
     return None
 
 
+# currencies whose prices are quoted in 1/100, while EODHD gives the market cap in the full unit
+MINOR_CURRENCIES = {"GBX", "ILA", "ZAC"}
+
+# last close price per symbol, loaded in main() for the bulk import
+CLOSE_PRICES: dict = {}
+
+
+def _load_close_prices(conn) -> dict:
+    with conn.cursor() as cur:
+        cur.execute("SELECT qfs_symbol, last_close_price FROM quickfs_dj_tradedcompanies WHERE last_close_price > 0")
+        return dict(cur.fetchall())
+
+
+def _total_shares(data: dict, price: float | None) -> float | None:
+    """
+    Number of shares of the whole company, in units of this listing, if SharesStats only counts the listed share
+    class (Yuanbao: 32.4M listed, 46M in total; Alphabet, Volvo, H-shares). None if the listed count is fine.
+
+    EODHD's market cap covers all classes, so market cap / price is the total. It is only used if the share count in
+    the balance sheet is higher as well: either number alone can be wrong (frozen price, or a share count that is
+    not in units of the listing). The lower one is taken, as the balance sheet count includes stock options.
+    """
+    def number(value):
+        try:
+            return float(value or 0)
+        except (TypeError, ValueError):
+            return 0.0
+
+    listed = number((data.get("SharesStats") or {}).get("SharesOutstanding"))
+    market_cap = number((data.get("Highlights") or {}).get("MarketCapitalization"))
+    quarters = ((data.get("Financials") or {}).get("Balance_Sheet") or {}).get("quarterly") or {}
+    reported = next((n for _, q in sorted(quarters.items(), reverse=True)
+                     if (n := number((q or {}).get("commonStockSharesOutstanding"))) > 0), 0.0)
+    if not (listed > 0 and market_cap > 0 and reported > 0 and price):
+        return None
+    if (data.get("General") or {}).get("CurrencyCode") in MINOR_CURRENCIES:
+        price /= 100
+    total = min(market_cap / price, reported)
+    return total if total > 1.1 * listed else None
+
+
 # ── Per-company row extraction ─────────────────────────────────────────────────
 def _process_company(data: dict, exchange_code: str) -> dict:
     general    = data.get("General", {})
@@ -211,6 +252,12 @@ def _process_company(data: dict, exchange_code: str) -> dict:
         for v in outstanding.get("quarterly", {}).values()
         if v and v.get("dateFormatted") and v.get("shares") is not None
     }
+
+    # Several share classes: the count above only covers the listed one (bulk import only, see main())
+    total_shares = _total_shares(data, CLOSE_PRICES.get(qfs_symbol))
+    if total_shares:
+        shares_annual_lkp = dict.fromkeys(shares_annual_lkp, total_shares)
+        shares_quarter_lkp = dict.fromkeys(shares_quarter_lkp, total_shares)
 
     # Diluted shares: commonStockSharesOutstanding from balance sheet is the
     # weighted-average diluted count used for EPS — more accurate for shares_diluted
@@ -304,6 +351,37 @@ def _update_shares_from_staging(conn, staging: str, target: str) -> None:
     conn.commit()
 
 
+def _update_company_info(conn, staging: str, target: str) -> None:
+    """
+    Update currency and industry of existing companies: EODHD changes them, e.g. when a stock is quoted in EUR
+    instead of pence. The price follows at once, so an old currency makes the valuation wrong by the exchange rate.
+
+    Only the company's own file counts (ticker.exchange = qfs_symbol). A second line of the same share can be
+    imported under the same symbol (see transform_traded_company) and may trade in another currency.
+    Missing values never replace existing ones.
+    """
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            UPDATE {target} t
+            SET currency = COALESCE(NULLIF(s.currency, ''), old.currency),
+                industry = COALESCE(NULLIF(s.industry, ''), old.industry)
+            FROM {staging} s
+            JOIN {target} old ON old.qfs_symbol = s.qfs_symbol
+            WHERE t.qfs_symbol = s.qfs_symbol
+              AND s.ticker || '.' || s.exchange = s.qfs_symbol
+              AND (old.currency, old.industry) IS DISTINCT FROM
+                  (COALESCE(NULLIF(s.currency, ''), old.currency), COALESCE(NULLIF(s.industry, ''), old.industry))
+            RETURNING t.qfs_symbol, old.currency, t.currency, old.industry, t.industry
+        """)
+        changed = cur.fetchall()
+    conn.commit()
+    for symbol, old_currency, currency, old_industry, industry in changed:
+        if old_currency != currency:
+            logging.info(f"{symbol}: currency {old_currency} -> {currency}")
+        if old_industry != industry:
+            logging.info(f"{symbol}: industry {old_industry} -> {industry}")
+
+
 def flush_batch(conn, batch: dict, registry: dict) -> None:
     for key, (staging, target, enabled) in registry.items():
         if not enabled or not batch[key]:
@@ -317,9 +395,11 @@ def flush_batch(conn, batch: dict, registry: dict) -> None:
             conflict_columns=CONFLICT_COLUMNS[key],
             cols_inserted_rows="qfs_symbol" if key == "companies" else "qfs_symbol_id",
             # statements: upsert, so restated / backfilled EODHD values replace what is stored
-            # companies: existing rows only get the listing information
+            # companies: existing rows only get the listing information here, see also _update_company_info
             update_columns=LISTING_COLUMNS if key == "companies" else list(df.columns),
         )
+        if key == "companies":
+            _update_company_info(conn, staging, target)
         if key in ("income_annual", "income_quarter"):
             _update_shares_from_staging(conn, staging, target)
         with conn.cursor() as cur:
@@ -358,6 +438,8 @@ def main():
 
     conn     = get_db_connection()
     registry = _build_registry()
+    if args.data_type == "bulk":  # historical files have the share count of each period
+        CLOSE_PRICES.update(_load_close_prices(conn))
 
     for key, (staging, target, enabled) in registry.items():
         if enabled:

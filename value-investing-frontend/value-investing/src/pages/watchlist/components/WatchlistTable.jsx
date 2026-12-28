@@ -15,6 +15,7 @@ import {
   initializeValuationData,
   initalizeBalanceSheet,
 } from "../../../features/analysisSlice";
+import { formatCompact } from "../../../utils/formatNumber";
 
 // --- STYLING CONFIGS ---
 
@@ -90,13 +91,6 @@ const isStale = (dateString) => {
   const diffTime = Math.abs(now - date);
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   return diffDays > 90;
-};
-
-const formatMarketCap = (val) => {
-  if (!val) return "-";
-  if (val > 1000000000) return `${(val / 1000000000).toFixed(1)}B`;
-  if (val > 1000000) return `${(val / 1000000).toFixed(1)}M`;
-  return val.toLocaleString();
 };
 
 const WatchlistTable = ({ data, onRemove }) => {
@@ -205,7 +199,7 @@ const WatchlistTable = ({ data, onRemove }) => {
               fontFamily: "monospace",
               color: "var(--text-color-grey-scale)",
             }}>
-            {formatMarketCap(cell.getValue())}
+            {formatCompact(cell.getValue() || null)}
           </span>
         ),
       },

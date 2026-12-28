@@ -1241,6 +1241,8 @@ class ScreenerData(models.Model):
     penman_g_ttm = models.FloatField(null=True, blank=True)  # Implied growth rate
     rnoa_ttm = models.FloatField(null=True, blank=True)
     price = models.FloatField(null=True, blank=True)
+    # price * shares: the only amount that is not in the trading currency
+    market_cap_usd = models.FloatField(null=True, blank=True, verbose_name="Market Cap (USD)")
 
     # Residual earnings: definitions and formulas in migrations/quickfs_database/migrate_valuation_data.py
     # required_*: calculated backwards from the price (what must be earned). Without prefix: actually achieved.
@@ -1362,6 +1364,7 @@ class ScreenerData(models.Model):
     apic_q = models.FloatField(null=True, blank=True)
     treasury_stock_q = models.FloatField(null=True, blank=True)
     other_equity_q = models.FloatField(null=True, blank=True)
+    net_operating_assets_q = models.FloatField(null=True, blank=True)
 
     # CFO (Cash From Operations)
     cfo_net_income_y = models.FloatField(null=True, blank=True, verbose_name="Net Income (CFO)")
@@ -1588,6 +1591,7 @@ class ScreenerData(models.Model):
     'penman_g_ttm': 'valuation',
     'rnoa_ttm': 'valuation',
     'price': 'valuation',
+    'market_cap_usd': 'valuation',
     'valuation_basis': 'valuation',
     'required_residual_earnings_50_mos': 'valuation',
     'required_residual_earnings_30_mos': 'valuation',
@@ -1706,6 +1710,7 @@ class ScreenerData(models.Model):
     'apic_q': 'Balance Sheet (Q)',
     'treasury_stock_q': 'Balance Sheet (Q)',
     'other_equity_q': 'Balance Sheet (Q)',
+    'net_operating_assets_q': 'Balance Sheet (Q)',
 
     # CFO (Cash Flow from Operations)
     'cfo_net_income_y': 'Cashflow Statement (Y)',

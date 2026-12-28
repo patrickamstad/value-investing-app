@@ -231,12 +231,9 @@
     justify-content: space-between;
 }
 
-.MuiButtonBase-root.MuiIconButton-root.custom-iconbutton-list {
-    display: none;
-}
-
-.MuiListItem-root.MuiListItem-dense:hover .MuiButtonBase-root.MuiIconButton-root.custom-iconbutton-list {
-    display: block;
+/* room for the edit and delete icons, so a long name does not run into them */
+.MuiListItem-root > .MuiButtonBase-root.MuiListItemButton-root.custom-list-item-button {
+    padding-right: 80px;
 }
 
 .MuiListItemIcon-root.custom-list-icon {
@@ -295,4 +292,74 @@
 .MuiMenuItem-root.Mui-selected:hover,
 .MuiAutocomplete-option[aria-selected="true"]:hover {
     background-color: var(--action-color-transparent) !important;
+}
+
+.MuiSvgIcon-root.custom-metric-help {
+    width: 16px;
+    height: 16px;
+    margin-left: 6px;
+    vertical-align: text-bottom;
+    color: var(--text-color-grey-scale);
+}
+
+.MuiSvgIcon-root.custom-metric-help:hover {
+    color: var(--action-color);
+}
+
+/* Add / Update Filter with Cancel below */
+.filter-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* same icons as in the list of custom metrics */
+.custom-chip-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.MuiChip-root .MuiSvgIcon-root.custom-chip-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--text-color-grey-scale);
+}
+
+.MuiChip-root .custom-chip-label:hover .custom-chip-icon,
+.MuiChip-root .MuiSvgIcon-root.custom-chip-icon:hover {
+    color: var(--action-color);
+}
+
+.MuiAutocomplete-option.select-all-option {
+    border-bottom: 1px solid var(--border-color-button-group);
+    font-weight: 700;
+}
+
+.more-values {
+    margin-left: 4px;
+    font-weight: 600;
+    color: var(--action-color);
+}
+
+.MuiTooltip-tooltip.MuiTooltip-tooltipArrow.values-tooltip {
+    max-width: 420px;
+    padding: 12px 16px;
+    border-radius: min(var(--var-border-radius), 12px) !important;
+    font-family: var(--font-family);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.values-tooltip-title {
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+/* long lists (many exchanges) scroll */
+.values-tooltip ul {
+    max-height: 300px;
+    margin: 0;
+    padding-left: 18px;
+    overflow-y: auto;
 }

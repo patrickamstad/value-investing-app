@@ -8,7 +8,20 @@ import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutli
 import Button from "@mui/material/Button";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 
-function FormulaEditorMonaco({ formik, error, setError }) {
+//End of the text before the cursor that belongs to this name: names have several words, so for "2 * penman per"
+//it is "penman per" and not only "per". Accepting the suggestion replaces this part.
+function typedPartOf(textBefore, names) {
+  const wordStarts = [...textBefore.matchAll(/\w+/g)].map((m) => m.index);
+  for (const start of wordStarts) {
+    const typed = textBefore.slice(start);
+    if (names.some((n) => n.toLowerCase().startsWith(typed.toLowerCase()))) {
+      return typed;
+    }
+  }
+  return /\w*$/.exec(textBefore)[0];
+}
+
+function FormulaEditorMonaco({ formik, error, setError, submitLabel }) {
   const screenerState = useSelector((state) => state.stockscrenner);
 
   const [formula, setFormula] = useState(formik.values.formulaEditor);
@@ -19,6 +32,7 @@ function FormulaEditorMonaco({ formik, error, setError }) {
   //   const [error, setError] = useState(null);
   const [latex, setLatex] = useState("");
   const editorRef = useRef(null);
+  const suggestionsRef = useRef(null);
   //   const ALLOWED_VARIABLES_TEST = screenerState.filters.flatMap((item) =>
   //     item.tableColumns.filter((col) => col.fieldType !== "CharField")
   //   );
@@ -27,6 +41,10 @@ function FormulaEditorMonaco({ formik, error, setError }) {
       item.tableColumns.filter((col) => col.fieldType !== "CharField")
     );
   }, [screenerState.filters]);
+
+  //always the current list, also if metrics are loaded while the editor is open
+  const variablesRef = useRef(ALLOWED_VARIABLES_TEST);
+  variablesRef.current = ALLOWED_VARIABLES_TEST;
 
   // ✅ Validate and convert formula to LaTeX
   function validateAndConvert(formula) {
@@ -85,6 +103,7 @@ function FormulaEditorMonaco({ formik, error, setError }) {
   // ✅ Trigger autocomplete with Ctrl+I / Cmd+I
   const handleEditorDidMount = (editor, monaco) => {
     editorRef.current = editor;
+    registerSuggestions(monaco);
 
     monaco.editor.defineTheme("muiLight", {
       base: "vs",
@@ -121,21 +140,44 @@ function FormulaEditorMonaco({ formik, error, setError }) {
     });
   };
 
-  // ✅ Only register autocomplete once in beforeMount
-  const handleBeforeMount = (monaco) => {
-    monaco.languages.registerCompletionItemProvider("plaintext", {
-      provideCompletionItems: () => ({
-        suggestions: ALLOWED_VARIABLES_TEST.map((v) => ({
-          //   label: v,
-          label: v.readableName ? v.readableName : v.techName,
+  //Suggestions are registered for the whole page, not for this editor. Without removing them on close, every
+  //opening adds the same list once more.
+  const registerSuggestions = (monaco) => {
+    suggestionsRef.current?.dispose();
+    suggestionsRef.current = monaco.languages.registerCompletionItemProvider(
+      "plaintext",
+      {
+        provideCompletionItems: (model, position) => {
+          const textBefore = model
+            .getLineContent(position.lineNumber)
+            .slice(0, position.column - 1);
 
-          kind: monaco.languages.CompletionItemKind.Variable,
-          insertText: v.techName,
-          //   insertText: "insert text",
-        })),
-      }),
-    });
+          return {
+            incomplete: true, //ask again after every key: the typed text can span several words
+            suggestions: variablesRef.current.map((v) => {
+              const label = v.readableName || v.techName;
+              const typed = typedPartOf(textBefore, [label, v.techName]);
+              return {
+                label,
+                kind: monaco.languages.CompletionItemKind.Variable,
+                //the formula of a custom metric needs brackets: 1 / (a / b)
+                insertText: v.isCustomMetric ? `(${v.techName})` : v.techName,
+                filterText: typed.includes("_") ? v.techName : label,
+                range: {
+                  startLineNumber: position.lineNumber,
+                  endLineNumber: position.lineNumber,
+                  startColumn: position.column - typed.length,
+                  endColumn: position.column,
+                },
+              };
+            }),
+          };
+        },
+      }
+    );
   };
+
+  useEffect(() => () => suggestionsRef.current?.dispose(), []);
 
   return (
     <div>
@@ -153,7 +195,6 @@ function FormulaEditorMonaco({ formik, error, setError }) {
             setFormula(value || "");
             formik.setFieldValue("formulaEditor", value || "");
           }}
-          beforeMount={handleBeforeMount}
           onMount={handleEditorDidMount}
           options={{
             minimap: { enabled: false },
@@ -207,7 +248,7 @@ function FormulaEditorMonaco({ formik, error, setError }) {
           type="submit"
           variant="contained"
           startIcon={<SaveOutlinedIcon className="button-icon" />}>
-          Save custom filter
+          {submitLabel}
         </Button>
       </div>
 

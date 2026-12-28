@@ -5,6 +5,7 @@ from quickfs_dj.models import BalanceSheetAnnual, BalanceSheetQuarter, IncomeSta
 from screener.models import CustomMetrics, FilterViews, ValuationModel
 from .serializers import StockScreenerFiltersSerializer, CustomMetricsSerializer, FilterViewsSerializer,CharFieldFilterOptions, ValuationModelSerizalizer
 from django.core.cache import cache
+import json
 from django.db import connection, transaction
 import yfinance as yf
 from quickfs import QuickFS
@@ -2777,9 +2778,8 @@ def get_model_fields(model, filter_value, fields_to_exclude=[], is_custom_metric
     """
     return [{'techName' : field.name, 'readableName' : field.verbose_name if field.verbose_name != field.name else "", "fieldType": field.get_internal_type(), 'isCustomMetric' : is_custom_metric, 'table' : model.column_metadata[field.name] if field.name in model.column_metadata else ""} for field in model._meta.get_fields() if field.name not in fields_to_exclude and field.is_relation is False and model.column_metadata[field.name] == filter_value]
 
-def get_custom_metrics(model):
-     # Query all CustomMetrics objects
-    metrics = model.objects.all()
+def get_custom_metrics(user):
+    metrics = CustomMetrics.objects.filter(user=user)
     
     # Create a list of dictionaries using list comprehension
     return [
@@ -2787,7 +2787,8 @@ def get_custom_metrics(model):
             'techName': metric.tech_name,
             'readableName': metric.readable_name,
             # 'table': metric.table if len(metric.table.split(',')) <=1 else metric.table.split(','),
-            'isCustomMetric' : True
+            'isCustomMetric' : True,
+            'metricId': metric.id  # lets filters and templates follow when the metric is edited
         }
         for metric in metrics
     ]
@@ -2809,7 +2810,7 @@ class StockFilterAvailableQuantitiesAPIView(APIView):
         cf_y_fields = get_model_fields(ScreenerData, filter_value="Cashflow Statement (Y)", fields_to_exclude=FIELDS_TO_EXCLUDE)
         kr_y_fields = get_model_fields(ScreenerData, filter_value="Key Ratios (Y)", fields_to_exclude=FIELDS_TO_EXCLUDE)
         kr_q_fields = get_model_fields(ScreenerData, filter_value="Key Ratios (Q)", fields_to_exclude=FIELDS_TO_EXCLUDE)
-        customFields = get_custom_metrics(CustomMetrics)
+        customFields = get_custom_metrics(request.user)
         
         
         responseList = []
@@ -3022,6 +3023,26 @@ class LastClosePriceAPIView(APIView):
 
 
 
+def update_metric_in_filters(filters, metric, old_name, old_formula):
+    """
+    Puts the new name and formula of an edited metric into a list of filters. Returns whether something changed.
+    Filters saved before metricId existed are recognised by their old name and formula.
+    The frontend does the same for the filters on the screen (updateCustomMetric in stockScreenerSlice.js).
+    """
+    changed = False
+    for item in filters:
+        if not item.get("isCustomMetric"):
+            continue
+        if "metricId" in item:
+            same = item["metricId"] == metric.id
+        else:
+            same = item.get("readableName") == old_name and item.get("techName") == old_formula
+        if same:
+            item.update(metricId=metric.id, readableName=metric.readable_name, techName=metric.tech_name)
+            changed = True
+    return changed
+
+
 class CustomMetricsAPIView(APIView):
     def get(self, request):
         """
@@ -3050,7 +3071,7 @@ class CustomMetricsAPIView(APIView):
         """
         try:
             # Step 1: Get the object by its primary key
-            obj = CustomMetrics.objects.get(pk=request.data.get("id"))
+            obj = CustomMetrics.objects.get(pk=request.data.get("id"), user=request.user)
             
             # Step 2: Delete the object
             obj.delete()
@@ -3061,11 +3082,32 @@ class CustomMetricsAPIView(APIView):
             serializer = CustomMetricsSerializer(custom_metrics, many=True)
             # Return the serialized data
             return Response(serializer.data)
-        except Exception as e:
-            print(f"An error occurred: {e}")
+        except CustomMetrics.DoesNotExist:
+            return Response({"detail": "Not found."}, status=404)
     
     def put(self, request):
-        (employeeProfile, created) = CustomMetrics.objects.get_or_create(user_id = request.user.id)
+        """
+        Edits a custom metric. The user's saved templates contain a copy of the formula and the name, so they are
+        updated too.
+        """
+        try:
+            metric = CustomMetrics.objects.get(pk=request.data.get("id"), user=request.user)
+        except CustomMetrics.DoesNotExist:
+            return Response({"detail": "Not found."}, status=404)
+
+        old_name, old_formula = metric.readable_name, metric.tech_name
+        serializer = CustomMetricsSerializer(metric, data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        with transaction.atomic():
+            metric = serializer.save()
+            for view in FilterViews.objects.filter(user=request.user):
+                filters = json.loads(view.view_filters)
+                if update_metric_in_filters(filters, metric, old_name, old_formula):
+                    view.view_filters = json.dumps(filters)
+                    view.save(update_fields=["view_filters"])
+
+        return Response(serializer.data)
 
 
 class ValuationModelsAPIView(APIView):
@@ -3197,7 +3239,7 @@ class CharFieldFilterOptionsAPIView(APIView):
         #extract all char fields and their corresponding table
         charFieldsAllTables = []
         data = {}
-        charFieldsAllTables.append(get_char_fields(TradedCompanies, fields_to_exclude=["ticker", "qfs_symbol", "company_type", "name"]))
+        charFieldsAllTables.append(get_char_fields(TradedCompanies, fields_to_exclude=["ticker", "qfs_symbol", "company_type", "name", "primary_ticker", "isin", "venue"]))
         # charFields.append(get_char_fields(TradedCompanies, fields_to_exclude=["ticker", "qfs_symbol", "company_type"]))
 
         for charFields in charFieldsAllTables:

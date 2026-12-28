@@ -34,6 +34,7 @@ import StarMenu from "../../GlobalComponents/StarMenu";
 import { setHighlightedTicker } from "../../../features/stockScreenerSlice";
 import { fetchWatchlists } from "../../../features/watchlistSlice";
 import { initializeTickerSymbol } from "../../../features/analysisSlice";
+import { formatCompact } from "../../../utils/formatNumber";
 
 // --- Constants ---
 // Using CSS Variables where possible, or matching hexes for Recharts if needed logic strictly requires hex (though CSS vars work for fill)
@@ -41,14 +42,6 @@ const COLOR_DEFAULT = "var(--action-color)"; // Terminal Orange by default or wh
 const COLOR_WATCHLIST = "var(--success-color)"; // Terminal Green
 const COLOR_SELECTED = "var(--action-color)"; // Explicit Orange for selected to ensure visibility
 const COLOR_DIMMED = "var(--action-color-transparent-less)";
-
-const formatMillions = (value) => {
-  if (typeof value !== "number") return value;
-  if (Math.abs(value) >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(2)}M`;
-  }
-  return value.toLocaleString();
-};
 
 const MemoizedScatterChart = React.memo(
   ({
@@ -750,7 +743,7 @@ const FinancialScatterPlot = () => {
                 sx={{ color: "var(--text-color-grey-scale)" }}>
                 <span style={{ color: "var(--text-color-grey-scale)" }}>Size:</span>{" "}
                 <b style={{ color: "var(--header-color)" }}>
-                  {formatMillions(selectedNode.data.z)}
+                  {formatCompact(selectedNode.data.z)}
                 </b>
               </Typography>
             </Box>

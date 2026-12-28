@@ -57,6 +57,12 @@ export const stockScreenerSlice = createSlice({
 
       state.selectedFilters.push(filter);
     },
+    updateSelectedFilter: (state, action) => {
+      //replace the filter with the same id, so it keeps its position
+      state.selectedFilters = state.selectedFilters.map((item) =>
+        item.id === action.payload.id ? action.payload : item
+      );
+    },
     remvSelectedFilter: (state, action) => {
       //an active filter is either removed with id or its techName; note that it is only removed via techName in the modal with checkbox; it the bin icon is clicked the id is used to delete it
       var filteredArray;
@@ -207,6 +213,30 @@ export const stockScreenerSlice = createSlice({
     addCustomMetric: (state, action) => {
       state.customMetrics.push(action.payload);
     },
+    updateCustomMetric: (state, action) => {
+      const metric = action.payload;
+      const old = state.customMetrics.find((item) => item.id === metric.id);
+
+      state.customMetrics = state.customMetrics.map((item) =>
+        item.id === metric.id ? metric : item
+      );
+
+      //applied filters hold a copy of name and formula. Filters added before metricId existed are recognised by
+      //both; the backend does the same for saved templates (update_metric_in_filters)
+      state.selectedFilters.forEach((filter) => {
+        if (!filter.isCustomMetric) return;
+        const isSame =
+          filter.metricId !== undefined
+            ? filter.metricId === metric.id
+            : filter.readableName === old?.readable_name &&
+              filter.techName === old?.tech_name;
+        if (isSame) {
+          filter.metricId = metric.id;
+          filter.readableName = metric.readable_name;
+          filter.techName = metric.tech_name;
+        }
+      });
+    },
     setHighlightedTicker: (state, action) => {
       state.highlightedTicker = action.payload;
     },
@@ -223,6 +253,8 @@ export const stockScreenerSlice = createSlice({
 export const {
   initializeCustomMetrics,
   addCustomMetric,
+  updateCustomMetric,
+  updateSelectedFilter,
   setHighlightedTicker,
   initalizeFilters,
   addSelectedFilter,

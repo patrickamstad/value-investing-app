@@ -208,3 +208,22 @@ def test_second_listing_stays_if_the_main_listing_is_outdated(conn, monkeypatch)
 def test_without_any_company_the_table_is_not_emptied(conn, monkeypatch):
     _insert(conn, "screenerdata", qfs_symbol_id="RCO.PA", name="old")
     assert _symbols(conn, monkeypatch) == ["RCO.PA"]
+
+
+@pytest.mark.parametrize("currency,rate,expected", [("USD", None, 1e6), ("GBX", 0.0127, 12_700), ("SEK", None, None)])
+def test_market_cap_in_usd(conn, monkeypatch, currency, rate, expected):
+    _company(conn, "X.LSE", 90)
+    with conn.cursor() as cur:
+        cur.execute("UPDATE quickfs_dj_tradedcompanies SET currency = %s", (currency,))
+        cur.execute("UPDATE quickfs_dj_incomestatementannual SET shares_eop = 100000")
+        cur.execute("UPDATE quickfs_dj_balancesheetquarter SET net_operating_assets = 5000")
+        for table in ("incomestatementannual", "balancesheetannual", "balancesheetquarter"):
+            cur.execute(f"UPDATE quickfs_dj_{table} SET reporting_currency = %s", (currency,))
+    if rate:
+        _insert(conn, "fxrate", from_currency=currency, to_currency="USD", rate=rate)
+    assert _symbols(conn, monkeypatch) == ["X.LSE"]
+    with conn.cursor() as cur:
+        cur.execute("SELECT market_cap_usd, net_operating_assets_q FROM quickfs_dj_screenerdata")
+        market_cap, noa = cur.fetchone()
+    assert market_cap == (pytest.approx(expected) if expected else None)
+    assert noa == 5000
