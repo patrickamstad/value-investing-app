@@ -16,7 +16,7 @@ export const tableToCsv = (table) => {
   const columns = table
     .getVisibleLeafColumns()
     .filter((column) => column.columnDef.accessorKey); // leaves out icon columns such as the watchlist
-  const header = columns.map((column) => toCsvValue(column.columnDef.header));
+  const header = columns.map((column) => toCsvValue(column.columnDef.accessorKey));
   const rows = table
     .getPrePaginationRowModel()
     .rows.map((row) =>

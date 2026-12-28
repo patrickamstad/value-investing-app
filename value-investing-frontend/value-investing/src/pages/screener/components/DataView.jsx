@@ -10,6 +10,14 @@ import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import ColumnAddModal from "./ColumnAddModal";
 import { downloadTableAsCsv } from "./exportCsv";
+import {
+  columnLabel,
+  isNumericColumn,
+  numberColumnSize,
+  numberFormatter,
+  textColumnSize,
+} from "./screenerColumns";
+import { formatExact } from "../../../utils/formatNumber";
 import { setDataViewTickers } from "../../../features/stockScreenerSlice";
 import "./screenerTableStyles.css";
 import PanToolOutlinedIcon from "@mui/icons-material/PanToolOutlined";
@@ -28,6 +36,10 @@ import {
   initalizeBalanceSheet,
 } from "../../../features/analysisSlice";
 import { setHighlightedTicker } from "../../../features/stockScreenerSlice";
+
+const SmallDragIcon = (props) => (
+  <PanToolOutlinedIcon {...props} style={{ fontSize: 16 }} />
+);
 
 function DataView() {
   const screenerState = useSelector((state) => state.stockscrenner);
@@ -120,47 +132,44 @@ function DataView() {
   };
   // ------------------------------------
 
-  const SmallDragIcon = (props) => (
-    <PanToolOutlinedIcon
-      {...props}
-      style={{
-        fontSize: 18,
-        marginRight: "4px",
-      }}
-    />
-  );
-
   //define columns
   const columns = useMemo(() => {
-    //get the first element of the data to extract column identifiers + accessorKey
     if (screenerState?.queryResult.length > 0) {
-      //extract properties of object
-      // const properties = Object.keys(screenerState?.queryResult[0]);
-      const queryObject = screenerState?.queryResult[0];
+      const rows = screenerState.queryResult;
       let generatedColumns = [];
 
       // Create the dynamic columns from data
-      for (const [key, value] of Object.entries(queryObject)) {
+      for (const key of Object.keys(rows[0])) {
         // Define which columns are clickable
         const isClickable =
           key === "qfs_symbol" || key === "name" || key === "company";
 
-        if (typeof value === "number") {
+        if (isNumericColumn(rows, key)) {
+          const format = numberFormatter(rows, key);
           generatedColumns.push({
             accessorKey: key,
-            header: key,
-            // size: 150,
-            Cell: ({ cell }) => cell.getValue()?.toFixed(2),
+            header: columnLabel(key),
+            size: numberColumnSize,
+            meta: { numeric: true },
+            Cell: ({ cell }) => (
+              <span title={formatExact(cell.getValue())}>
+                {format(cell.getValue())}
+              </span>
+            ),
           });
         } else {
           generatedColumns.push({
             accessorKey: key,
-            header: key,
-            // size: 150,
+            header: columnLabel(key),
+            size: textColumnSize(key),
+            // the pinned column keeps its width, the others share the free space
+            grow: key !== "name",
             Cell: ({ row, cell }) => {
               if (isClickable) {
                 return (
                   <span
+                    className="screener-cell-text"
+                    title={cell.getValue()}
                     style={{
                       cursor: "pointer",
                       color: "var(--header-color)",
@@ -175,7 +184,11 @@ function DataView() {
                   </span>
                 );
               }
-              return cell.getValue();
+              return (
+                <span className="screener-cell-text" title={cell.getValue()}>
+                  {cell.getValue()}
+                </span>
+              );
             },
           });
         }
@@ -186,7 +199,8 @@ function DataView() {
         {
           id: "watchlist", // Unique ID for the column
           header: "", // Empty header for the icon column
-          size: 60, // Small width
+          size: 50, // Small width
+          grow: false,
           enableSorting: false,
           enableColumnFilter: false,
           enableColumnActions: false,
@@ -271,9 +285,9 @@ function DataView() {
       <MaterialReactTable
         columns={columns}
         data={screenerState.queryResult || []} // Handle potential null/undefined
-        // layoutMode="grid"
-
-        enableColumnOrdering
+        layoutMode="grid" // columns keep their size and share the free space
+        enableColumnOrdering // the drag handle shows when hovering a header (screenerTableStyles.css)
+        enableColumnPinning
         enableColumnResizing
         enableSorting
         enablePagination
@@ -297,7 +311,9 @@ function DataView() {
         }}
         initialState={{
           density: "compact",
-          columnVisibility: { id: false },
+          // the exchange is already the suffix of the ticker (NEN.US)
+          columnVisibility: { id: false, exchange: false },
+          columnPinning: { left: ["watchlist", "name"] },
           pagination: {
             pageIndex: 0,
             pageSize: 35,
@@ -322,11 +338,13 @@ function DataView() {
             borderBottom: "1px solid var(--border-input-fields)",
           },
         }}
-        muiTableBodyCellProps={{
+        muiTableBodyCellProps={({ column }) => ({
+          align: column.columnDef.meta?.numeric ? "right" : "left",
           sx: {
             color: "var(--screener-table-cell-content-color)",
+            fontVariantNumeric: "tabular-nums",
           },
-        }}
+        })}
         // 3. Force the Bottom Toolbar (Pagination) to be Dark
         muiBottomToolbarProps={{
           sx: {
@@ -356,13 +374,16 @@ function DataView() {
         // }}
         // 5. Force the Table Head to be Dark
         muiTableHeadCellProps={({ column }) => ({
-          className: "table-header-cell",
+          align: column.columnDef.meta?.numeric ? "right" : "left",
+          className: column.columnDef.meta?.numeric
+            ? "table-header-cell numeric"
+            : "table-header-cell",
           sx: {
             backgroundColor: "var(--table-header-actions-bg-color)",
             color: "var(--header-color)",
             fontFamily: "var(--font-family)",
             fontWeight: "600",
-            padding: "24px 8px !important",
+            padding: "12px 8px !important",
             borderBottom: "1px solid var(--border-input-fields)",
             "& .MuiSvgIcon-root": {
               color: "var(--screener-table-header-icons-color) !important", // change icon color
@@ -376,11 +397,7 @@ function DataView() {
           },
         })}
         // --- END OF NEW STYLING PROPS ---
-        icons={{
-          // ✅ This replaces the default drag handle icon:
-          DragHandleIcon: SmallDragIcon,
-          //   Men: SmallDragIcon,
-        }}
+        icons={{ DragHandleIcon: SmallDragIcon }}
         renderColumnActionsMenuIcon={() => (
           <MenuOpenIcon sx={{ color: "#4f46e5", fontSize: 20 }} />
         )}
@@ -391,7 +408,9 @@ function DataView() {
           const isHighlighted =
             row.original.qfs_symbol_id === screenerState.highlightedTicker;
           return {
-            className: row.index % 2 === 0 ? "table-row even" : "table-row odd",
+            className: `table-row ${row.index % 2 === 0 ? "even" : "odd"}${
+              isHighlighted ? " highlighted" : ""
+            }`,
             sx: {
               backgroundColor: isHighlighted
                 ? "rgba(255, 152, 0, 0.15) !important"
