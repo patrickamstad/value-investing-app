@@ -18,6 +18,7 @@ def get_active_currency_pairs(conn) -> list[tuple[str, str]]:
     derived from whatever fundamentals + TradedCompanies rows currently exist.
     Same-currency companies (the vast majority) never produce a pair here, since
     reporting_currency == trading currency means no conversion is needed.
+    Plus every trading currency to USD, for the market cap in USD of the screener.
     """
     query = """
         SELECT DISTINCT reporting_currency, trading_currency FROM (
@@ -32,6 +33,8 @@ def get_active_currency_pairs(conn) -> list[tuple[str, str]]:
             SELECT b.reporting_currency, tc.currency AS trading_currency
             FROM quickfs_dj_balancesheetquarter b
             JOIN quickfs_dj_tradedcompanies tc ON tc.qfs_symbol = b.qfs_symbol_id
+            UNION
+            SELECT NULLIF(tc.currency, ''), 'USD' FROM quickfs_dj_tradedcompanies tc
         ) pairs
         WHERE reporting_currency IS NOT NULL
           AND trading_currency IS NOT NULL

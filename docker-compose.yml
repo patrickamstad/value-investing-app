@@ -20,7 +20,7 @@ services:
       - value_investing_app_ntw
 
   db:
-    image: postgres:17
+    image: postgres:17.12 # same version as production (Railway)
     container_name: postgres_db
     volumes:
       - postgres_db:/var/lib/postgresql/data/

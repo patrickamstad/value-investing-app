@@ -136,3 +136,80 @@ def test_without_update_columns_existing_rows_are_kept(conn):
     _load(conn, [row], None)
     _load(conn, [{**row, "minority_interest_liability": 5.114e6}], None)
     assert _rows(conn)[0][3] is None
+
+
+# --- currency and industry of existing companies ---------------------------------------------------
+@pytest.fixture
+def importer(monkeypatch):
+    for name in ("EODHD_API_TOKEN", "S3_BUCKET_NAME", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+        monkeypatch.setenv(name, os.environ.get(name, "test"))
+    pytest.importorskip("boto3")
+    import main
+    return main
+
+
+@pytest.mark.parametrize("old,file,expected", [
+    # Baltic Classifieds, December 2026: quoted in EUR instead of pence
+    (("GBX", "Internet"), ("BCG", "BCG.LSE", "EUR", "Internet"), ("EUR", "Internet")),
+    (("NOK", "Drilling"), ("DVD", "DVD.OL", "NOK", "Conglomerates"), ("NOK", "Conglomerates")),
+    # EODHD leaves a field empty: keep what is known
+    (("GBX", "Internet"), ("BCG", "BCG.LSE", None, ""), ("GBX", "Internet")),
+    ((None, None), ("BCG", "BCG.LSE", "EUR", "Internet"), ("EUR", "Internet")),
+    # dollar line of the same share, imported under the symbol of the main line
+    (("GBX", "Internet"), ("BCGD", "BCG.LSE", "USD", "Other"), ("GBX", "Internet")),
+])
+def test_currency_and_industry_follow_the_provider(conn, importer, old, file, expected):
+    ticker, symbol, currency, industry = file
+    with conn.cursor() as cur:
+        for table in ("c_target", "c_staging"):
+            cur.execute(f"CREATE TEMP TABLE {table} (qfs_symbol text, ticker text, exchange text, currency text, "
+                        "industry text, last_close_price float)")
+        cur.execute("INSERT INTO c_target VALUES (%s, 'X', 'X', %s, %s, 2.63), ('A.US', 'A', 'US', 'USD', 'Other', 1)",
+                    (symbol, *old))
+        cur.execute("INSERT INTO c_staging VALUES (%s, %s, %s, %s, %s)",
+                    (symbol, ticker, symbol.split(".")[1], currency, industry))
+    importer._update_company_info(conn, "c_staging", "c_target")
+    with conn.cursor() as cur:
+        cur.execute("SELECT currency, industry, last_close_price FROM c_target ORDER BY qfs_symbol <> %s", (symbol,))
+        assert cur.fetchall() == [(*expected, 2.63), ("USD", "Other", 1)]
+
+
+# --- companies with several share classes ----------------------------------------------------------
+def _company(currency, listed, market_cap, reported):
+    dates = {"2026-09-30": {"date": "2026-09-30", "commonStockSharesOutstanding": reported}}
+    return {
+        "General": {"Code": "X", "Exchange": "US", "CurrencyCode": currency},
+        "SharesStats": {"SharesOutstanding": listed},
+        "Highlights": {"MarketCapitalization": market_cap},
+        "Financials": {"Balance_Sheet": {"quarterly": dates, "yearly": {}},
+                       "Income_Statement": {"quarterly": {"2026-09-30": {"date": "2026-09-30"}}, "yearly": {}}},
+        "outstandingShares": {"quarterly": {"0": {"dateFormatted": "2026-09-30", "shares": listed}}, "annual": {}},
+    }
+
+
+# listed shares, market cap and balance sheet shares in millions, as returned by EODHD in December 2026
+@pytest.mark.parametrize("currency,price,listed,market_cap,reported,expected", [
+    ("USD", 12.16, 32.4, 560.3, 48.1, 46.08),        # Yuanbao: class B is missing in the listed shares
+    ("EUR", 2.295, 236.1, 3931.8, 1713.1, 1713.1),   # Tianqi Lithium: only the Hong Kong shares
+    ("USD", 7.43, 37.9, 281.7, 37.1, None),          # StealthGas: one class
+    ("PLN", 26.55, 25.1, 667.2, 42.9, None),         # Huuuge: buyback, the balance sheet is older
+    ("ARS", 15.5, 340.0, 123760.0, 340.0, None),     # B-Gaming: frozen price
+    ("USD", 3.70, 259.2, 902.0, 12181.0, None),      # Chiyoda: balance sheet count in another unit
+    ("GBX", 8.7, 73.6, 6.4, 73.6, None),             # CT Automotive: price in pence, market cap in pounds
+    ("GBX", 100.0, 50.0, 100.0, 105.0, 100.0),       # pence, two classes
+    ("USD", None, 32.4, 560.3, 48.1, None),          # no price yet
+    ("USD", 12.16, None, 560.3, 48.1, None),
+])
+def test_share_count_covers_all_classes(importer, currency, price, listed, market_cap, reported, expected):
+    million = lambda v: v and v * 1e6  # noqa: E731
+    total = importer._total_shares(_company(currency, *map(million, (listed, market_cap, reported))), price)
+    assert total == (pytest.approx(expected * 1e6, rel=1e-3) if expected else None)
+
+
+def test_total_shares_reach_the_income_statement(importer, monkeypatch):
+    data = _company("USD", 32.4e6, 560.3e6, 48.1e6)
+    assert importer._process_company(data, "US")["income_quarter"][0]["shares_eop"] == 32.4e6
+    monkeypatch.setitem(importer.CLOSE_PRICES, "X.US", 12.16)
+    row = importer._process_company(data, "US")["income_quarter"][0]
+    assert row["shares_eop"] == pytest.approx(46.08e6, rel=1e-3)
+    assert row["shares_diluted"] == 48.1e6

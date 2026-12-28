@@ -12,3 +12,5 @@ value-investing-backend/.env.local
 value-investing-backend/tests/.venv/
 value-investing-backend/tests/failure_reports/
 value-investing-frontend/value-investing/build/
+# production database URL incl. password, used by copy_prod_to_dev.sh
+database_public_url.txt
