@@ -193,25 +193,47 @@ def equity_val_penman(conn, qfs_symbol, fx_rate, nr_years_avg_rev=3, nr_years_av
             return result
 
 
-def equity_val_penman_ttm(conn, qfs_symbol, fx_rate, wacc=WACC, tax_rate=TAX_RATE):
-    """
-    Compute equity value according to penman (based on sustainable ebit of TTM)
-    """
-    query = """
-    WITH params AS (
-        SELECT
-            %s::text AS qfs_symbol,
-            %s::float AS tax_rate,
-            %s::float AS wacc
-    ),
-    fx AS (
-        SELECT %s::float AS rate  -- trading currency per 1 unit of reporting currency, see get_fx_rates()
-    ),
-    interim AS (
-        SELECT operating_income, period_end_date,
-               ROW_NUMBER() OVER (ORDER BY period_end_date DESC) AS rn
+# WITH-queries that pick the income statements of the last 12 months (ttm_rows). Used by equity_val_penman_ttm and
+# compute_residual_earnings; expects a CTE params with qfs_symbol.
+#
+# Invented quarters: for some half-year reporters EODHD adds a quarter in the middle of the half-year with half of its
+# values, and still reports the full half-year (Yü Group: 2026-03-31 revenue 202.7M, 2026-06-30 405.4M = H1). A plain
+# sum counts that profit 1.5 times. Such a quarter counts as 0. It is recognised by revenue AND at least two of five
+# other lines being half of the next period, within HALF_TOLERANCE. Mostly the halves are exact; a few differ by up to
+# 2% (currency conversion, restatements). In 2,868 quarters of ~1,400 companies, 2% to 5% gave the same result.
+HALF_TOLERANCE = 0.03
+
+
+def _is_half(column):
+    return f"COALESCE(ABS({column} - next_{column} / 2) <= {HALF_TOLERANCE} * ABS(next_{column} / 2) AND next_{column} <> 0, FALSE)"
+
+
+_OTHER_LINES = ("gross_profit", "operating_income", "pretax_income", "income_tax", "net_income")
+_NEXT_VALUES = ",\n               ".join(f"LEAD({c}) OVER w AS next_{c}"
+                                        for c in ("revenue", "period_end_date") + _OTHER_LINES)
+_HALF_LINES = " + ".join(f"{_is_half(c)}::int" for c in _OTHER_LINES)
+
+TTM_ROWS_SQL = f"""
+    reported AS (
+        SELECT period_end_date, revenue, gross_profit, operating_income, pretax_income, income_tax, net_income,
+               net_income_available_to_shareholders, shares_diluted,
+               {_NEXT_VALUES}
         FROM quickfs_dj_incomestatementquarter, params
         WHERE qfs_symbol_id = params.qfs_symbol
+        WINDOW w AS (ORDER BY period_end_date)
+    ),
+    checked AS (
+        SELECT *, COALESCE(next_period_end_date - period_end_date BETWEEN 75 AND 105, FALSE)
+                  AND {_is_half("revenue")}
+                  AND {_HALF_LINES} >= 2 AS is_invented
+        FROM reported
+    ),
+    interim AS (
+        SELECT CASE WHEN is_invented THEN 0 ELSE operating_income END AS operating_income,
+               CASE WHEN is_invented THEN 0 ELSE net_income_available_to_shareholders END AS net_income,
+               shares_diluted, period_end_date,
+               ROW_NUMBER() OVER (ORDER BY period_end_date DESC) AS rn
+        FROM checked
     ),
     freq AS (
         -- rows per year: 4 for quarterly reporters, 2 for semi-annual reporters (gap between the two latest periods)
@@ -233,6 +255,24 @@ def equity_val_penman_ttm(conn, qfs_symbol, fx_rate, wacc=WACC, tax_rate=TAX_RAT
               BETWEEN CASE freq.n WHEN 4 THEN 250 ELSE 150 END
                   AND CASE freq.n WHEN 4 THEN 300 ELSE 200 END
     ),
+"""
+
+
+def equity_val_penman_ttm(conn, qfs_symbol, fx_rate, wacc=WACC, tax_rate=TAX_RATE):
+    """
+    Compute equity value according to penman (based on sustainable ebit of TTM)
+    """
+    query = """
+    WITH params AS (
+        SELECT
+            %s::text AS qfs_symbol,
+            %s::float AS tax_rate,
+            %s::float AS wacc
+    ),
+    fx AS (
+        SELECT %s::float AS rate  -- trading currency per 1 unit of reporting currency, see get_fx_rates()
+    ),
+""" + TTM_ROWS_SQL + """
     calc_vals AS (
         -- SUM(operating_income) is a raw absolute amount (unlike the annual version's
         -- avg_revenue * avg_op_margin), so it needs direct conversion here.
@@ -508,32 +548,7 @@ def compute_residual_earnings(conn, qfs_symbol, industry, fx_rate):
     WITH params AS (
         SELECT %s::text AS qfs_symbol
     ),
-    interim AS (
-        SELECT operating_income, net_income_available_to_shareholders AS net_income, shares_diluted, period_end_date,
-               ROW_NUMBER() OVER (ORDER BY period_end_date DESC) AS rn
-        FROM quickfs_dj_incomestatementquarter, params
-        WHERE qfs_symbol_id = params.qfs_symbol
-    ),
-    freq AS (
-        -- rows per year, same rule as in equity_val_penman_ttm
-        SELECT CASE
-                 WHEN (MAX(period_end_date) FILTER (WHERE rn = 1) - MAX(period_end_date) FILTER (WHERE rn = 2))
-                      BETWEEN 75 AND 105 THEN 4
-                 WHEN (MAX(period_end_date) FILTER (WHERE rn = 1) - MAX(period_end_date) FILTER (WHERE rn = 2))
-                      BETWEEN 165 AND 200 THEN 2
-               END AS n
-        FROM interim
-    ),
-    ttm_rows AS (
-        -- the interim periods covering the last 12 months; empty if they don't span about one year
-        SELECT i.*
-        FROM interim i, freq
-        WHERE i.rn <= freq.n
-          AND ((SELECT period_end_date FROM interim WHERE rn = 1)
-               - (SELECT period_end_date FROM interim WHERE rn = freq.n))
-              BETWEEN CASE freq.n WHEN 4 THEN 250 ELSE 150 END
-                  AND CASE freq.n WHEN 4 THEN 300 ELSE 200 END
-    ),
+""" + TTM_ROWS_SQL + """
     ttm AS (
         -- NULL if one of the periods is missing: a partial sum is not a year
         SELECT CASE WHEN COUNT(operating_income) = COUNT(*) THEN SUM(operating_income) END AS operating_income,
