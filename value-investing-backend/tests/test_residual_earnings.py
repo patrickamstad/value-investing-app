@@ -217,6 +217,43 @@ def test_half_year_reporter(conn):
     assert v["rnoa_ttm"] == pytest.approx(105 / 800)
 
 
+def _income(conn, rows, symbol="X.US"):
+    """Replace the income statements: (date, revenue, gross profit, operating income, net income). Tax = 25% of pretax."""
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM pg_temp.quickfs_dj_incomestatementquarter")
+    for date, revenue, gross, op, net in rows:
+        _insert(conn, "incomestatementquarter", qfs_symbol_id=symbol, period_end_date=date, revenue=revenue,
+                gross_profit=gross, operating_income=op, net_income=net, net_income_available_to_shareholders=net,
+                pretax_income=net / 0.75, income_tax=net / 3, shares_diluted=60, reporting_currency="USD")
+
+
+def test_invented_quarters_are_not_counted_twice(conn):
+    # Yü Group as returned by EODHD: real half-years are June and December, the other two are halves of them
+    _company(conn)
+    _income(conn, [("2026-06-30", 405.4, 49.4, 30.6, 15.9), ("2026-03-31", 202.7, 25.55, 9.9, 7.95),
+                   ("2025-12-31", 359.362, 52.366, 33.479, 19.376), ("2025-09-30", 179.681, 26.9185, 12.2145, 9.688)])
+    v = _values(conn)
+    assert v["residual_earnings_ttm"] == pytest.approx(0.75 * (30.6 + 33.479) - 100)
+    assert v["penman_equity_ttm"] == pytest.approx(700 + v["residual_earnings_ttm"] / 0.1)
+    assert v["residual_earnings_ttm_equity"] == pytest.approx(15.9 + 19.376 - 70)
+
+
+def test_half_year_followed_by_real_quarters(conn):
+    # June is a half-year with an invented March; the second half of 2025 is split into two quarters
+    _company(conn)
+    _income(conn, [("2026-06-30", 200, 100, 80, 60), ("2026-03-31", 100.9, 50.4, 40.3, 30.2),
+                   ("2025-12-31", 80, 40, 30, 20), ("2025-09-30", 80, 40, 30, 20)])
+    assert _values(conn)["residual_earnings_ttm"] == pytest.approx(0.75 * (80 + 30 + 30) - 100)
+
+
+def test_real_quarters_are_always_counted(conn):
+    # revenue doubles, but the other lines do not
+    _company(conn)
+    _income(conn, [("2026-09-30", 200, 130, 90, 60), ("2026-06-30", 100, 55, 30, 20),
+                   ("2026-03-31", 90, 50, 25, 15), ("2025-12-31", 95, 52, 28, 18)])
+    assert _values(conn)["residual_earnings_ttm"] == pytest.approx(0.75 * (90 + 30 + 25 + 28) - 100)
+
+
 def test_new_filter_equals_old_filter(conn):
     """RE_ttm >= RE_required  <=>  penman value per share / price >= 1 / (1 - MoS)."""
     for i, op in enumerate((10, 60, 90, 120, 123, 124, 130, 400)):
