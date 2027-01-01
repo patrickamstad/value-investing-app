@@ -1,0 +1,890 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,left=2.2cm,right=2.2cm,top=2.3cm,bottom=2.1cm]{geometry}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype}
+\usepackage{amsmath,booktabs,tabularx,array,graphicx,xcolor,colortbl,enumitem,fancyhdr,tocloft,caption,needspace,longtable}
+\usepackage[most]{tcolorbox}\usepackage[hidelinks]{hyperref}\usepackage{xurl}
+\definecolor{navy}{RGB}{0,0,110}\definecolor{pale}{RGB}{244,245,253}\definecolor{newc}{RGB}{170,80,0}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{2}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}\setlength{\emergencystretch}{2em}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlist{parsep=1pt,itemsep=1pt,topsep=2pt,leftmargin=1.4em}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small GDEV report v3}\fancyhead[R]{\small 28 December 2026}\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\newcommand{\src}[1]{\textsuperscript{[#1]}}
+\newcommand{\new}{\textcolor{newc}{\footnotesize\,[new]}}
+\newcommand{\note}[1]{{\footnotesize #1\par}}
+\newcommand{\qa}[2]{\begin{tcolorbox}[enhanced,colback=pale,colframe=navy,boxrule=0pt,leftrule=3pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt,before skip=4pt,after skip=8pt]\textbf{\textcolor{navy}{Question.}} #1\par\vspace{2pt}\textbf{\textcolor{navy}{Answer.}} #2\end{tcolorbox}}
+\newcommand{\fig}[3]{\begin{center}\includegraphics[width=#2]{#1}\captionof{figure}{#3}\end{center}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tb}{\small\renewcommand{\arraystretch}{1.08}}
+\renewcommand{\subsubsection}[1]{\par\bigskip{\bfseries\color{navy}#1}\par\nobreak\smallskip}
+\newcommand{\sect}[1]{\clearpage\section{#1}}
+\cftsetindents{section}{0em}{0em}\cftsetindents{subsection}{1.5em}{0em}\setlength{\cftbeforesecskip}{4pt}\setlength{\cftbeforesubsecskip}{0pt}\setlength{\parskip}{5pt}
+\definecolor{ok}{RGB}{222,240,222}\definecolor{sm}{RGB}{253,242,205}\definecolor{opn}{RGB}{250,218,210}
+\newcommand{\chip}[2]{\colorbox{#1}{\footnotesize\strut #2}}
+\newcommand{\SAFE}{\chip{ok}{Safe}}\newcommand{\NONE}{\chip{ok}{None}}\newcommand{\SMALL}{\chip{sm}{Corrected}}\newcommand{\OPEN}{\chip{opn}{Open}}
+\newcommand{\gl}{\arrayrulecolor{black!28}\specialrule{.4pt}{2.5pt}{2.5pt}\arrayrulecolor{black}}
+\newcommand{\gs}{\arrayrulecolor{black!28}\specialrule{.4pt}{.5pt}{.5pt}\arrayrulecolor{black}}
+\newcommand{\gi}{\arrayrulecolor{black!16}\cmidrule{2-6}\arrayrulecolor{black}}
+\newcommand{\s}[1]{{\footnotesize\color{black!60}#1}}\newcommand{\badge}[1]{\tcbox[on line,colback=navy,colframe=navy,arc=6pt,boxsep=0pt,left=3.6pt,right=3.6pt,top=2pt,bottom=2pt,boxrule=0pt]{\color{white}\footnotesize\bfseries #1}}
+\definecolor{op}{RGB}{232,235,250}
+\newcommand{\GOOD}{\chip{ok}{Good}}\newcommand{\PART}{\chip{sm}{Partly}}\newcommand{\WEAK}{\chip{opn}{Weak}}
+\definecolor{gA}{RGB}{214,238,214}\definecolor{gB}{RGB}{253,244,210}\definecolor{gC}{RGB}{250,221,214}
+\newcommand{\HIGH}{\chip{opn}{High}}\newcommand{\MED}{\chip{sm}{Medium}}\newcommand{\LOW}{\chip{ok}{Low}}\newcommand{\SERI}{\chip{opn}{Serious}}\newcommand{\SOME}{\chip{sm}{Some}}\newcommand{\NOC}{\chip{ok}{None}}
+\definecolor{fi}{RGB}{236,236,232}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}\newcolumntype{S}[1]{>{\columncolor{op}\raggedleft\arraybackslash}p{#1}}
+\newcommand{\w}[1]{{\newline\footnotesize\color{black!60}#1}}
+\begin{document}
+\begin{center}{\Large\bfseries GDEV report v3}\\[3pt]
+{\large GDEV Inc. (Nasdaq: GDEV), maker of the mobile and web game Hero Wars}\\[2pt]
+{\small Data as of 28 December 2026}\end{center}
+
+{\tb\begin{tabularx}{\textwidth}{@{}P{3.6cm}P{5.1cm}Y@{}}\toprule
+\textbf{Parameter}&\textbf{Value}&\textbf{Source}\\\midrule
+Reader levels&Industry: Beginner. Method: Beginner&Set for this analysis\\
+Margin of safety (MoS)&50\%&Set for this analysis\\
+Required return $r$; growth $g$&10\%; 0\%&The investor's personal hurdle rate; set for this analysis\\
+Tax rate&25\%, fixed&Set for this analysis. Reported rate in 2025: 7.2\%\\
+Currency&USD only&GDEV reports in US dollars\\
+Share price&USD 6.215 (24 December 2026)&EODHD\src{14}\\
+Share count&18.119 million ordinary shares&18,176,604 on 28 August 2026\src{9} less 57,110 bought back in September\src{10}\\
+Latest financial data&Income: 30 September 2026. Balance sheet: 30 June 2026&Forms 6-K.\src{2,3} The third-quarter release has no balance sheet\\\bottomrule
+\end{tabularx}}
+{\footnotesize\setlength{\parskip}{0pt}\setlength{\cftbeforesecskip}{2.5pt}\renewcommand{\contentsname}{\normalsize Contents}\renewcommand{\cftsecfont}{\footnotesize\bfseries}\renewcommand{\cftsecpagefont}{\footnotesize\bfseries}\renewcommand{\cftsubsecfont}{\footnotesize}\renewcommand{\cftsubsecpagefont}{\footnotesize}\tableofcontents}
+
+\sect{1. Executive summary}
+\begin{tcolorbox}[colback=pale,colframe=navy,boxrule=.8pt,arc=1pt,title={\bfseries Decision: WATCH},coltitle=white,colbacktitle=navy]
+GDEV looks extremely cheap, but most of its profit will not last. On the profit that we expect to last, a share is worth about USD 10.88. It costs USD 6.22. That is a margin of safety of 43\%; we require 50\%. The outcome depends on whether players keep paying, and the chance of losing money is about 35\%.
+\end{tcolorbox}
+\textbf{The company.} GDEV makes free-to-play games and earns money when players buy virtual items. One game, Hero Wars, brings in 93\% of revenue. It joined Nasdaq in 2021, and its shares were halted for a year after Russia invaded Ukraine. Since 2025 it has cut advertising, which raised profit but shrank the number of paying players.
+
+\textbf{Why the shares are cheap.} The price has fallen from about USD 15 to USD 6.2 in a year. In the third quarter, players paid 19\% less than a year before while advertising rose by about a third. Two shareholder groups own 78\%, so few shares trade.
+
+\textbf{What GDEV must earn, and what it earns.} We require a margin of safety of 50\%: the company must be worth twice its price. The table shows the sales and profit this needs, what today's price already assumes, and where GDEV stands.
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X R{2.1cm}R{2.1cm}S{2.1cm}R{2.1cm}@{}}\toprule
+&\multicolumn{2}{c}{\textbf{Required for}}&\multicolumn{2}{c}{\textbf{Today}}\\\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Driver}&\textbf{50\% margin of safety}&\textbf{Current price}&\textbf{Last twelve months}&\textbf{Latest quarter $\times$ 4}\\\midrule
+Sales \s{(what players pay, USD M)}&317&317&317&292\\
+Profit margin \s{(after tax)}&\textbf{4.5\%}&1.0\%&\textbf{3.6\%}&$-$2.5\%\\
+Operating profit, NOPAT \s{(USD M a year)}&\textbf{12.4}&1.1&\textbf{9.6}&$-$9.1\\
+\textbf{Residual operating income, ReOI}&\textbf{28.4}&17.1&\textbf{25.6}&6.9\\\midrule
+\textbf{Value of the company} \s{(USD M)}&\textbf{225}&\textbf{113}&\textbf{197}&\textbf{10}\\
+\textbf{Value per share} \s{(USD)}&\textbf{12.43}&\textbf{6.22}&\textbf{10.88}&\textbf{0.55}\\\bottomrule
+\end{tabularx}
+\par\vspace{2pt}{\footnotesize ReOI is the profit above the 10\% return that we require. Required margins assume that sales stay at USD 317M. Today's figures count only the profit we expect to last.\par}
+}
+
+\textbf{Why we count only USD 9.6M of profit when GDEV reports USD 54.5M.} When a player pays USD 27 for a hero that will be used for 27 months, GDEV receives the cash at once but books revenue of USD 1 a month. Players now pay less than they used to. Reported revenue (USD 375M) is therefore still filled up by payments from earlier years, while players paid only USD 317M in the last twelve months. That extra revenue ends once payments stop falling, so we remove the profit that comes from it: USD 33.8M after tax. Smaller corrections take out the one-time sale of a game, average the results of partly owned studios, and assume a normal level of advertising.
+
+\textbf{This judgement decides the case:} without the corrections for old payments and advertising, a share would be worth USD 31.40, five times its price, and the result could have been ``invest''.
+
+\textbf{Can it get there?} At today's sales, GDEV must keep 4.5\% of what players pay as profit after tax. It keeps 3.6\% today and kept 2.9\% to 6.2\% in 2023 to 2025. The target is within reach, but only if payments stop falling. Management gives no numerical forecast; we rate its plan of better-targeted advertising and new games as partly credible.
+
+\textbf{What could go wrong?} First, payments may keep shrinking: at the pace of the third quarter, GDEV loses money once old payments are left out. Second, a business partner claims ``substantial'' damages; the amount is not disclosed and nothing is booked. Third, two groups control the company, and minority owners cannot force it to pay out its cash. There is no debt risk: net cash and securities of USD 101M equal 90\% of the price.
+
+\textbf{What would change the decision.} We would consider investing if operating profit, measured on what players actually pay, reached about USD 5M a quarter before tax for two quarters in a row, and the size of the dispute became known and proved small.
+
+\sect{2. Business, history and industry}
+\qa{How does GDEV earn money, how did it get here, and what question decides its value?}{It lives from one ageing game. Profit jumped in 2025 because advertising was cut while old payments were still being booked as revenue. The open question is whether the game can earn a lasting profit on what players pay today.}
+\subsection{2.1 Business model}
+\textbf{What it sells.} GDEV publishes free-to-play games. Anyone can play without paying, and a small minority buys virtual items such as stronger heroes. About 3.3\% of players paid in 2025, and the top 10\% of paying users produced 88\% of all payments.\src{1} Hero Wars, a role-playing game from 2016, made 93\% of 2025 revenue. Smaller titles include Pixel Gun 3D and Aliens vs Zombies.
+
+\textbf{How revenue is booked.} Payments received in a period are called \textit{bookings}. Revenue is something else. If a player pays USD 27 for a hero that is expected to be used for 27 months, the company receives USD 27 today but books revenue of USD 1 a month. The part not yet booked sits on the balance sheet as \textit{deferred revenue}. When payments fall, revenue falls much later, because old payments are still being booked. This gap is the key to the whole report.
+
+Almost all revenue comes from in-game purchases.
+
+{\tb\begin{tabularx}{\textwidth}{@{}Yrrrrrrr@{}}\toprule
+\textbf{USD M}&\textbf{2021}&\textbf{2022}&\textbf{2023}&\textbf{2024}&\textbf{2025}&\textbf{TTM}&\textbf{Q3 26}\\\midrule
+In-game purchases&406.6&459.7&434.3&393.9&384.2&358.3&88.5\\
+Share of total&93.7\%&95.8\%&93.5\%&93.6\%&95.0\%&95.6\%&96.2\%\\
+Advertising and licences&27.5&20.0&30.2&27.1&20.2&16.5&3.5\\
+Share of total&6.3\%&4.2\%&6.5\%&6.4\%&5.0\%&4.4\%&3.8\%\\\midrule
+\textbf{Total revenue}&\textbf{434.1}&\textbf{479.7}&\textbf{464.5}&\textbf{420.9}&\textbf{404.3}&\textbf{374.8}&\textbf{92.0}\\
+\textbf{Bookings (what players paid)}&562.0&449.4&421.6&404.0&351.0&317.0&73.0\\\bottomrule\end{tabularx}
+\note{TTM = trailing twelve months, October 2025 to September 2026. Sources: annual reports\src{1,7,8,27} and quarterly releases.\src{2,3} Third-quarter advertising is our estimate, its share of bookings (4.8\%) times bookings. Bookings for 2021 and 2022 are our calculation: revenue plus the change in deferred revenue.}}
+
+Players are spread across the world, which limits the dependence on any one country.
+
+{\tb\begin{tabularx}{\textwidth}{@{}Yrrrrrrrr@{}}\toprule
+&\multicolumn{2}{c}{\textbf{2023}}&\multicolumn{2}{c}{\textbf{2024}}&\multicolumn{2}{c}{\textbf{2025}}&\multicolumn{2}{c}{\textbf{H1 2026}}\\
+\textbf{Revenue by region}&USD M&Share&USD M&Share&USD M&Share&USD M&Share\\\midrule
+United States&163.8&35\%&143.0&34\%&131.7&33\%&58.6&30\%\\
+Europe&117.2&25\%&126.2&30\%&132.8&33\%&61.7&32\%\\
+Asia&111.1&24\%&91.9&22\%&77.4&19\%&34.3&18\%\\
+Other&72.4&16\%&59.8&14\%&62.5&15\%&38.3&20\%\\\bottomrule\end{tabularx}
+\note{Sources: annual and half-year reports.\src{1,2} About 65\% of third-quarter bookings came from mobile devices and 35\% from PC.\src{3}}}
+
+\textbf{What drives the margin.} Two costs matter most. Platform commissions are the fees that Apple, Google and others keep from each purchase. Selling and marketing is mostly online advertising that brings in new players. The profit share jumped in 2025, when advertising was cut.
+\fig{c5_62_62.png}{.78\textwidth}{Cost structure as a share of revenue (\%), one-offs removed. The gap to 100\% in 2021 and 2022 is depreciation and impairment of loans shown separately in those years.}
+
+{\tb\begin{tabularx}{\textwidth}{@{}Yrrrrrrr@{}}\toprule
+\textbf{\% of revenue}&\textbf{2021}&\textbf{2022}&\textbf{2023}&\textbf{2024}&\textbf{2025}&\textbf{TTM}&\textbf{Q3 26}\\\midrule
+Platform commissions&27.0&27.0&23.5&21.7&20.9&19.4&18.5\\
+Selling and marketing&62.2&31.8&48.7&49.7&39.4&38.2&42.4\\
+Game operation (staff, servers)&4.4&9.2&12.0&12.1&14.0&15.3&15.2\\
+General and administrative&5.3&7.5&6.8&7.5&8.5&9.8&9.8\\
+Other, net&0.6&7.4&0.8&$-$0.5&$-$0.5&0.0&1.9\\
+\textbf{Core operating profit}&0.5&17.0&8.3&9.6&17.6&17.3&12.3\\\bottomrule\end{tabularx}
+\note{``Other'' holds depreciation in 2021 and 2022, impairment of loans and other operating income. TTM and Q3 2026 exclude the sale of the game Island Hoppers. Sources: annual reports and releases.\src{1,2,3,7}}}
+
+The advertising share fell from about half of revenue in 2023 and 2024 to 39\% in 2025. The commission share fell from 27\% to 19\%, as more payments go through the company's own channels instead of app stores.
+
+\textbf{Fixed and variable costs.} From 2023 to 2025 revenue fell by 13\%. Commissions fell by 22\% and marketing by 30\%, so we treat both as variable. Game operation rose by 2\% and administration by 10\%, so we treat both as fixed, at about USD 92M a year after other operating income.
+
+\textbf{Who carries the risks.} GDEV carries the risk that advertising does not pay back and that players leave. The app stores carry the collection of payments. A small part of the risk comes from currencies.
+
+\subsection{2.2 Timeline of phases}
+Bookings have fallen every year since 2021, while revenue followed more slowly.
+\fig{c6_62_248.png}{.80\textwidth}{Sales and bookings, core profit margin (PM, without one-offs) and net operating assets (NOA) by year, with phases shaded. NOA for TTM is from 30 June 2026.}
+
+{\tb\begin{tabularx}{\textwidth}{@{}P{2.6cm}YP{2.9cm}P{2.6cm}P{2.6cm}@{}}\toprule
+\textbf{Phase}&\textbf{What happened}&\textbf{Sales}&\textbf{Core PM}&\textbf{NOA}\\\midrule
+1. Growth and listing (2021)&The company, then named Nexters, merged with the listed shell Kismet in August 2021. It spent USD 270M on marketing.\src{7}&Bookings peaked at USD 562M&0.4\%: heavy spending came before the revenue&Very negative: payments ran ahead of revenue\\\addlinespace
+2. Trading halt and exit from Russia (2022)&Nasdaq halted the shares from February 2022 to March 2023.\src{21} The Russian offices were sold for a token sum.\src{22} Studios bought in January 2022 were largely written off.&Bookings fell by 20\%&12.8\%: marketing was nearly halved&Little changed\\\addlinespace
+3. Heavy marketing again (2023--2024)&New name GDEV. Marketing went back above USD 200M a year. The company bought back 1.66M shares at USD 20 in January 2024.\src{1}&Bookings kept falling slowly, to USD 404M&6.2\% and 7.2\%&Less negative as old payments were booked\\\addlinespace
+4. Fewer ads, fewer payers (since 2025)&Marketing was cut by 24\% in 2025. A special dividend of USD 3.31 per share was declared in February 2025.\src{1} Spending rose again in Q3 2026.\src{3}&Bookings fell by 13\% in 2025 and by 13\% in the first nine months of 2026&13.2\% in 2025 and 13.0\% TTM&Up by about USD 58M since 2024 as deferred revenue ran down\\\bottomrule\end{tabularx}}
+
+The quarterly picture shows the turn in 2026. Bookings dropped from USD 83M in the first quarter to USD 73M in each of the next two, while advertising rose again in the third.
+\fig{c7_62_331.png}{.80\textwidth}{Revenue, bookings and marketing by quarter (USD M). Sources: quarterly releases.\src{3,4,5,6}}
+
+\textbf{Which years still count.} Phase 4 describes today's business best. The advertising levels of 2023 and 2024 still help to show what bookings cost. Results of 2021 and 2022 came from a larger, younger player base and are no longer a guide.
+
+\subsection{2.3 The industry}
+\textbf{Who sets the rules.} Apple and Google set the fees and the technical rules for mobile games. The direction is favourable: publishers may send more players to their own web shops, where costs are lower. Lawmakers move the other way. New rules on paid random rewards (``loot boxes'') and on the age of players are arriving in several countries, and Brazil has banned loot boxes in games that children are likely to use.\src{1}
+
+\textbf{How the market developed.} Spending in mobile games was about USD 40bn in the first half of 2026, 2\% less than a year before. The segment that includes role-playing games lost 9\%.\src{18} A second data provider also names role-playing games as the genre with one of the clearest declines.\src{19}
+
+\textbf{How peers fared.} Results differ widely. Playtika's third-quarter revenue was flat and its adjusted margin rose.\src{17} DoubleDown kept a high operating margin of 39\% over the last twelve months, and direct payments reached 58\% of its casino revenue.\src{15,16} G5 Entertainment, with older games like GDEV's, lost 20\% of its revenue.\src{20}
+
+{\tb\begin{tabularx}{\textwidth}{@{}Yrrrrrr@{}}\toprule
+\textbf{Operating margin before tax, \%}&\textbf{2021}&\textbf{2022}&\textbf{2023}&\textbf{2024}&\textbf{2025}&\textbf{TTM}\\\midrule
+GDEV, core&0.5&17.0&8.3&9.6&17.6&17.3\\
+Playtika&21.8&18.0&19.5&15.4&0.0&1.3\\
+DoubleDown&27.2&$-$97.8&38.4&40.1&37.5&38.9\\
+G5 Entertainment&16.4&5.7&8.4&10.3&5.9&1.0\\
+Playstudios&$-$1.0&$-$9.7&$-$3.4&$-$11.4&$-$8.7&$-$21.6\\\bottomrule\end{tabularx}
+\note{Source for peers: EODHD, as reported, including write-downs.\src{15} These hit Playtika in 2025 and DoubleDown in 2022.}}
+
+\textbf{Where GDEV stands.} It is small and relies on one game. Its bookings fell by 13\% in the first nine months of 2026, faster than the genre, and the number of paying users fell by 14\%.\src{3} Part of the fall is therefore its own doing, because it advertised less.
+
+\subsection{2.4 Management's plan}
+\textbf{Plan.} Management wants to spend marketing money only where new players pay back over a long time, and to reduce the reliance on Hero Wars with new games. Pixel Gun 2 was planned for 2026, and Aliens vs Zombies is being advertised more.\src{1,3} In August 2026 the company sold the game Island Hoppers for USD 5M.\src{2}
+
+\textbf{Credibility.} The plan is partly credible. Marketing did fall in 2025 and profit rose. The company gives no numerical guidance, so its accuracy cannot be tested. The three studio deals of 2022 went badly, and loans and stakes were almost fully written off. In the third quarter of 2026 marketing rose by 32\% while bookings fell by 19\%.\src{3} We found no evidence that Pixel Gun 2 has been released.
+
+\textbf{Capacity.} The balance sheet supports the plan. GDEV held USD 78M of cash and USD 62M of securities in June 2026 and had no bank debt.\src{2}
+
+\textbf{Choice or force.} Cutting advertising was a choice. Falling payments were partly forced on the company by an ageing game and a weak genre. The return to heavier spending looks like a response to the drop in the second quarter.
+
+\subsection{2.5 The central question}
+Hero Wars has taken in roughly USD 2.5bn since 2016. The company used the money to list on Nasdaq, to buy studios that disappointed, and to declare a dividend of USD 60M in 2025. When it cut advertising in 2025, costs fell at once and revenue barely moved, because old payments were still being booked. Profit jumped to USD 69M. Yet the number of paying users fell from 377 thousand in 2023 to 229 thousand in the third quarter of 2026.\src{1,3} In that quarter, bookings of USD 73M did not cover commissions, marketing and fixed costs.
+\begin{tcolorbox}[colback=white,colframe=navy,boxrule=.6pt,arc=1pt]\textbf{Central question:} once the old payments have been booked, can Hero Wars earn a lasting profit on what players pay today, or does it need so much advertising that nothing is left?\end{tcolorbox}
+
+\bigskip\section{3. What must GDEV earn?}
+\qa{What profit does a 50\% margin of safety need, what does today's price assume, and what does GDEV report?}{The margin of safety needs residual operating income (ReOI) of USD 27.7M a year. Today's price assumes USD 16.4M. GDEV reports USD 70.1M. Taken at face value, the share is a bargain. Section 4 checks whether we can trust that.}
+In this section we take the published accounts as they are. Nothing is corrected yet.
+
+\subsection{3.1 The formula}
+A company is worth its book value plus whatever it earns above the return we require. With no growth and the same profit every year, Penman's model is
+\begin{equation}V=\text{CSE}+\frac{\text{ReOI}}{r},\qquad \text{ReOI}=\text{NOPAT}-r\times\text{NOA}.\end{equation}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+CSE&common shareholders' equity, the \textbf{book value}: all assets less all liabilities\\
+NOPAT&yearly \textbf{operating profit after tax}, before any financing\\
+NOA&\textbf{net operating assets}: what the business uses, less what it owes to customers and suppliers\\
+ReOI&\textbf{residual operating income}: the profit above our required return on NOA\\
+$r$&our required return, 10\%\end{tabularx}
+
+We read book value and NOA from the balance sheet.
+
+\subsection{3.2 The balance sheet, sorted}
+We sort each line into \textit{operating} (needed to run the games) or \textit{financial} (spare money and debt). The position is that of 30 June 2026, the latest balance sheet.\src{2}
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xr@{\hspace{7pt}}r p{2pt} >{\raggedright\arraybackslash}Xr@{\hspace{7pt}}r}
+\multicolumn{7}{l}{\textbf{\textcolor{navy}{Running the business}}}\\[4pt]
+\rowcolor{op}\textbf{Operating assets}&\textbf{USD M}&\textbf{Share}&\cellcolor{white}&\textbf{Operating liabilities}&\textbf{USD M}&\textbf{Share}\\
+Deferred platform commissions\w{Fees already paid to app stores for revenue not yet booked}&45.9&{\footnotesize\color{black!60}40\%}&&Deferred revenue\w{Payments received for items that players will go on using}&242.4&{\footnotesize\color{black!60}89\%}\\
+Trade and other receivables\w{Money collected by app stores but not yet passed on, plus sales-tax refunds}&42.6&{\footnotesize\color{black!60}37\%}&&Suppliers, staff, other payables\w{Unpaid bills, mainly for advertising and salaries}&23.7&{\footnotesize\color{black!60}9\%}\\
+Working cash (20\% of cash)\w{The part of cash needed day to day}&15.6&{\footnotesize\color{black!60}14\%}&&Tax and tax provisions\w{Income tax due and provisions for sales tax}&5.0&{\footnotesize\color{black!60}2\%}\\
+Other\w{Studio stakes 4.5, offices and equipment 2.5, goodwill and software 2.2, tax items 1.6}&10.8&{\footnotesize\color{black!60}9\%}&&&&\\
+\cmidrule{1-3}\cmidrule{5-7}
+\textbf{Total}&\textbf{115.0}&{\footnotesize\color{black!60}100\%}&&\textbf{Total}&\textbf{271.1}&{\footnotesize\color{black!60}100\%}\\[3pt]
+\multicolumn{5}{r}{\textbf{Net operating assets (NOA) = 115.0 $-$ 271.1}}&\textbf{$-$156.1}&\\[16pt]
+\multicolumn{7}{l}{\textbf{\textcolor{navy}{Spare money and debt}}}\\[4pt]
+\rowcolor{fi}\textbf{Financial assets}&\textbf{USD M}&\textbf{Share}&\cellcolor{white}&\textbf{Financial liabilities}&\textbf{USD M}&\textbf{Share}\\
+Spare cash (80\% of cash)\w{Cash not needed day to day}&62.6&{\footnotesize\color{black!60}50\%}&&Put option of a studio founder\w{A promise to buy the founder's shares at a fixed price, like debt}&15.0&{\footnotesize\color{black!60}72\%}\\
+Treasury bills, bond funds, bonds\w{Savings that earn interest}&62.3&{\footnotesize\color{black!60}50\%}&&Unpaid dividend\w{Declared, but not yet paid to some shareholders}&4.0&{\footnotesize\color{black!60}19\%}\\
+Loans to other studios\w{Money lent out}&0.5&{\footnotesize\color{black!60}$<$1\%}&&Leases and warrants\w{Leases 1.7, warrants 0.2 (expired in August 2026)}&1.9&{\footnotesize\color{black!60}9\%}\\
+\cmidrule{1-3}\cmidrule{5-7}
+\textbf{Total}&\textbf{125.4}&{\footnotesize\color{black!60}100\%}&&\textbf{Total}&\textbf{20.9}&{\footnotesize\color{black!60}100\%}\\[3pt]
+\multicolumn{5}{r}{\textbf{Net cash and securities = 125.4 $-$ 20.9}}&\textbf{104.5}&\\[10pt]\toprule
+\multicolumn{5}{r}{\textbf{Book value = $-$156.1 + 104.5} (0.1 rounding)}&\textbf{$-$51.7}&\\\bottomrule
+\end{tabularx}
+}
+\note{Share: part of each list. The cash split of 80\% financial and 20\% operating is a fixed rule of our method. GDEV owns 57\% of Castcrown (4.5; the founder still runs it, so GDEV does not include it in full) and 48.8\% of MX Capital (carried at zero).}
+
+\textbf{Negative book value is not a sign of trouble here.} It comes from players' prepayments, not from debt. Deferred revenue does not have to be repaid in cash; the company only has to keep the game running. In effect, players finance the business for free, and the formula rewards this: with negative NOA, $-r\times\text{NOA}$ is a plus.
+
+\needspace{8cm}\textbf{How it developed.} Both sides shrink, but liabilities fall faster. Players' prepayments are running down, and NOA moves closer to zero:
+\begin{center}\includegraphics[width=.92\textwidth]{ts.pdf}\captionof{figure}{Operating assets, operating liabilities and NOA, end of period}\end{center}
+
+\subsection{3.3 The requirement}
+\textbf{Target value.} We require a margin of safety (MoS) of 50\%. At today's market value of USD 112.6M, GDEV must therefore be worth at least
+\begin{equation}V_{\text{target}}=\frac{\text{market value}}{1-\text{MoS}}=\frac{112.6}{1-0.50}=225.2\quad(\text{USD }12.43\text{ per share}).\end{equation}
+\textbf{Required ReOI.} We put this value into the formula and solve for ReOI:
+\begin{equation}\text{ReOI}_{\text{required}}=r\times(V_{\text{target}}-\text{CSE})=0.10\times(225.2+51.7)=27.7.\end{equation}
+\textbf{Compared with today.} Reported operating income over the last twelve months was USD 72.6M, or USD 54.5M after 25\% tax.
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X R{2.1cm}R{2.3cm}S{2.3cm}}\toprule
+&\multicolumn{2}{c}{\textbf{Required for}}&\textbf{Today}\\\cmidrule(lr){2-3}\cmidrule(l){4-4}
+\textbf{USD M}&\textbf{50\% margin of safety}&\textbf{Current price}&\textbf{As reported}\\\midrule
+\textbf{Residual operating income, ReOI} \s{(a year)}&\textbf{27.7}&\textbf{16.4}&\textbf{70.1}\\
+Operating profit after tax, NOPAT \s{(a year)}&12.1&0.8&54.5\\\midrule
+\textbf{Value of the company}&\textbf{225.2}&\textbf{112.6}&\textbf{648.9}\\
+\textbf{Value per share} \s{(USD)}&\textbf{12.43}&\textbf{6.22}&\textbf{35.81}\\\bottomrule
+\end{tabularx}
+\par\vspace{2pt}{\footnotesize ReOI = 10\% $\times$ (value $-$ book value); NOPAT = ReOI + 10\% $\times$ NOA. Published book value $-$51.7 and NOA $-$156.1. ``As reported'' runs the other way, from NOPAT to value, and leaves out income from partly owned studios, which Section 4 adds.\par}
+}
+
+On these numbers GDEV earns two and a half times the ReOI that we need, and a share would be worth almost six times its price. Either the market is badly wrong, or the numbers do not mean what they seem to mean.
+\sect{4. Can we trust these numbers?}
+\qa{Is the book value safe, and is the profit real and likely to last?}{Book value is safe enough: corrections of USD 6.7M hardly change the requirement, apart from one dispute that cannot be measured. The profit is honest but temporary. Only USD 9.6M of the USD 54.5M is likely to last, less than the USD 12.4M we need.}
+\subsection{4.1 Is the book value safe?}
+\textbf{Why we ask.} In our formula, future residual income is discounted for risk, but book value is not. It enters the value one for one:
+\[V=\underbrace{\text{CSE}}_{\text{no discount for risk}}+\underbrace{\frac{\text{ReOI}}{r}}_{\text{discounted for risk}}\]
+So the balance sheet itself must not carry risk. Penman calls this a \textit{safe balance sheet}: one that cannot come back and hit us later.\src{26} Two things could: a debt that is missing, or an asset that is worth less than stated. Penman's starting point is that most published balance sheets are basically sound, so we look for the exceptions.
+
+\textbf{How we check it.} Penman names three steps:
+
+{\tb\begin{tabularx}{\textwidth}{@{}P{5.4cm}YP{4.6cm}@{}}\toprule
+\textbf{Step}&\textbf{Question}&\textbf{Result for GDEV}\\\midrule
+1. Separate operating and financing items&What runs the business, and what funds it?&Done in Section 3.2\\
+2. Items \textbf{off} the balance sheet&Which debts are missing?&Open items, mainly one dispute. Corrected: USD 2.3M, 0.8\% of liabilities\\
+3. Items \textbf{on} the balance sheet&Are the stated values too high?&No large problem. Corrected: USD 4.4M, 1.8\% of assets\\\bottomrule\end{tabularx}}
+
+\subsubsection{Step 2: What is missing from the balance sheet?}
+A debt is booked only if the company already owes it, and payment is probable and can be measured. Everything else appears only in the notes of the accounts. Following Penman, we check five things:
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=1pt]\small
+\item \textbf{Possible obligations:} lawsuits, tax disputes, guarantees, purchase commitments, sold receivables
+\item \textbf{Separate entities:} companies not included in full, whose debts could fall back on GDEV
+\item \textbf{Staff options and warrants:} rights to buy new shares below their value, at the owners' cost
+\item \textbf{Put options:} promises to buy shares back at a fixed price, even if they are worth less
+\item \textbf{Convertible bonds:} loans that can be turned into shares below their value
+\end{enumerate}
+
+{\tb\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\textwidth}{@{}P{3.0cm}YrrrP{1.6cm}@{}}\toprule
+&&\textbf{At most,}&\textbf{Share of}&\textbf{Booked,}&\\
+\textbf{Where to look}&\textbf{What we found}&\textbf{USD M}&\textbf{liabilities}&\textbf{USD M}&\textbf{Result}\\\midrule
+\textbf{1. Possible obligations}&A partner claims a ``substantial amount'' in damages; nothing is booked.\src{2} The USD 50M of our scenario (Section 6.2) would be 17\%&unknown&unknown&0.0&\OPEN\\
+\gi
+&Sales taxes beyond the provision&3.1&1.1\%&1.6&\SMALL\\\gl
+\textbf{2. Separate entities}&Castcrown's founder may sell GDEV the remaining shares in 2027. The price depends on a future valuation; no amount is given\src{1}&unknown&unknown&0.0&\OPEN\\\gl
+\textbf{3. Staff options and warrants}&114 thousand options with no exercise price\src{1}&1.4&0.5\%&0.7&\SMALL\\\midrule
+\multicolumn{2}{@{}l}{\textbf{Total of known items}}&\textbf{4.5}&\textbf{1.5\%}&\textbf{2.3}&\\\bottomrule\end{tabularx}
+\note{Share of all liabilities on the balance sheet, USD 292.0M. Nothing found for put options (4), convertible bonds (5), and the other possible obligations. Appendix A2 shows every check.}}
+
+\textbf{The dispute matters most.} We cannot book it, because neither the amount nor the probability is known. We therefore show it as a risk: Section 6.2 assumes damages of USD 50M, which would add 17\% to all liabilities. About USD 85M would lower the value to today's price.
+
+
+\subsubsection{Step 3: Are the items on the balance sheet worth what they say?}
+An asset must be written down when it is worth less than its stated value. We ask whether this has been done, and how much rests on estimates. We went through the whole balance sheet. Three items need a small correction:
+
+{\tb\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\textwidth}{@{}P{3.0cm}YrrrP{1.6cm}@{}}\toprule
+&&\textbf{At most,}&\textbf{Share of}&\textbf{Booked,}&\\
+\textbf{Where to look}&\textbf{What we found}&\textbf{USD M}&\textbf{assets}&\textbf{USD M}&\textbf{Result}\\\midrule
+\textbf{Long-lived assets}&Castcrown stake 4.5, goodwill and software 2.2. Earlier studio purchases were largely written off&6.7&2.8\%&3.4&\SMALL\\\gl
+\textbf{Securities at fair value}&The long bonds could lose 10\% if interest rates rise. All securities have quoted market prices&1.6&0.7\%&0.8&\SMALL\\\gl
+\textbf{Receivables and loans}&Loans to other studios. The receivables themselves are sound&0.5&0.2\%&0.3&\SMALL\\\midrule
+\multicolumn{2}{@{}l}{\textbf{Total}}&\textbf{8.8}&\textbf{3.7\%}&\textbf{4.4}&\\\bottomrule\end{tabularx}
+\note{Share of all assets, USD 240.3M. The other 96\% of assets and all booked liabilities need no correction. In both steps, we book half of the largest possible loss for small items, as one rough, cautious correction. Appendix A2 shows every check.}}
+
+\subsubsection{Result: the safe balance sheet}
+{\tb\begin{tabularx}{\textwidth}{@{}Yrrr@{}}\toprule
+\textbf{USD M}&\textbf{Book value (CSE)}&\textbf{NOA}&\textbf{Net cash}\\\midrule
+Step 1: as published, sorted&$-$51.7&$-$156.1&104.5\\
+Step 2: missing from the balance sheet&$-$2.3&0.0&$-$2.3\\
+Step 3: stated too high&$-$4.4&$-$3.4&$-$1.1\\\midrule
+\textbf{Safe balance sheet}&\textbf{$-$58.4}&\textbf{$-$159.5}&\textbf{101.1}\\\bottomrule\end{tabularx}
+\note{Net cash is financial assets less debt. Differences of 0.1 are rounding.}}
+
+\textbf{What it means.} The book value is safe enough to use, apart from two open items: the dispute and the price of the remaining Castcrown shares. The corrections raise the required residual operating income only from USD 27.7M to USD 28.4M a year, and the required NOPAT from USD 12.1M to USD 12.4M.
+\bigskip\subsection{4.2 Is the profit real, and will it last?}
+\textbf{Why we ask.} The formula assumes that today's profit repeats every year, for ever. Every USD 1M of profit that does not last inflates the value by USD 10M.
+
+\textbf{How we check it.} Penman again names three steps:\src{26} (1) separate operating from financing income, which is done, because we start from operating profit; (2) keep only what can repeat; (3) check the accounting behind the rest.
+
+\textbf{What we found.} GDEV reports USD 54.5M. Only USD 9.6M of it is likely to last, less than the USD 12.4M we need.
+\begin{center}\includegraphics[width=.95\textwidth]{b42.pdf}\captionof{figure}{From reported to lasting operating profit after tax, last twelve months}\end{center}
+\needspace{7cm}\textbf{The four corrections, all after tax:}
+
+{\tb\renewcommand{\arraystretch}{1.15}\begin{tabularx}{\textwidth}{@{}p{.55cm}Yr@{}}\toprule
+&&\textbf{USD M}\\\midrule
+\multicolumn{3}{@{}l}{\textbf{\textcolor{navy}{Cannot repeat (step 2)}}}\\
+\badge{1}&\textbf{Sale of a game}\newline GDEV sold the game Island Hoppers, which added USD 6.0M before tax and sped up the booking of its old payments by USD 1.7M. A game can be sold only once.\src{2,3}&\textbf{$-$5.8}\\\gs
+\badge{2}&\textbf{Partly owned studios}\newline GDEV's share of their profit jumps around: $-$7.5 in 2024, $-$3.8 in 2025, +4.1 in the last twelve months. We use the average since 2023.&\textbf{$-$1.9}\\\midrule
+\multicolumn{3}{@{}l}{\textbf{\textcolor{navy}{Real, but temporary (step 3)}}}\\
+\badge{3}&\textbf{Old prepayments}\newline Part of today's revenue was paid by players in earlier years. This stops once payments stop falling. It is explained below.&\textbf{$-$33.8}\\\gs
+\badge{4}&\textbf{Low advertising}\newline Marketing took 45.2\% of players' payments, against a five-year average of 46.6\%. In the latest quarter it was already 53\%, so the saving is unlikely to last.&\textbf{$-$3.4}\\\bottomrule\end{tabularx}}
+
+\needspace{5cm}\subsubsection{Correction 3 explained: old prepayments}
+When a player pays, GDEV books the revenue over about 27 months. Players now pay less than before, so revenue still contains payments from better years:
+\begin{center}\includegraphics[width=.93\textwidth]{r42.pdf}\captionof{figure}{Revenue and players' payments, last twelve months (USD M)}\end{center}
+The accounting is honest and correct. But if payments merely stay level, the extra revenue drops to zero, and so does the profit from it:
+\[\underbrace{(57.6-2.1)}_{\substack{\text{old payments booked,}\\\text{without the sold game}}}\times\underbrace{(1-18.9\%)}_{\substack{\text{after app-store}\\\text{commissions}}}\times\underbrace{(1-25\%)}_{\text{after tax}}=33.8\]
+
+\subsubsection{Cross-check: what is left of USD 100 that players pay today?}
+\begin{center}\includegraphics[width=.95\textwidth]{h42.pdf}\captionof{figure}{How USD 100 of players' payments is used, last twelve months. Fixed costs are mainly staff and servers}\end{center}
+Without old prepayments, USD 4.70 of every USD 100 is left as profit after tax. With advertising at its average (correction 4), it is USD 3.60. On payments of USD 317M, that is USD 11.5M. Less the studios (correction 2), we arrive at the same USD 9.6M.
+
+\textbf{What the warning signs say.} Penman's red flags point the same way: in 2025, profit grew by 76\% while sales fell by 4\%, and net income was more than twice the operating cash flow. Appendix A4 shows each flag.
+
+\textbf{The latest quarter is weaker.} At the pace of the third quarter, the lasting profit is a loss of USD 9.1M a year. Appendix A3 has the calculation.
+
+\subsection{4.3 The corrected picture}
+\textbf{Before and after.} With the safe book value (4.1) and the lasting profit (4.2), we repeat the comparison from Section 3.
+
+{\tb\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{1.95cm}>{\raggedleft\arraybackslash}p{1.3cm}>{\raggedleft\arraybackslash}p{1.5cm}>{\columncolor{op}\raggedleft\arraybackslash}p{1.35cm}>{\raggedleft\arraybackslash}p{1.75cm}@{}}\toprule
+&\multicolumn{2}{c}{\textbf{Required for}}&\multicolumn{3}{c}{\textbf{Today}}\\\cmidrule(lr){2-3}\cmidrule(l){4-6}
+\textbf{USD M}&\textbf{\mbox{50\% margin} of safety}&\textbf{Current price}&\textbf{As reported}&\textbf{Lasting profit}&\textbf{Latest \mbox{quarter} \mbox{$\times$ 4}}\\\midrule
+\textbf{Residual operating income, ReOI}&\textbf{28.4}&\textbf{17.1}&\leavevmode\textcolor{black!55}{70.1}&\textbf{25.6}&6.9\\
+Operating profit after tax, NOPAT&12.4&1.1&\leavevmode\textcolor{black!55}{54.5}&9.6&$-$9.1\\\midrule
+\textbf{Value of the company}&\textbf{225.2}&\textbf{112.6}&\leavevmode\textcolor{black!55}{648.9}&\textbf{197.2}&9.9\\
+\textbf{Value per share} \s{(USD)}&\textbf{12.43}&\textbf{6.22}&\leavevmode\textcolor{black!55}{35.81}&\textbf{10.88}&0.55\\\bottomrule\end{tabularx}
+\note{ReOI and NOPAT are per year. Safe book value $-$58.4 and NOA $-$159.5. ``As reported'' is the uncorrected figure from Section 3.}}
+
+\textbf{What changed.} On reported numbers, a share looked worth USD 35.81. On lasting profit it is worth USD 10.88. That is still more than the price of USD 6.22, but less than the USD 12.43 we require. GDEV is short of USD 2.8M of residual operating income a year.
+
+\subsubsection{What is the market betting on?}
+Penman splits the price into three blocks: what is on the balance sheet, what today's profit is worth if nothing changes, and the rest. The rest is the market's bet on the future.\src{26} Per share:
+\[\underbrace{6.22}_{\text{current price}}=\underbrace{-3.22}_{\substack{\text{(1) book}\\\text{value}}}+\underbrace{14.10}_{\substack{\text{(2) value of today's ReOI,}\\\text{ReOI}/r}}-\underbrace{4.67}_{\substack{\text{(3) market's bet,}\\\text{speculative growth}}}\]
+\begin{center}\includegraphics{ps.pdf}\captionof{figure}{What the share price is made of, in US dollars per share. Differences of 0.01 are rounding}\end{center}
+\textbf{How to read it.} The first two blocks together are the \textit{no-growth value}: what a share is worth if today's lasting profit simply continues. For GDEV this is USD 10.88. The market pays only USD 6.22, so its bet on the future is negative.
+
+\begin{tcolorbox}[colback=pale,colframe=navy,boxrule=.6pt,arc=1pt]\textbf{In one sentence:} we pay nothing for growth; the price already assumes that ReOI falls from USD 25.6M to USD 17.1M a year, which means that operating profit almost disappears (from USD 9.6M to USD 1.1M). Section 5 asks whether that is too pessimistic.\end{tcolorbox}
+
+\clearpage\section{5. Can GDEV reach the required profit?}\setlength{\fboxsep}{2pt}
+
+\qa{Which sales and which margin would be enough, and has GDEV achieved them before?}{The profit margin decides. At today's sales, GDEV must keep 4.5\% of what players pay. It keeps 3.6\% today and reached more in 2024 and 2025. The target is within reach, but only under favourable assumptions.}
+\subsection{5.1 What is required}
+For a margin of safety of 50\%, GDEV must earn residual operating income (ReOI) of \textbf{USD 28.4M} a year, every year (Section 4.3). Today's lasting profit gives \textbf{USD 25.6M}. The question of this section is whether the missing USD 2.8M is realistic. 
+
+\subsection{5.2 What drives residual operating income?}
+ReOI is hard to picture: is USD 28.4M a lot or a little for GDEV? Sales and margins are easier to judge, because we can compare them with the past and with other companies. So we break ReOI down into its three drivers:\src{26}
+\[\text{ReOI}=\text{Sales}\times\left[\text{PM}-\frac{r}{\text{ATO}}\right]\]
+{\tb\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\textwidth}{@{}P{3.2cm}YP{5.6cm}@{}}\toprule
+\textbf{Driver}&\textbf{What it means}&\textbf{GDEV today}\\\midrule
+\textbf{Sales}&How much the company sells. For GDEV: what players pay in a year&USD 317M\\\gs
+\textbf{Profit margin (PM)}&How much of each dollar of sales is left as operating profit after tax&3.6\%\\\gs
+\textbf{Asset turnover (ATO)}&Sales $\div$ net operating assets (NOA): how many assets the business needs. $r/\text{ATO}$ is what these assets cost per dollar of sales&NOA is negative ($-$159.5), so $r/\text{ATO}=-$5.0\%. Players finance the business, which adds 5 cents per dollar of sales\\\bottomrule\end{tabularx}}
+
+With GDEV's numbers, and the small loss from partly owned studios added at the end:
+\[\text{ReOI}=\underbrace{317}_{\text{Sales}}\times\big[\underbrace{3.6\%}_{\text{PM}}-\underbrace{(-5.0\%)}_{r/\text{ATO}}\big]\underbrace{-\,1.9}_{\text{studios}}=25.6\]
+
+\subsection{5.3 How well do we know each driver?}
+\textbf{The aim is to fix as many drivers as we can.} The fewer drivers stay open, the clearer the question that is left. How we treat a driver depends on how well we know it:
+
+{\tb\begin{tabularx}{\textwidth}{@{}P{2.6cm}Y@{}}\toprule
+\chip{ok}{Known}&Fix it as one value, at the cautious end of its range\\
+\chip{sm}{Partly known}&Try two or three scenarios\\
+\chip{opn}{Uncertain}&Leave it open: vary it over a wide range, or solve for it\\\bottomrule\end{tabularx}}
+
+To find out, we put four questions to each driver:
+\begin{enumerate}[itemsep=0pt,parsep=0pt,topsep=1pt]\small
+\item \textbf{Stability:} has it stayed within a narrow range in the past?
+\item \textbf{Valid history:} is the business still the same as in those years?
+\item \textbf{Visibility:} do contracts, plans or guidance tell us about the future?
+\item \textbf{Control:} does management decide it, or do outside forces?
+\end{enumerate}
+\textbf{The past.} Sales have fallen every year, the margin has moved up and down, and NOA has changed slowly.
+
+{\tb\begin{tabularx}{\textwidth}{@{}Yrrrrr>{\columncolor{op}}rr@{}}\toprule
+&\textbf{2021}&\textbf{2022}&\textbf{2023}&\textbf{2024}&\textbf{2025}&\textbf{Last 12 m.}&\textbf{Q3 $\times$ 4}\\\midrule
+Sales: players' payments, USD M&562&449&422&404&351&317&292\\
+\hspace*{1em}\s{Change on the year before}&&\s{$-$20\%}&\s{$-$6\%}&\s{$-$4\%}&\s{$-$13\%}&\s{$-$10\%}&\\
+Profit margin on payments&13.8\%&12.2\%&2.9\%&5.7\%&6.2\%&3.6\%&$-$2.5\%\\
+Net operating assets, USD M&$-$251&$-$249&$-$227&$-$214&$-$184&$-$156&$-$156\\\bottomrule\end{tabularx}
+\note{The margin of the last twelve months is after the advertising correction (4.7\% before it); the other columns have none. NOA as published.}}
+
+\needspace{7cm}\textbf{The test.} The answers are based on Sections 2 to 4.
+
+{\tb\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.15}\begin{tabularx}{\textwidth}{@{}P{2.2cm}YYY@{}}\toprule
+&\textbf{Sales}&\textbf{Profit margin}&\textbf{Asset turnover (NOA)}\\\midrule
+\textbf{1. Stability}&\WEAK\newline Fell every year, from USD 562M to 317M&\WEAK\newline Between $-$2.5\% and 6.2\% since 2023&\PART\newline Moves slowly, from $-$251 to $-$156\\\gs
+\textbf{2. Valid history}&\PART\newline Since 2025 GDEV has advertised less&\PART\newline Same game and fixed costs, but less advertising&\GOOD\newline Players still pay in advance\\\gs
+\textbf{3. Visibility}&\PART\newline No contracts for new payments; only old ones are visible&\WEAK\newline Management gives no guidance&\GOOD\newline We can see how old payments will be booked\\\gs
+\textbf{4. Control}&\WEAK\newline More advertising did not stop the fall&\PART\newline Management sets the advertising budget, not the response of players&\PART\newline Follows players' payments\\\midrule
+\textbf{Result}&\chip{opn}{\textbf{Uncertain}}&\chip{opn}{\textbf{Uncertain}}&\chip{ok}{\textbf{Known in its effect}}\\\midrule
+\textbf{What we do}&Vary: four levels from USD 275M to 351M&Vary: from $-$2.5\% to 8\%&Fix at today's safe value, $-$159.5\\\bottomrule\end{tabularx}
+\note{Good on all four questions: known. Good on some: partly known. Weak or partly on most: uncertain.}}
+
+\textbf{Why NOA is ``known in its effect''.} By the four questions alone it would be only partly known. But when NOA changes because old payments are booked, book value changes by the same amount, and the value of the company stays the same. So we can fix it without taking a risk.
+
+\begin{tcolorbox}[colback=pale,colframe=navy,boxrule=.6pt,arc=1pt]\textbf{Result:} we fix NOA and leave sales and margin open. The next step tries out combinations of the two.\end{tcolorbox}
+
+\subsection{5.4 Which combinations of sales and margin are enough?}
+With NOA fixed, the formula gives ReOI for every combination of sales and margin. We need USD 28.4M:
+
+{\tb\renewcommand{\arraystretch}{1.35}\begin{tabularx}{\textwidth}{@{}rY*{7}{>{\raggedleft\arraybackslash}p{1.18cm}}@{}}\toprule
+\multicolumn{2}{@{}l}{\textbf{ReOI, USD M}}&\multicolumn{7}{c}{\textbf{Profit margin}}\\\cmidrule(l){3-9}
+\multicolumn{2}{@{}l}{\textbf{Sales, USD M}}&\textbf{$-$2.5\%}&\textbf{0\%}&\textbf{2\%}&\textbf{3.6\%}&\textbf{4.5\%}&\textbf{6\%}&\textbf{8\%}\\\midrule
+\textbf{351}&as in 2025&\cellcolor{gC}5.2&\cellcolor{gC}14.0&\cellcolor{gB}21.0&\cellcolor{gB}26.8&\cellcolor{gA}29.9&\cellcolor{gA}\textbf{35.1}\rlap{\textsuperscript{a}}&\cellcolor{gA}42.1\\
+\textbf{317}&last twelve months&\cellcolor{gC}6.1&\cellcolor{gC}14.0&\cellcolor{gB}20.3&\cellcolor{gB}\textbf{25.6}\rlap{\textsuperscript{b}}&\cellcolor{gA}28.4&\cellcolor{gA}33.0&\cellcolor{gA}39.4\\
+\textbf{292}&latest quarter $\times$ 4&\cellcolor{gC}\textbf{6.7}\rlap{\textsuperscript{c}}&\cellcolor{gC}14.0&\cellcolor{gB}19.8&\cellcolor{gB}24.6&\cellcolor{gB}27.2&\cellcolor{gA}31.5&\cellcolor{gA}37.4\\
+\textbf{275}&another fall of 13\%&\cellcolor{gC}7.1&\cellcolor{gC}14.0&\cellcolor{gB}19.5&\cellcolor{gB}24.0&\cellcolor{gB}26.5&\cellcolor{gA}30.5&\cellcolor{gA}36.0\\
+\bottomrule\end{tabularx}
+\note{\colorbox{gA}{\strut 28.4 or more}: enough for the 50\% margin of safety. \colorbox{gB}{\strut 17.1 to 28.4}: enough for today's price. \colorbox{gC}{\strut Below 17.1}: not enough for today's price. Where GDEV was: \textsuperscript{a}\,2025 (6.2\%), \textsuperscript{b}\,last twelve months, \textsuperscript{c}\,third quarter. NOA fixed at $-$159.5, studios $-$1.9.}}
+
+\textbf{What the table tells us: the margin decides, not sales.}
+\begin{itemize}
+\item With a margin of \textbf{6\%}, GDEV reaches the target at every sales level in the table.
+\item With a margin \textbf{below 4\%}, it misses the target at every sales level, even at the sales of 2025.
+\item At today's sales of USD 317M, it needs \textbf{4.5\%}: 4.5 cents of every dollar that players pay. Today it keeps 3.6 cents.
+\end{itemize}
+
+\needspace{8cm}\textbf{Has GDEV earned this before?} Yes, in 2024, in 2025 and in the first half of 2026 (5.6\%). For the last twelve months it depends on one judgement: the margin was 4.7\% as earned, and 3.6\% after we correct for low advertising (Section 4.2). In the third quarter it was negative.
+\begin{center}\includegraphics{pm5.pdf}\captionof{figure}{Profit margin on what players paid, against the margin needed at today's sales. Only the last twelve months include the advertising correction}\end{center}
+\textbf{Have others?} DoubleDown earns far more than 4.5\%. Playtika, G5 and Playstudios earned little or lost money over the last twelve months. Such a margin is possible in this industry, but not usual.
+
+\textbf{Sales and margin are linked.} The table treats them as independent, but fixed costs stay when sales fall. If sales fell by another 13\% to USD 275M and all else stayed the same, the margin would drop from 3.6\% to 0.3\%. So GDEV does not move straight down in the table. It moves down \textit{and} to the left.
+
+\textbf{Cautious check.} If players stopped financing the business (NOA of zero, with no rise in book value), GDEV would need a margin of 9.6\%. We regard this as too harsh, because prepayments become revenue and are not paid back.
+
+\subsection{5.5 What must go right?}
+The biggest cost, advertising, is also the one that management controls. So the margin depends mainly on how much advertising GDEV needs to keep its players.
+
+\textbf{The gap is small.} Without our advertising correction, GDEV would already reach the target. With it, if only one thing changes, the target is reached with sales of USD 328M instead of 317M, or with advertising at 45.4\% of payments instead of 46.6\%. Appendix A6 shows more combinations of sales and advertising.
+
+\textbf{But everything has to hold together:}
+\begin{enumerate}[itemsep=0pt,parsep=0pt]
+\item Players' payments stop falling and stay at about USD 317M. They have fallen every year since 2021.
+\item Advertising stays at or below 45.4\% of payments without losing more players. In the latest quarter it was 53\%.
+\item Fixed costs stay at about USD 92M.
+\item The dispute does not cost a large sum.
+\end{enumerate}
+\begin{tcolorbox}[colback=pale,colframe=navy,boxrule=.6pt,arc=1pt]\textbf{Answer:} the required profit is within reach, but only under favourable assumptions. In the cautious cases (lower sales or more advertising) GDEV misses it. Section 6 shows how likely each case is.\end{tcolorbox}
+\clearpage\section{6. Accounting for risk}
+\qa{How much could we lose, how likely is it, and can we trust the information?}{The probability of a loss is 35\%, and the loss would be nearly total. The risk lies in sales and advertising, not in debt. Information risk is medium.}
+\subsection{6.1 How we think about risk}
+We follow Penman: risk lies in the business, not in the ups and downs of the share price.\src{26} There are two moments of risk:
+\begin{itemize}
+\item \textbf{When we buy:} we may pay too much. This is the main risk of investing.
+\item \textbf{While we hold the share:} the business may earn less than we expect.
+\end{itemize}
+With a single share, we can lose at most 100\%, but we can gain several times what we paid. \textbf{We look for shares with a large possible gain and a small, unlikely loss.} To judge this, we go through four risk factors.
+
+\subsection{6.2 The four risk factors at a glance}
+{\tb\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\textwidth}{@{}P{2.5cm}P{4.4cm}YP{1.5cm}@{}}\toprule
+\textbf{Risk factor}&\textbf{The question}&\textbf{GDEV}&\textbf{Risk}\\\midrule
+\textbf{1. Price}&Do we pay too much?&The share is worth USD 10.88 on lasting profit and costs USD 6.22. That is a margin of safety of 43\%; we require 50\%&\MED\\\gs
+\textbf{2. Growth}&Does the case need growth in ReOI? What if ReOI falls?&We pay nothing for growth. But sales and margin are uncertain, and ReOI can fall sharply&\HIGH\\\gs
+\textbf{3. Leverage}&Can debt lead to bankruptcy?&No bank debt; net cash of USD 101.1M&\LOW\\\gs
+\textbf{4. Information}&Do others know more? Can we trust the numbers?&Clean audit, but an undisclosed claim and two controlling groups&\MED\\\bottomrule\end{tabularx}}
+
+The higher the risk, the deeper we look. Growth risk is the most important one for GDEV and gets the most space.
+
+\subsection{6.3 Price risk}
+\textbf{Do we pay too much?} On today's lasting profit, no: the price is 43\% below the value. But this is less than the 50\% that we require as protection against our own mistakes.
+
+\textbf{A cheap share can get cheaper.} Even if we are right about the value, the price can move further away from it for a long time. For GDEV this matters: the price has already fallen from about USD 15 to USD 6.22 in a year, and on a typical day only about USD 17 thousand of shares trade. Selling quickly would be hard, so an investor needs patience.
+
+\subsection{6.4 Growth risk: what if residual operating income falls?}
+\textbf{What growth means here.} Growth is growth in ReOI. The more growth a price assumes, the riskier the investment, because growth is never certain. GDEV's price assumes none; it assumes a decline (Section 4.3). So the risk is not that growth fails to appear. \textbf{The risk is that ReOI falls even further than the price assumes,} below USD 17.1M a year.
+
+\textbf{What if?} ReOI depends on its drivers, so we ask what happens to the value if one of them changes:
+
+{\tb\begin{tabularx}{\textwidth}{@{}Yrr@{}}\toprule
+\textbf{What if \ldots}&\textbf{Value, USD M}&\textbf{Per share, USD}\\\midrule
+\ldots{} sales fall by 10\% and fixed costs stay?&\textbf{$-$80.3}&\textbf{$-$4.43}\\
+\ldots{} the dispute costs USD 50M?&$-$50.0&$-$2.76\\
+\ldots{} advertising takes one more cent of every dollar of sales?&$-$23.8&$-$1.31\\\bottomrule\end{tabularx}}
+
+A fall in sales of 10\% costs USD 4.43 per share, or 71\% of the price. This is why fixed costs make GDEV risky.
+
+\needspace{7cm}\textbf{Five scenarios.} We combine these changes into five possible futures. Each has a value per share and a probability:
+\begin{center}\includegraphics{var.pdf}\captionof{figure}{Value per share in five scenarios, with their probabilities. Orange: below the current price}\end{center}
+
+{\tb\renewcommand{\arraystretch}{1.15}\begin{tabularx}{\textwidth}{@{}P{2.2cm}YYrr@{}}\toprule
+\textbf{Scenario}&\textbf{What happens}&\textbf{Why this probability}&\textbf{Prob.}&\textbf{\% of price}\\\midrule
+\textbf{1. Severe}&Sales fall by 35\%, cost cuts of 15\% are not enough, and the dispute costs USD 50M&Sales fell by about a fifth in 2022, never by a third. G5's fall of 20\% shows how fast old games can fade\src{20}&10\%&0\%\\\gs
+\textbf{2. Latest pace}&The third quarter repeats for ever, with 53\% of sales spent on advertising&It is the latest evidence, and sales have been at this level for two quarters. But management can cut advertising within weeks&25\%&9\%\\\gs
+\textbf{3. Shrink and adjust}&Sales fall by another 13\%, advertising stays at 45\%, fixed costs are cut by 5\%&Sales have fallen at this pace for almost two years, and management has shown that it can cut advertising&25\%&140\%\\\gs
+\textbf{4. Today}&The last twelve months continue&Payments per user are steady. But total sales have fallen every year since 2021&20\%&175\%\\\gs
+\textbf{5. Upside}&Sales hold, advertising falls to 42\% and commissions to 18\%&Advertising was about 40\% in the fourth quarter of 2025, and commissions are falling.\src{6} It needs good results from new games or better advertising&20\%&307\%\\\bottomrule\end{tabularx}
+\note{The probabilities are our judgement, in steps of 5\%. Appendix A7 has the drivers and the calculation of each scenario.}}
+
+\textbf{Both tails.} In 65\% of cases the share is worth more than its price, and at best three times as much. In 35\% of cases it is worth less, and then nearly everything is lost. Weighted by probability, the value is USD 8.30 per share, or 134\% of the price.
+
+\textbf{Where it tips.} The value falls to today's price if sales fall to USD 284M, or if advertising rises to 50.1\% of sales. In the third quarter, advertising was already at 53\%.
+
+\subsection{6.5 Leverage risk}
+Debt makes good times better and bad times worse. Most bankruptcies, with a total loss for shareholders, come from debts that a company cannot pay. Penman measures leverage as
+\[\text{FLEV}=\frac{\text{net financial obligations}}{\text{book value}}=\frac{\text{NFO}}{\text{CSE}}\]
+For GDEV the ratio has no meaning, because it has net cash instead of net debt, and its book value is negative. So we ask directly whether GDEV can survive the bad scenarios:
+
+{\tb\renewcommand{\arraystretch}{1.15}\begin{tabularx}{\textwidth}{@{}P{5.2cm}Y@{}}\toprule
+\textbf{Question}&\textbf{Answer}\\\midrule
+Can it pay what is due now?&Yes. Claims of USD 20.9M stand against financial assets of USD 125.4M. There is no bank debt\\\gs
+Can it survive the latest pace?&Yes, for about ten years. It would lose about USD 10M a year before tax\\\gs
+Can it survive the severe scenario?&Yes. The assumed damages of USD 50M can be paid from cash and securities\\\gs
+What would threaten it?&Damages close to its whole net cash of about USD 101M\\\bottomrule\end{tabularx}}
+
+\subsection{6.6 Information risk}
+Information risk has two forms.\src{26} We checked sixteen points; the table shows the ones that matter most (all are in Appendix A8).
+
+{\tb\renewcommand{\arraystretch}{1.15}\begin{tabularx}{\textwidth}{@{}P{3.6cm}YP{1.5cm}@{}}\toprule
+\multicolumn{3}{@{}l}{\textbf{\textcolor{navy}{Others may know more than we do}}}\\[2pt]
+\textbf{Undisclosed claim}&A partner claims a ``substantial'' sum. GDEV withholds the details, because they could harm its case\src{2,4}&\SERI\\\gs
+\textbf{Two controlling groups}&Everix holds 41\% and the founder 37\%. They decide, and few shares trade\src{9,14}&\SOME\\\gs
+\textbf{No guidance}&Management gives no numerical forecast\src{3}&\SOME\\\midrule
+\multicolumn{3}{@{}l}{\textbf{\textcolor{navy}{The numbers may mislead}}}\\[2pt]
+\textbf{Failed deal with the largest owner}&In 2022 GDEV bought 48.8\% of MX Capital from Everix for USD 15M. The stake is now carried at zero\src{1,23}&\SERI\\\gs
+\textbf{Shorter playing period}&Cut from 29 to 27 months in 2026, which speeds up revenue. We found no reason given\src{1,2}&\SOME\\\gs
+\textbf{Controls and auditor}&Weaknesses in internal controls in 2020 to 2024, all reported as repaired. The auditor changed in 2025\src{1,28}&\SOME\\\gs
+\textbf{Audit opinion, short sellers}&Clean opinion. No short-seller report found\src{1,24}&\NOC\\\bottomrule\end{tabularx}}
+
+\textbf{What follows.} Information risk raises the bar, and if it is too high, we walk away. At ``medium'', we require that the margin of safety also holds in the cautious scenarios. It does not: only the upside scenario reaches USD 12.43.
+
+\subsection{6.7 Is there a margin of safety?}
+For Penman, a margin of safety needs two things: an attractive price \textit{and} a low probability of a bad outcome.\src{26}
+\begin{tcolorbox}[colback=pale,colframe=navy,boxrule=.6pt,arc=1pt]\textbf{Answer: not yet.} The price is attractive, but not quite enough (43\% instead of 50\%). And a bad outcome is not unlikely: the probability of a loss is 35\%, and that loss would be nearly total. The risk lies in the business itself, in sales and advertising, not in debt.\end{tcolorbox}
+
+\sect{7. Verdict}
+\begin{tcolorbox}[colback=pale,colframe=navy,boxrule=.8pt,arc=1pt,title={\bfseries Decision: WATCH},coltitle=white,colbacktitle=navy]
+GDEV is cheap, but not cheap enough for the risk. Two of the three conditions for an investment are not met.\end{tcolorbox}
+{\tb\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\textwidth}{@{}P{4.0cm}P{3.1cm}Y@{}}\toprule
+\textbf{Condition}&\textbf{Result}&\textbf{Why}\\\midrule
+\textbf{1. The price is attractive}&\chip{sm}{Not met, but close}&The margin of safety is 43\%; we require 50\%. Only the upside scenario reaches it\\\gs
+\textbf{2. A bad outcome is unlikely and survivable}&\chip{opn}{Not met}&The company would survive, but the probability of a loss is 35\%, and that loss would be nearly total\\\gs
+\textbf{3. The information can be trusted}&\chip{sm}{Met with reservations}&Information risk is medium. The margin of safety would therefore have to hold in the cautious scenarios too, and it does not\\\bottomrule\end{tabularx}}
+
+\subsection{7.1 What would change the decision}
+\textbf{Invest becomes possible if} (a) operating profit on what players pay is at least USD 5M a quarter before tax for two quarters in a row, and (b) the dispute is settled, or its size is disclosed and small. The first half of 2026 averaged USD 5.9M a quarter; the third quarter was $-$2.4. The threshold comes from the required profit of the own business: $14.3\div0.75\div4=4.8$.
+
+\textbf{We would pass if} payments fell below USD 70M a quarter while marketing stayed above 50\% of them, or if value were moved to the large owners.
+
+\subsection{7.2 What still has to be answered}
+{\tb\begin{tabularx}{\textwidth}{@{}rYP{4.6cm}P{3.1cm}@{}}\toprule
+&\textbf{Question}&\textbf{Needed}&\textbf{Now}\\\midrule
+1&Can GDEV reach the required margin on what players pay?&4.5\% at USD 317M&3.6\%; $-$2.5\% in Q3\\\gs
+2&Does the higher advertising of the third quarter pay back?&Above USD 75M in each of the next two quarters&USD 73M\\\gs
+3&Who is the partner in the dispute, how much is claimed, and when is a ruling due?&Damages well below USD 85M&Not disclosed\\\gs
+4&Will the cash reach all shareholders?&Dividends or buybacks&None planned\\\gs
+5&Can the business be forecast at all?&Stable payments or guidance&Neither\\\bottomrule\end{tabularx}}
+
+\subsection{7.3 What to monitor}
+\begin{itemize}
+\item \textbf{Payments:} below USD 71M a quarter for two quarters. At this level the value falls to today's price.
+\item \textbf{Advertising:} marketing above 50\% of payments for two quarters.
+\item \textbf{Dispute and control:} any provision, ruling or named amount; any deal with the two large owners; an offer to buy out small owners at a low price.
+\end{itemize}
+
+\subsection{7.4 How firm is the decision?}
+It rests on treating old prepayments as temporary. We regard the last line as a wrong reading, since this revenue ends when payments stop falling.
+
+{\tb\begin{tabularx}{\textwidth}{@{}P{5.2cm}rrY@{}}\toprule
+\textbf{If we \ldots}&\textbf{Value/share}&\textbf{Margin of safety}&\textbf{Decision}\\\midrule
+Keep both corrections (our view)&10.88&43\%&Watch\\\gs
+Drop only the advertising correction&12.75&51\%&Watch: condition 2 still fails\\\gs
+Drop both corrections&31.40&80\%&Could have been invest\\\bottomrule\end{tabularx}}
+
+\sect{Appendix}
+The appendix holds the detail behind each section, for readers who want to check a number.
+\subsection{A1. How the formula works}
+\textbf{Where it comes from.} Penman's full model\src{26} is
+\begin{equation}V_0=\text{CSE}_0+\frac{(\text{RNOA}_1-r)\,\text{NOA}_0}{1+r}+\frac{(\text{RNOA}_2-r)\,\text{NOA}_1}{(1+r)(r-g)}.\end{equation}
+RNOA is NOPAT divided by NOA. With no growth ($g=0$) and the same ReOI every year, it becomes $V=\text{CSE}+\text{ReOI}/r$.
+
+\textbf{Cross-check through net cash.} Inserting $\text{ReOI}=\text{NOPAT}-r\times\text{NOA}$ gives $V=\text{CSE}+\text{NOPAT}/r-\text{NOA}$. Because $\text{CSE}=\text{NOA}+\text{net cash}$, this is the same as $V=\text{NOPAT}/r+\text{net cash}$. For GDEV: $9.6/0.10+101.1=197$, the same as $-58.4+25.6/0.10=197$.
+
+\textbf{How a correction moves the value.} A missing debt or an overvalued financial asset lowers the value one for one. Writing down an operating asset lowers book value and NOA by the same amount; the two effects cancel, so the value changes only if NOPAT changes too.
+
+\textbf{If players' financing vanished.} With NOA at zero and no rise in book value, required NOPAT would be USD 28.4M and the value only USD 38M. This is too harsh for GDEV, because prepayments turn into revenue and are not paid back. We show it to mark the limit.
+
+\subsection{A2. Book value: every check}
+\subsubsection{Step 2: What is missing from the balance sheet?}
+{\tb\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\textwidth}{@{}P{3.0cm}YrrrP{1.6cm}@{}}\toprule
+&&\textbf{At most,}&\textbf{Share of}&\textbf{Booked,}&\\
+\textbf{Where to look}&\textbf{What we found}&\textbf{USD M}&\textbf{liabilities}&\textbf{USD M}&\textbf{Result}\\\midrule
+\textbf{1. Possible obligations}&A partner claims a ``substantial amount'' in damages; nothing is booked.\src{2} The USD 50M of our scenario (Section 6.2) would be 17\%&unknown&unknown&0.0&\OPEN\\
+\gi
+&Sales taxes beyond the provision&3.1&1.1\%&1.6&\SMALL\\
+\gi
+&Guarantees, sold receivables, supplier finance&--&--&--&\NONE\\
+\gi
+&Purchase commitments: none disclosed\src{1}&--&--&--&\NONE\\\gl
+\textbf{2. Separate entities}&MX Capital (48.8\%) and Castcrown (57\%): no guarantees found. Castcrown's founder may sell GDEV the remaining shares in 2027; price depends on a future valuation\src{1}&unknown&unknown&0.0&\OPEN\\\gl
+\textbf{3. Staff options and warrants}&114 thousand options with no exercise price; all warrants expired\src{1,29}&1.4&0.5\%&0.7&\SMALL\\\gl
+\textbf{4. Put options}&A studio founder's put option (15.0) is already booked, see Step 3&--&--&--&\SAFE\\\gl
+\textbf{5. Convertible bonds}&None on the balance sheet&--&--&--&\NONE\\\midrule
+\multicolumn{2}{@{}l}{\textbf{Total of known items}}&\textbf{4.5}&\textbf{1.5\%}&\textbf{2.3}&\\\bottomrule\end{tabularx}
+\note{Share of all liabilities on the balance sheet, USD 292.0M. ``None'': none in the notes we read.}}
+
+\textbf{The dispute matters most, because it could be large.} Penman gives four ways to treat an uncertain obligation:
+
+{\tb\begin{tabularx}{\textwidth}{@{}P{4.6cm}Y@{}}\toprule
+\textbf{Penman's option}&\textbf{Can we use it here?}\\\midrule
+1. Book the full amount&No, the amount is not disclosed\\
+2. Book part of it&No, we have no basis for a probability\\
+3. Require a higher return&\textbf{Yes, in adapted form.} Our required return is fixed, so we show the risk as a scenario instead: damages of USD 50M in Section 6.2\\
+4. Walk away&Not yet. Damages of about USD 85M would lower the value to today's price\\\bottomrule\end{tabularx}}
+
+\needspace{5cm}\subsubsection{Step 3: Are the items on the balance sheet worth what they say?}
+{\tb\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\textwidth}{@{}P{2.8cm}YrrrrP{1.6cm}@{}}\toprule
+&&\textbf{Stated,}&&\textbf{Too high by}&\textbf{Booked,}&\\
+\textbf{Assets}&\textbf{What we found}&\textbf{USD M}&\textbf{Share}&\textbf{at most}&\textbf{USD M}&\textbf{Result}\\\midrule
+\textbf{Cash}&No estimate involved&78.2&32.5\%&--&--&\SAFE\\\gs
+\textbf{Securities at fair value}&All have quoted market prices (Level 1). We allow for a 10\% price fall of the long bonds&62.3&25.9\%&1.6&0.8&\SMALL\\\gs
+\textbf{Deferred commissions}&Shrink together with deferred revenue, which is larger&45.9&19.1\%&--&--&\SAFE\\\gs
+\textbf{Receivables and loans}&Receivables (42.6) have kept pace with revenue. Loans to other studios are 0.5&43.1&17.9\%&0.5&0.3&\SMALL\\\gs
+\textbf{Long-lived assets}&Castcrown stake 4.5, offices and equipment 2.5, goodwill and software 2.2&9.2&3.8\%&6.7&3.4&\SMALL\\\gs
+\textbf{Tax items}&Too small to matter&1.6&0.7\%&--&--&\SAFE\\\midrule
+\textbf{All assets}&&\textbf{240.3}&\textbf{100\%}&\textbf{8.8}&\textbf{4.4}&\\\bottomrule\end{tabularx}
+
+\medskip
+\begin{tabularx}{\textwidth}{@{}P{2.8cm}YrrP{1.6cm}@{}}\toprule
+&&\textbf{Stated,}&&\\
+\textbf{Liabilities}&\textbf{What we found}&\textbf{USD M}&\textbf{Share}&\textbf{Result}\\\midrule
+\textbf{Deferred revenue}&Payments stay a liability until the item is used, which is the cautious way. The estimate behind it affects profit, see 4.2&242.4&83.0\%&\SAFE\\\gs
+\textbf{Payables and taxes}&Possible extra sales taxes: see Step 2&28.7&9.8\%&\SAFE\\\gs
+\textbf{Debt items}&Put option 15.0, unpaid dividend 4.0, leases 1.7, warrants 0.2. All booked in full&20.9&7.2\%&\SAFE\\\midrule
+\textbf{All liabilities}&&\textbf{292.0}&\textbf{100\%}&\\\bottomrule\end{tabularx}
+\note{GDEV has no inventory and no pension obligations on its balance sheet. For small items, we book half of the largest possible loss as one rough, cautious correction. }}
+
+
+
+
+\subsubsection{Details}
+\textbf{The dispute.} Both sides accuse each other of breaking their agreements.\src{2} MX Capital filed for arbitration in London on 30 June 2023 and also brought a similar claim in Cyprus.\src{12,13} Two contract terms give a feeling for the scale: GDEV did not pay out USD 22M of an agreed loan, and the founders could have earned up to USD 100M if targets had been met, although GDEV says they were not.\src{1,12} Neither figure is the amount claimed.
+
+\textbf{Trade receivables} are owed by app stores and other payment partners. The three largest debtors owe 55\%.\src{2} The allowance for bad debts is stable at USD 1.5M and receivables have kept pace with revenue.
+
+\textbf{Sales-tax refunds} have grown from USD 5.0M at the end of 2024 to USD 7.1M and then USD 8.1M.\src{1,2} Slow refunds are a mild warning sign. Tax offices normally pay, so we make no correction.
+
+\textbf{Staff options.} About 114 thousand options have no exercise price: $114.0\text{ thousand}\times\text{USD }12.43=\text{USD }1.4\text{M}$ at the target value per share. A further 80 thousand options have an exercise price of USD 100 and are worth nothing.\src{1,2} All 20.2 million warrants expired in August 2026.\src{1,29}
+
+
+
+\needspace{8cm}\subsection{A3. Lasting profit: full calculation}
+{\tb\begin{tabularx}{\textwidth}{@{}rYrrr@{}}\toprule
+&&\multicolumn{2}{c}{\textbf{Last twelve months}}&\textbf{Third quarter $\times$ 4}\\\cmidrule(lr){3-4}\cmidrule(l){5-5}
+&\textbf{USD M}&\textbf{before tax}&\textbf{after tax}&\textbf{after tax}\\\midrule
+&Reported operating profit&72.6&54.5&57.0\\
+1&Sale of the game Island Hoppers&$-$6.0&$-$4.5&$-$18.0\\
+1&Faster booking of its old payments&$-$1.7&$-$1.3&$-$5.1\\
+2&Partly owned studios, averaged&&$-$1.9&$-$1.9\\\midrule
+&\textbf{Core profit}&&\textbf{46.7}&\textbf{32.0}\\
+3&Old prepayments&$-$45.0&$-$33.8&$-$41.1\\
+4&Low advertising&$-$4.5&$-$3.4&0.0\\\midrule
+&\textbf{Lasting profit}&&\textbf{9.6}&\textbf{$-$9.1}\\\bottomrule\end{tabularx}
+\note{Numbers on the left refer to the corrections in Section 4.2. Columns may differ by 0.1 because of rounding.}}
+
+\textbf{Core profit over time.}
+
+{\tb\begin{tabularx}{\textwidth}{@{}Yrrrrrr@{}}\toprule
+\textbf{USD M}&\textbf{2021}&\textbf{2022}&\textbf{2023}&\textbf{2024}&\textbf{2025}&\textbf{TTM}\\\midrule
+Reported operating income&$-$123.3&18.8&38.4&40.5&71.1&72.6\\
+One-offs removed&125.4&62.8&0.0&0.0&0.0&$-$7.7\\
+Own business after 25\% tax&1.6&61.3&28.8&30.4&53.3&48.7\\
+Partly owned studios&0.0&$-$10.1&$-$0.5&$-$7.5&$-$3.8&$-$1.9\\
+\textbf{Core NOPAT}&\textbf{1.6}&\textbf{51.1}&\textbf{28.3}&\textbf{22.8}&\textbf{49.5}&\textbf{46.7}\\\midrule
+Sales&434.1&479.7&464.5&420.9&404.3&374.8\\
+Core PM on sales (own business)&0.4\%&12.8\%&6.2\%&7.2\%&13.2\%&13.0\%\\
+Bookings&562&449&422&404&351&317\\
+PM on bookings, before the advertising correction&13.8\%&12.2\%&2.9\%&5.7\%&6.2\%&4.7\%\\\bottomrule\end{tabularx}
+\note{One-offs: the cost of the listing in 2021 (USD 125.4M), the write-down of goodwill and stakes in 2022 (USD 62.8M), Island Hoppers in 2026. Write-downs of loans stay in, because they came in both 2022 (USD 30.0M) and 2023 (USD 5.9M).\src{7} Studios: as reported, TTM averaged.}}
+
+\textbf{From core profit to reported net income.} The two must be fully explained by the items in between.
+
+{\tb\begin{tabularx}{\textwidth}{@{}Yrr@{}}\toprule
+\textbf{USD M, after 25\% tax where it applies}&\textbf{FY2025}&\textbf{TTM}\\\midrule
+Own business, core&53.3&48.7\\
+Partly owned studios (FY2025 as reported; TTM averaged)&$-$3.8&$-$1.9\\
+One-offs: Island Hoppers&0.0&5.8\\
+Actual less averaged result of the studios&0.0&6.1\\
+Interest, dividends and currency effects&2.2&$-$2.8\\
+Fair-value changes of warrants and loans&3.3&0.4\\
+Reported tax below the fixed 25\%&14.3&11.2\\
+Rounding of third-quarter figures&0.0&1.3\\\midrule
+\textbf{Reported net income}&\textbf{69.3}&\textbf{68.7}\\\bottomrule\end{tabularx}}
+
+\subsection{A4. Four warning signs of weak earnings}
+Profit that is only estimated leaves a trace: if cash does not rise with profit, net operating assets must rise. A raised flag is a reason to ask, not proof.
+
+{\tb\begin{tabularx}{\textwidth}{@{}Yrrrrrr@{}}\toprule
+\textbf{USD M}&\textbf{2021}&\textbf{2022}&\textbf{2023}&\textbf{2024}&\textbf{2025}&\textbf{TTM}\\\midrule
+Sales&434.1&479.7&464.5&420.9&404.3&374.8\\
+NOPAT, own business (core)&1.6&61.3&28.8&30.4&53.3&48.7\\
+Operating assets, own business&198.6&180.5&160.7&143.3&117.2&110.5\\
+Net income&$-$117.4&7.4&46.1&25.5&69.3&68.7\\
+Cash flow from operations&105.5&116.1&18.0&28.5&29.4&38.1\\\bottomrule\end{tabularx}}
+
+\newcommand{\flag}[4]{\needspace{6.6cm}\par\medskip\noindent\begin{minipage}[t]{.42\textwidth}\vspace{0pt}\includegraphics[width=\linewidth]{#1}\end{minipage}\hfill\begin{minipage}[t]{.55\textwidth}\vspace{0pt}\setlength{\parskip}{4pt}\textbf{#2}\par #3\par #4\end{minipage}\par}
+\flag{c14_80_145.png}{Flag 1. Do the assets grow faster than sales? Not raised.}{\[\underbrace{\frac{\Delta\text{Operating assets}}{\text{Operating assets}}}_{\text{growth of assets}}-\underbrace{\frac{\Delta\text{Sales}}{\text{Sales}}}_{\text{growth of sales}}>5\text{ points}\]}{\textbf{Why it matters.} A shop that doubles its stock without selling more may be hiding old goods. NOA is negative here, so we use operating assets.\par\textbf{Reading.} In 2025 operating assets fell by 18.2\% and sales by 3.9\%. Over the last twelve months they fell by 5.7\% and 7.3\%, a gap of only 1.6 points.}
+\flag{c14_275_145.png}{Flag 2. Does profit grow faster than sales? Raised.}{\[\frac{\Delta\text{NOPAT}}{\text{NOPAT}}-\frac{\Delta\text{Sales}}{\text{Sales}}>10\text{ points}\]}{\textbf{Why it matters.} If a bakery sells the same bread but earns much more, some cost has fallen, and we ask whether it can stay low.\par\textbf{Reading.} In 2025 core NOPAT rose by 76\% while sales fell by 4\%. Marketing explains it: that cost fell by USD 50M.}
+\flag{c14_80_318.png}{Flag 3. Do margin and asset turnover move in opposite directions? Left out.}{\[\Delta\text{PM}>0\ \text{and}\ \Delta\frac{\text{Sales}}{\text{NOA}}<0,\ \text{or the reverse}\]}{\textbf{Why it matters.} A better margin can come from costs that were left on the balance sheet, which would show up as a lower asset turnover.\par\textbf{Reading.} With negative NOA the turnover has no meaning, so this flag cannot be used. The chart shows only the core margin.}
+\flag{c14_275_318.png}{Flag 4. Is the profit backed by cash? Raised.}{\[\frac{\text{Net income}}{\text{Cash flow from operations}}>\text{own average, and rising}\]}{\textbf{Why it matters.} If someone reports a salary of 100 but only 43 reaches the bank, we ask where the rest is.\par\textbf{Reading.} In 2025 net income was USD 69M and operating cash flow only USD 29M. The ratio was 2.35 and is now 1.80, against an average of 1.47 for 2022 to 2025. It rose in 2023 and 2025. The source is deferred revenue.}
+
+\subsection{A5. Line items and the gap between profit and cash}
+Items that could move core NOPAT by more than 5\% (USD 2.3M after tax) were studied.
+
+{\tb\begin{tabularx}{\textwidth}{@{}P{3.5cm}P{1.8cm}P{2cm}YrP{1.9cm}@{}}\toprule
+\textbf{Item}&\textbf{TTM}&\textbf{Range 2021--25}&\textbf{Peers}&\textbf{Max. effect}&\textbf{Decision}\\\midrule
+Old prepayments booked, net&57.6&$-$127.9 to 54.5&Not measured&33.8&Corrected\\
+Marketing $\div$ sales&38.2\%&31.8--62.2\%&Playtika 35\%, DoubleDown 17\%, G5 24\%&23.0&See next line\\
+Marketing $\div$ bookings&45.2\%&34.0--53.7\%&n/a&3.4&Corrected\\
+Commissions $\div$ sales&19.4\%&20.9--27.0\%&Direct payments rising at Playtika and DoubleDown&12.9&Explained\\
+Depreciation, USD M&3.4&2.5--6.9&n/a&2.6&Explained\\
+Receivables $\div$ sales&7.9\%&7.8--7.9\% (2024--25)&Playtika 6\%, DoubleDown 9\%&0.3&Below line\\
+Bad-debt allowance&4.6\% of gross&4.2--4.4\% (2024--25)&n/a&0.0&Below line\\
+Administration $\div$ sales&9.8\%&5.3--8.5\%&n/a&0.0&Rising, no gain\\
+Inventory, warranties&None&None&None&0.0&Not applicable\\\bottomrule\end{tabularx}
+\note{Maximum effect in USD M after tax. Peers: 2025 values from EODHD.\src{15}}}
+
+\textbf{A changed estimate also helped.} GDEV now assumes that Hero Wars players stay for 27 months; in December 2025 it was 29.\src{1,2} A shorter period books revenue sooner. The annual report says that a 10\% shorter period would have raised 2025 revenue by USD 29M.\src{1} On that basis, the change of 7\% is worth roughly USD 20M. This is our estimate. It is part of the prepayment effect that we have already removed. We found no reason given for the change.
+
+\textbf{Commissions} fell because more payments go through the company's own channels, where fees are lower.\src{3} Peers show the same trend, and it should continue. \textbf{Depreciation} fell from USD 6.9M to USD 3.4M because the software bought with Cubic Games is now fully written off. We accept both.
+
+{\tb\begin{tabularx}{\textwidth}{@{}Yrrrrrr@{}}\toprule
+\textbf{From net income to cash, USD M}&\textbf{2021}&\textbf{2022}&\textbf{2023}&\textbf{2024}&\textbf{2025}&\textbf{H1 26}\\\midrule
+Net income&$-$117.4&7.4&46.1&25.5&69.3&37.3\\
+Depreciation and share-based pay&6.3&10.7&8.3&7.5&7.5&1.4\\
+Listing cost, impairments, write-offs&125.5&93.9&6.0&0.1&$-$0.4&0.0\\
+Share of losses of associates&0.0&10.1&0.5&7.5&3.8&$-$2.2\\
+Fair value, interest, currency, other&$-$7.3&1.9&$-$13.1&2.4&$-$7.9&1.2\\
+Income tax, expense less paid&0.5&2.7&2.8&$-$0.1&1.2&2.8\\
+\textbf{Change in deferred revenue}&127.9&$-$30.2&$-$42.9&$-$16.9&$-$54.5&$-$36.8\\
+\textbf{Change in deferred commissions}&$-$26.9&21.9&20.7&6.9&12.6&8.6\\
+Receivables and payables&$-$3.1&$-$2.2&$-$10.5&$-$4.4&$-$2.1&2.4\\\midrule
+\textbf{Cash flow from operations}&105.5&116.1&18.0&28.5&29.4&14.8\\\bottomrule\end{tabularx}
+\note{Sources: cash flow statements.\src{1,2,7} Small lines are grouped, so columns may differ by 0.1.}}
+
+\textbf{Harmless explanation:} bookings fall, so old payments run off. Additions fell from USD 294M in 2024 to USD 217M in 2025.\src{1} \textbf{Worrying explanation:} management shortens the playing period to lift profit. The shorter period in 2026 fits this, but it could also reflect players leaving sooner. We conclude that the accounting is honest and the profit is temporary. We see little motive to flatter profit now: the large owners did not sell in the buyback, the founder bought shares in March 2026, and no share issue or loan is planned.
+
+\textbf{Overall check: is the profit likely to last?} Verdict: \textbf{likely to drop}, dated 28 December 2026, to be compared with results for 2027.
+
+{\tb\begin{tabularx}{\textwidth}{@{}P{4.4cm}YP{3.1cm}r@{}}\toprule
+\textbf{Question}&\textbf{GDEV}&\textbf{Limit}&\textbf{Points to a drop?}\\\midrule
+1. Is the profit real?&Lasting $\div$ core NOPAT = 21\%&Below 90\%&Yes\\
+2. Is it backed by cash?&Ratio 1.80, average 1.47&Flag 4 raised&Yes\\
+3. Does growth use up more assets?&Operating assets shrink with sales&Flag 1 raised&No\\
+4. Is profitability unusually high?&Adjusted PM 3.1\% on sales; own average 7.9\%; peer median about 1\%&More than 25\% above both&No\\\bottomrule\end{tabularx}
+\note{The research behind this test left out companies with negative NOA, so our confidence in it is lower than usual.}}
+
+\subsection{A6. Sales, margin and advertising: more cases}
+\textbf{Margin needed at other sales levels.}
+
+{\tb\begin{tabularx}{\textwidth}{@{}rYrrr@{}}\toprule
+&&\textbf{Required PM}&\textbf{PM}&\textbf{Required PM}\\
+\textbf{Sales, USD M}&\textbf{What it stands for}&\textbf{(50\% MoS)}&\textbf{priced in}&\textbf{if $r=12\%$}\\\midrule
+206&35\% below today&7.0\%&1.5\%&8.2\%\\
+250&Between stress and shrinkage&5.7\%&1.2\%&6.7\%\\
+275&Another fall of 13\%&5.2\%&1.1\%&6.1\%\\
+292&Latest quarter $\times$ 4&4.9\%&1.1\%&5.8\%\\
+317&Last twelve months&4.5\%&1.0\%&5.3\%\\
+351&Year 2025&4.1\%&0.9\%&4.8\%\\\bottomrule\end{tabularx}
+\note{Required profit of the own business: 14.3 for the margin of safety, 3.1 for today's price, 16.8 at $r=12\%$. At 12\% the conclusion does not change, but the gap widens.}}
+
+\needspace{6cm}\textbf{Value as a share of today's price, if sales and advertising change together.}
+
+{\tb\renewcommand{\arraystretch}{1.25}\begin{center}\begin{tabular}{@{}l*{5}{>{\raggedleft\arraybackslash}p{1.5cm}}@{}}\toprule
+&\multicolumn{5}{c}{\textbf{Marketing as a share of players' payments}}\\
+\textbf{Players' payments a year}&\textbf{42\%}&\textbf{45\%}&\textbf{48\%}&\textbf{50\%}&\textbf{53\%}\\\midrule
+USD 351M (year 2025)&\cellcolor{green!22}358\%&\cellcolor{green!22}288\%&\cellcolor{green!22}218\%&\cellcolor{yellow!28}171\%&\cellcolor{yellow!28}101\%\\
+\textbf{USD 317M (last twelve months)}&\cellcolor{green!22}271\%&\cellcolor{green!22}208\%&\cellcolor{yellow!28}144\%&\cellcolor{yellow!28}102\%&\cellcolor{red!18}39\%\\
+USD 292M (latest quarter $\times$ 4)&\cellcolor{green!22}207\%&\cellcolor{yellow!28}149\%&\cellcolor{red!18}91\%&\cellcolor{red!18}52\%&\cellcolor{red!18}0\%\\
+USD 275M (another fall of 13\%)&\cellcolor{yellow!28}164\%&\cellcolor{yellow!28}109\%&\cellcolor{red!18}54\%&\cellcolor{red!18}17\%&\cellcolor{red!18}0\%\\\bottomrule\end{tabular}\end{center}}
+\note{Green: target reached (200\% or more). Yellow: worth more than the price. Red: worth less. Commissions 19.7\% of payments, fixed costs USD 91.7M, studios $-$1.9, as in the last twelve months. Marketing was 45.2\% over the last twelve months (our base uses the 46.6\% average, which gives 175\%) and 53\% in the third quarter.}
+
+\subsection{A7. The five scenarios: drivers and one example}
+{\tb\begin{tabularx}{\textwidth}{@{}Yrrrrrrrr@{}}\toprule
+\textbf{Scenario}&\textbf{Sales}&\textbf{Comm.}&\textbf{Advert.}&\textbf{Fixed}&\textbf{NOPAT}&\textbf{Value}&\textbf{Per share}&\textbf{Prob.}\\\midrule
+1. Severe&206&19.7\%&45.0\%&77.9&$-$5.8&0.0&0.00&10\%\\
+2. Latest pace&292&18.9\%&53.4\%&90.4&$-$9.1&9.9&0.55&25\%\\
+3. Shrink and adjust&275&19.7\%&45.0\%&87.1&5.6&157.6&8.70&25\%\\
+4. Today&317&19.7\%&46.6\%&91.7&9.6&197.2&10.88&20\%\\
+5. Upside&317&18.0\%&42.0\%&91.7&24.4&345.5&19.07&20\%\\\bottomrule\end{tabularx}
+\note{USD M, except per share (USD). Commissions and advertising as a share of sales. Scenario 1 also subtracts USD 50M for the dispute and gives $-$6.4 before it is set to zero, because shareholders cannot lose more than their stake.}}
+
+\textbf{Example: ``Shrink and adjust''.} Payments fall by another 13\%, as they did in 2025. Management holds marketing at 45\% of payments and cuts 5\% of fixed costs.
+\begin{align*}\text{Operating profit}&=275\times(1-0.197-0.450)-87.1=10.1\\
+\text{NOPAT}&=10.1\times0.75+(-1.9)=5.6\\
+V&=-58.4+\frac{5.6-0.10\times(-159.5)}{0.10}=157.6,\qquad\frac{V}{\text{price}}=\frac{157.6}{112.6}=140\%\end{align*}
+Commissions are $(72.9-10.5)/317=19.7\%$ of payments after removing the fees on old payments. Marketing is $143.1/317=45.2\%$ over the last twelve months. Fixed costs were $57.2+36.7=93.9$; we use USD 91.7M, the figure that reproduces the last twelve months' operating profit on bookings of USD 19.9M. The difference is other income and rounding.
+
+\subsection{A8. Information checklist}
+{\footnotesize\renewcommand{\arraystretch}{1.08}\begin{longtable}{@{}P{3.1cm}P{8.9cm}P{1.6cm}P{1.5cm}@{}}\toprule
+\textbf{Check}&\textbf{Finding}&\textbf{Source}&\textbf{Concern}\\\midrule\endhead
+Undisclosed dispute&A ``substantial'' claim. The company withholds details because they could harm its case. Legal costs rose in 2026&[2,4]&\textbf{Serious}\\
+Related-party deal&In 2022 GDEV bought 48.8\% of MX Capital for USD 15M from Everix, its largest shareholder. That stake and loans of USD 22.9M are now carried at zero&[1,23]&\textbf{Serious}\\
+Change of auditor&KPMG Greece resigned in June 2025 without disagreements. Another firm audited 2021&[1,28]&Some\\
+Internal control&Weaknesses in the audits of 2020, 2021, 2022 and 2024, and one for 2023 named by the former auditor. All are reported as repaired. No auditor has yet tested the controls&[1]&Some\\
+Restatement&In 2023 the company corrected how it had shown the sale of its Russian units&[22]&Some\\
+Profit against cash&Net income was 2.4 times operating cash flow in 2025, explained by deferred revenue&[1]&Some\\
+Playing period&Shortened from 29 to 27 months in 2026, which speeds up revenue. We found no reason given&[1,2]&Some\\
+Control and free float&Everix holds 41.0\% and the founder 37.0\%. On a typical day only about USD 17 thousand of shares trade (median of the last 60 days)&[9,14]&Some\\
+Do owners get cash?&Dividend of USD 3.31 per share in 2025 and two buyback offers, equal terms for all. No further dividends are planned&[1,9]&Some\\
+Sanctions&A former director linked to a 6.5\% holder is on the US sanctions list. Part of the 2025 dividend, USD 4.0M, is still unpaid for legal reasons, which is probably related (our inference: 1.175M shares $\times$ USD 3.31 = USD 3.9M). The company itself is not sanctioned&[1,2,9]&Some\\
+Russian ties&Offices in Russia were sold in 2022. Former Soviet countries give 7--8\% of revenue&[1,22]&Some\\
+Guidance record&No numerical guidance, so there is nothing to test&[3]&Some\\
+Insider dealings&The founder bought 2.73M shares in March 2026, for USD 20M (USD 7.32 each) according to a data provider. The two large owners did not tender in September 2026. A director sold 8,418 shares at USD 7.51 in December; the head of Nexters sold 18,209 at USD 11.03&[9,11,14,25]&None to some\\
+Audit opinion&Clean opinion by KPMG in Israel, 31 March 2026. Management sees no material doubt about continuing in business&[1]&None\\
+Is the business genuine?&The games can be downloaded from public app stores, large app stores and payment partners owe the receivables, and the trade press reports on them&[1,21,22]&None\\
+Short-seller check&Searches on 28 December 2026 for ``GDEV short report'', ``GDEV short seller'' and the names of known short-research firms found no report. Only 15,285 shares were sold short at the end of November&[24]&None\\\bottomrule\end{longtable}}
+
+\subsection{A9. Limits of the data and our own choices}
+\begin{itemize}
+\item The third-quarter release gives whole millions and no balance sheet. Our TTM operating profit can be off by about USD 2M before tax. Net cash is from 30 June 2026. Third-quarter cash flow of USD 5M, the sale of Island Hoppers (USD 4.5M received) and the small buyback should have raised it by several million since; we do not count this.
+\item The filings were read through a web tool that returns extracts, not the full documents. We checked that the balance sheets, profit and cash flow statements add up. We may have missed details in the notes.
+\item The price at which the founder of Castcrown can sell their shares to GDEV in 2027 depends on a future valuation; the filing gives no amount.\src{1} We did not find why tax refunds due are growing, nor a release date for Pixel Gun 2, nor a transcript of an earnings call for 2026.
+\item Today's market was open when we collected prices. A delayed quote showed USD 7.13 on 28 December on small volume. At USD 7.13 the target would rise to about USD 258M and the decision would not change.
+\item \textbf{Our own choices:} all revenue booked beyond players' payments counts as temporary (the decision depends on this); sales and margin are measured on players' payments; the advertising share is measured against payments, not sales (against sales the correction would have been USD 23.0M after tax and would have counted old payments twice); only the test of 5\% of market value selects balance-sheet items, because book value is negative; the 57\% stake in Castcrown is treated like a 20--50\% stake; the damages of USD 50M in the severe scenario are assumed (without them the severe value would be USD 2.43 per share).
+\end{itemize}
+\needspace{5cm}\textbf{Differences between the data provider EODHD and the filings.} We used the filings in every case.
+
+{\footnotesize\begin{tabularx}{\textwidth}{@{}P{4.6cm}rrY@{}}\toprule
+\textbf{Item, USD M}&\textbf{EODHD}&\textbf{Filing}&\textbf{Comment}\\\midrule
+Operating income 2022&117.2&18.8&EODHD leaves out impairments and other costs\\
+Operating income 2025&71.14&71.13&Rounding; no effect\\
+Cash, end of 2025 (annual)&58.9&62.9&EODHD's quarterly file has 62.9; the gap may be the unpaid dividend\\
+Operating income, Q1 2026&18.0&19.6&EODHD uses rounded data; filing is half-year less Q2\\
+Operating income, Q1 2025&13.1&13.9&Filing is half-year less Q2\\
+Marketing cost, Q1 2025&47.3&42.1&Filing is half-year less Q2\\
+Operating income, Q3 2026&13.0&19.0&EODHD leaves out the USD 6M from the game sale\\
+Revenue, last twelve months&380.4&374.8&EODHD's headline figure is for the year to June 2026\\
+Shares (million)&18.1198&18.1195&EODHD used the preliminary buyback result\\
+Change in cash, Q3 2026&$-$78.2&not published&Error in EODHD: the balance sheet is missing\\
+Previous close (USD)&6.295 / 6.215&--&The live and daily feeds differ; we use the daily close\\\bottomrule\end{tabularx}
+\par EODHD's revenue, net income, equity and total liabilities for 2021 to 2025 agree with the filings, apart from minor classification.}
+
+\subsection{A10. Glossary}
+{\tb\begin{longtable}{@{}P{4.2cm}P{11.4cm}@{}}\toprule\textbf{Term}&\textbf{Meaning}\\\midrule\endhead
+Arbitration&A private court chosen by the parties to a contract\\
+Asset turnover (ATO)&Sales $\div$ NOA. No meaning when NOA is negative\\
+Associate&A company in which GDEV has influence but not control\\
+Book value (CSE)&All assets less all liabilities: what belongs to shareholders on paper\\
+Bookings, players' payments&All payments received from players and advertisers in a period, whether or not booked as revenue\\
+Core NOPAT&NOPAT without one-offs, including the averaged result of partly owned studios\\
+Deferred revenue&Payments received for items that players will go on using; booked as revenue over time\\
+Direct payments&Payments made in the publisher's own web shop, with lower fees than app stores\\
+Lasting profit&Core NOPAT after the corrections for old prepayments and advertising \\
+Loot box&A paid item with a random content\\
+Margin of safety (MoS)&(Value $-$ price) $\div$ value\\
+Net cash&Financial assets less financial liabilities\\
+Net operating assets (NOA)&Operating assets less operating liabilities. Negative when customers and suppliers finance the business\\
+NOPAT&Yearly operating profit after 25\% tax, before financing\\
+Playing period&The average time that a paying player stays; it sets how fast revenue is booked\\
+Profit margin (PM)&NOPAT of the own business $\div$ sales\\
+Put option&The right to sell something at a fixed price\\
+Residual operating income (ReOI)&NOPAT $-\,r\times$ NOA: profit above the required return\\
+TTM; Q3 $\times$ 4&The last four quarters; the third quarter of 2026 times four\\
+Warrant&A right, sold by the company, to buy new shares at a fixed price\\\bottomrule\end{longtable}}
+
+\subsection{A11. Sources}
+{\footnotesize Web pages were read on 28 December 2026. SEC filings are under the company number 1848739 at sec.gov.
+\raggedright\input{sources.tex}}
+
+
+\end{document}

@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from penman_report import state
 from penman_report.__main__ import run_command
 
 from .bean import CASE, EVIDENCE, Outcome, finding, judged, without
@@ -16,6 +17,7 @@ def bean(run, add):
     for entry in CASE + [LAWSUIT]:
         answer = add("decision", entry)
         assert answer.status == "ok", answer.errors
+    state.mark_passed(run, "evidence")  # Bean & Co has no five years of reports
     return run
 
 
@@ -31,7 +33,7 @@ def test_complete_run(bean):
     answer = calculate(bean)
     assert answer.status == "ok" and answer.result["still_open"] == []
     assert answer.result["key_results"]["decision.final"] == "invest"
-    assert answer.result["key_results"]["value_per_share.lasting"] == "48.5 USD per share"  # (990 - 20) / 20
+    assert answer.result["key_results"]["value_per_share.lasting"] == "48.50 USD per share"  # (990 - 20) / 20
     lawsuit = results(bean)["lawsuit_x"]
     assert (lawsuit["calculation"], lawsuit["value"], lawsuit["unit"]) == ("50 * 0.4", 20, "USD millions")
     assert lawsuit["inputs"]["probability"]["from"] == "judgement"
@@ -98,7 +100,14 @@ def test_an_error_leaves_no_old_numbers(bean, add):
     assert "decision.final" not in results(bean)
 
 
+def test_evidence_must_be_checked_first(run, add):
+    add("evidence", EVIDENCE[0])
+    answer = calculate(run)
+    assert answer.status == "error" and "run 'check evidence' first" in answer.errors[0].message
+
+
 def test_empty_run(run):
+    state.mark_passed(run, "evidence")
     answer = calculate(run)
     assert answer.status == "ok" and answer.result["results"] == 0 and answer.result["still_open"]
 

@@ -4,7 +4,9 @@ The commands. Every command prints one answer as JSON: status, result, errors an
   python -m penman_report new GDEV --date 2026-12-28
   python -m penman_report status --run GDEV/2026-12-28-a
   python -m penman_report add decision --run GDEV/2026-12-28-a --file entry.json
+  python -m penman_report check evidence --run GDEV/2026-12-28-a
   python -m penman_report calculate --run GDEV/2026-12-28-a
+  python -m penman_report check case --run GDEV/2026-12-28-a
 """
 import argparse
 import json
@@ -14,6 +16,8 @@ from pathlib import Path
 
 from . import files, run_log, state
 from .calculate import run as calculation
+from .checks import case as case_check
+from .checks import evidence as evidence_check
 from .files import PenmanError, fail
 from .schemas import CommandAnswer, Problem
 
@@ -49,6 +53,10 @@ def _parser() -> argparse.ArgumentParser:
 
     calculate = commands.add_parser("calculate", help="compute everything again from evidence and decisions")
     calculate.add_argument("--run", required=True)
+
+    check = commands.add_parser("check", help="check the evidence or the case")
+    check.add_argument("what", choices=list(CHECKS))
+    check.add_argument("--run", required=True)
     return parser
 
 
@@ -77,6 +85,7 @@ def _add(args, run):
 
 
 def _calculate(args, run):
+    _require(run, "evidence")
     with files.locked(run):
         files.check_all(run)
         results, still_open, wrong = calculation.calculate(files.read(run, "evidence.json"), files.read(run, "case.json"))
@@ -85,6 +94,32 @@ def _calculate(args, run):
         raise PenmanError(*wrong)
     return run, None, {"key_results": calculation.summary(results), "still_open": still_open,
                        "results": len(results.entries)}
+
+
+def _require(run, check):
+    """Refuse to go on before the check has passed for the current files."""
+    if not state.is_valid(run, check):
+        raise fail("order", f"run 'check {check}' first: it hasn't passed for the current files")
+
+
+def _check(args, run):
+    with files.locked(run):
+        files.check_all(run)
+        result = CHECKS[args.what](run)
+        state.mark_passed(run, args.what)
+    return run, None, result
+
+
+def _check_evidence(run):
+    return evidence_check.check(files.read(run, "evidence.json"), state.load(run).data_date)
+
+
+def _check_case(run):
+    _require(run, "evidence")
+    return case_check.check(*(files.read(run, f"{name}.json") for name in ("evidence", "case", "results")))
+
+
+CHECKS = {"evidence": _check_evidence, "case": _check_case}
 
 
 def _id_of(text: str) -> str | None:
@@ -96,7 +131,7 @@ def _id_of(text: str) -> str | None:
         return None
 
 
-ACTIONS = {"new": _new, "status": _status, "add": _add, "calculate": _calculate}
+ACTIONS = {"new": _new, "status": _status, "add": _add, "calculate": _calculate, "check": _check}
 
 
 def run_command(arguments: list[str]) -> CommandAnswer:

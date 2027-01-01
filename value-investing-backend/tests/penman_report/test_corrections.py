@@ -13,7 +13,7 @@ def test_lasting_profit_of_bean_and_co():
     assert o["operating_income.lasting"] == 100  # 90 + 20 - 10
     assert o["profit.own_business.lasting"] == 75
     assert o["profit.lasting"] == 105  # + 30 from the roaster, already after tax
-    assert o["profit.reported"] == 97.5  # 90 x 75% + 30
+    assert o["profit.reported"] == 67.5  # 90 x 75%, without the roaster, which is not in operating income
 
 
 @pytest.mark.parametrize("effects, book_value, noa, value", [

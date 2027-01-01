@@ -4,7 +4,7 @@ from ..schemas import CaseFile, EvidenceFile, Finding, Problem, ProfitItem, Resu
 from . import corrections, drivers, reformulate, scenarios, valuation
 from .book import Book, Missing
 from .decision import decision, most_cautious
-from .formula_calculator import FormulaError
+from .formula_calculator import FormulaError, readable
 
 KEY_RESULTS = [
     "price.today", "value_per_share.required", "value_per_share.reported", "value_per_share.lasting",
@@ -24,6 +24,7 @@ def _stages(book: Book, case: CaseFile) -> list:
         lambda: corrections.findings(book, case),
         lambda: corrections.safe_share_count(book, case),
         lambda: corrections.safe_balance_sheet(book, case),
+        lambda: corrections.added_items(book, case),
         lambda: corrections.lasting_profit(book, case),
         lambda: valuation.value_from_profit(book, "lasting", "on lasting profit", "safe"),
         lambda: valuation.profit_from_price(book, "safe", "after corrections"),
@@ -123,5 +124,5 @@ def _final_decision(book: Book, others: dict[str, str]) -> None:
 def summary(results: ResultsFile) -> dict:
     """The few numbers that matter for the next decision."""
     found = {r.id: r for r in results.entries}
-    return {name: f"{found[name].value:.4g} {found[name].unit}" if isinstance(found[name].value, float)
+    return {name: readable(found[name].value, found[name].unit) if isinstance(found[name].value, float)
             else found[name].value for name in KEY_RESULTS if name in found}

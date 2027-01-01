@@ -29,7 +29,7 @@ Tests never use the internet. They use saved answers from the SEC and EODHD. Tes
 
 ## Preparation
 
-- [ ] **T01: Save the GDEV v3 reference files.** *(Patrick)* Put `GDEV report v3.pdf` and the unpacked `GDEV report v3 source.zip` into `value-investing-backend/tests/penman_report/fixtures/gdev_v3/`. The PDF is already there; the zip is still missing. It is in the chat "Automated Penman value investing report" of 29 December 2026.
+- [x] **T01: Save the GDEV v3 reference files.** *(Patrick)* Put `GDEV report v3.pdf` and the unpacked `GDEV report v3 source.zip` into `value-investing-backend/tests/penman_report/fixtures/gdev_v3/`. The zip comes from the chat "Automated Penman value investing report" of 29 December 2026.
   - **Needs:** nothing
   - **Done when:** the folder contains the PDF (30 pages), the `.tex` file and every image that the `.tex` file uses.
 
@@ -103,15 +103,15 @@ The worked example of the procedure, Bean & Co, is the common test case.
 
 ### A3. Proof with GDEV
 
-- [ ] **T17: Write the GDEV v3 evidence and case by hand.** Fixtures `gdev_v3/evidence.json` and `gdev_v3/case.json`, taken from the report and its source.
+- [x] **T17: Write the GDEV v3 evidence and case by hand.** Fixtures `gdev_v3/evidence.json` and `gdev_v3/case.json`, taken from the report and its source.
   - **Needs:** T01, T15
   - **Done when:** `test_gdev_v3.py` passes: USD 12.43 required, 35.81 as reported, 10.88 on lasting profit, 0.55 on the latest quarter, margin of safety 43%, probability of loss 35%, weighted value USD 8.30, decision "watch". No number is hard-coded in the package.
 
-- [ ] **T18: Check the evidence.** Command `check evidence`.
+- [x] **T18: Check the evidence.** Command `check evidence`.
   - **Needs:** T07, T17
   - **Done when:** `test_check_evidence.py` passes: the GDEV evidence passes; removing one annual report names exactly that report; a company with half-year reports isn't asked for quarterly ones; two sources with different values are shown as a conflict.
 
-- [ ] **T19: Check the case.** Command `check case`.
+- [x] **T19: Check the case.** Command `check case`.
   - **Needs:** T17
   - **Done when:** `test_check_case.py` passes: the GDEV case passes. Five broken copies each fail with the right message: a section without connections, an unanswered central question, a judgement without evidence, a line without a type, a missing scenario.
 

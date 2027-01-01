@@ -21,7 +21,7 @@ Surprises and decisions made while building. Newest block last.
 
 **Open for later**
 
-- T19: a judgement without evidence is accepted by the format. `check case` has to report it.
+- None.
 
 ## Block A2: Calculations (T08–T16), 2027-01-01
 
@@ -60,6 +60,31 @@ Surprises and decisions made while building. Newest block last.
 
 **Open for later**
 
-- T18: `calculate` doesn't yet require a passed evidence check, because that check doesn't exist yet.
 - T24, T46: price and report in different currencies, and ADS ratios, aren't supported yet. The code stops with a message about units.
 - T43: lenders need their own calculation.
+
+## Block A3: Proof with GDEV (T01, T17–T19), 2027-01-01
+
+**What the real data showed.** Bean & Co couldn't show these mistakes:
+
+- "As reported" must leave out the partly owned studios. The code had included them.
+- GDEV reports a half-year plus a single quarter. The code could only combine full years, nine months or four quarters. It now combines any mix of periods.
+- Income from a stake can be an average, so a profit item may point to an own calculation.
+- Rounded figures aren't enough. With figures rounded to 0.1M, values per share differ by one or two cents. The balance sheet and the half-year profit are therefore the exact figures of the 6-K, in thousands.
+
+**About the GDEV fixture** (`fixtures/gdev_v3/evidence.json`, `case.json`)
+
+- Balance sheet and half-year profit were read from the filing and add up to its totals. All other figures come from report v3.
+- Three publication dates are approximate: the final result of the tender offer and the annual reports for 2022 and 2023. Some names of sections are ours, not those of the filing. Don't use the fixture as a source for a new report.
+- "Latest quarter" depends on the last digit: USD 0.02M of profit moves the value by one cent. Old prepayments at the pace of the third quarter (USD 41.1M) are taken from the report as they are.
+- Third-quarter operating profit isn't a line in the release. Report v3 adds it up from rounded lines. T23 has to decide how such sums are recorded.
+
+**Second real company:** Travelzoo, with its figures from the SEC filings. It has a loss, negative book value, other owners in a subsidiary and quarterly reports.
+
+**Decisions**
+
+- `check evidence` asks for the annual reports of the last five years and the latest interim report, but only if they are due: annual and half-year reports after 120 days, quarterly reports after 75 days.
+- A report that can't be found is recorded as an entry of the kind `gap`. The run then continues.
+- If two sources differ by more than 0.5%, the check shows it as a conflict. This isn't an error; the filing counts.
+- `calculate` needs a passed evidence check. `check case` also fails if `results.json` is older than the decisions.
+- `check case` needs at least the scenarios latest pace, stress and upside, and at most five in total.

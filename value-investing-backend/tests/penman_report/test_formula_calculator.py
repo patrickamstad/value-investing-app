@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from penman_report.calculate.formula_calculator import FormulaError, compute, quantity, show, unit_name
+from penman_report.calculate.formula_calculator import FormulaError, compute, quantity, readable, show, unit_name
 
 from .bean import judged
 from .examples import FACT, LAWSUIT, changed
@@ -19,7 +19,23 @@ LAWSUIT_INPUTS = q(max_exposure=(50, "USD millions"), probability=(0.40, "ratio"
 def test_lawsuit():
     result = compute("max_exposure * probability", LAWSUIT_INPUTS)
     assert (result.value, unit_name(result)) == (20, "USD millions")
-    assert show("max_exposure * probability", LAWSUIT_INPUTS) == "50 * 0.4"
+    assert show("max_exposure * probability", LAWSUIT_INPUTS, result) == "50 * 0.4"
+
+
+def test_mixed_scales_are_shown_in_one_scale():
+    inputs = q(year=(71130, "USD thousands"), quarter=(19, "USD millions"), before=(24886, "USD thousands"))
+    result = compute("year + quarter - before", inputs)
+    assert show("year + quarter - before", inputs, result) == "71130 + 19000 - 24886"
+    assert (result.value, unit_name(result)) == (65244, "USD thousands")
+
+
+@pytest.mark.parametrize("value, unit, text", [
+    (28_360_000, "USD", "28.4 USD millions"), (25_540, "USD thousands", "25.5 USD millions"),
+    (10.878, "USD per share", "10.88 USD per share"), (6.215, "USD per share", "6.22 USD per share"),
+    (1_234_560, "USD thousands", "1,234.6 USD millions"), (0.4286, "ratio", "42.9%"), (35, "percent", "35.0%"),
+])
+def test_readable(value, unit, text):
+    assert readable(value, unit) == text
 
 
 @pytest.mark.parametrize("formula, inputs, message", [

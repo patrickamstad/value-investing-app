@@ -21,6 +21,9 @@ COMPANY = {
     "reporting_frequency": "quarterly",
 }
 
+GAP = {"kind": "gap", "id": "report_2021", "report": "Annual report 2021", "period_end": "2021-12-31",
+       "reason": "Not on the company's website, and the user doesn't have it"}
+
 # The example in plan.md, word for word, plus its kind.
 LAWSUIT = {
     "kind": "finding", "id": "lawsuit_x", "label": "Expected cost of the lawsuit",

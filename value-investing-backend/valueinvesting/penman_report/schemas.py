@@ -179,7 +179,16 @@ class Company(Strict):
     reporting_frequency: Literal["quarterly", "half_yearly", "yearly"]
 
 
-Evidence = Annotated[Fact | Claim | Company, Field(discriminator="kind")]
+class Gap(Strict):
+    """A report that could not be found, also after asking the user. The run continues and the report names the gap."""
+    kind: Literal["gap"]
+    id: Id
+    report: Text
+    period_end: date
+    reason: Reason
+
+
+Evidence = Annotated[Fact | Claim | Company | Gap, Field(discriminator="kind")]
 
 
 # --- Case: what was decided -------------------------------------------------------------------------------------------
@@ -268,7 +277,7 @@ class ProfitItem(Strict):
     """
     kind: Literal["profit_item"]
     id: Id
-    line: EvidenceRef
+    line: EvidenceRef | ResultRef = Field(description="The reported figure, or an own calculation such as an average")
     treatment: Literal["keep", "remove", "add"]
     nature: Literal["income", "expense"] = Field(description="Whether the item raised or lowered profit")
     after_tax: bool = Field(False, description="True if the amount is already after tax, such as equity income")

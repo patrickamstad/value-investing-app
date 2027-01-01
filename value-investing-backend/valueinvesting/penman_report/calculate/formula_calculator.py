@@ -7,6 +7,7 @@ formulas. So every result can show its formula, its numbers and its inputs. Unit
 import ast
 import re
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 
 SCALES = {"": 1.0, "thousands": 1e3, "millions": 1e6, "billions": 1e9}
 _PLAIN = {"ratio": 1.0, "count": 1.0, "percent": 0.01}
@@ -159,14 +160,27 @@ def _check_limits(result: Quantity, inputs: dict[str, Quantity]) -> None:
             raise FormulaError(f"the result is higher than '{name}'; check the formula")
 
 
-def show(formula: str, inputs: dict[str, Quantity]) -> str:
-    """The formula with numbers instead of names."""
+def show(formula: str, inputs: dict[str, Quantity], result: Quantity) -> str:
+    """The formula with numbers instead of names. Amounts are shown in the scale of the result: no 71130 + 19."""
     def number(match):
-        if match[0] not in inputs:
+        q = inputs.get(match[0])
+        if q is None:
             return match[0]
-        text = f"{inputs[match[0]].value:.10g}"
+        text = f"{q.value * q.scale / result.scale if q.dims and q.dims == result.dims else q.value:.10g}"
         return f"({text})" if text.startswith("-") else text
     return re.sub(r"[a-z][a-z0-9_]*", number, formula)
+
+
+def readable(value: float, unit: str) -> str:
+    """For people: 28.4 USD millions, 49.50 USD per share, 42.9%. Halves are rounded up, as in the reports."""
+    def rounded(number: float, digits: str) -> str:
+        return f"{Decimal(f'{number:.12g}').quantize(Decimal(digits), ROUND_HALF_UP):,}"
+    q = quantity(value, unit)
+    if not q.dims:
+        return rounded(q.base * 100, "0.1") + "%"
+    if len(q.dims) == 1 and len(q.dims[0][0]) == 3:
+        return f"{rounded(q.base / 1e6, '0.1')} {q.dims[0][0]} millions"
+    return f"{rounded(value, '0.01')} {unit}"
 
 
 def compute(formula: str, inputs: dict[str, Quantity], trusted: bool = False) -> Quantity:

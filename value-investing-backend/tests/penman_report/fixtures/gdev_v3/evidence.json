@@ -1,0 +1,1543 @@
+{
+  "entries": [
+    {
+      "kind": "company",
+      "id": "company",
+      "name": "GDEV Inc.",
+      "type": "operating",
+      "exchange": "NASDAQ",
+      "reporting_currency": "USD",
+      "price_currency": "USD",
+      "accounting_standard": "IFRS",
+      "language": "English",
+      "fiscal_year_end": "12-31",
+      "reporting_frequency": "quarterly"
+    },
+    {
+      "kind": "fact",
+      "id": "property",
+      "label": "Property and equipment",
+      "value": 738,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "intangibles",
+      "label": "Intangible assets",
+      "value": 399,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "goodwill",
+      "label": "Goodwill",
+      "value": 1836,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "deferred_commissions",
+      "label": "Deferred platform commissions",
+      "value": 45934,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "deferred_tax",
+      "label": "Deferred tax asset",
+      "value": 117,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "right_of_use",
+      "label": "Right-of-use assets",
+      "value": 1792,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "castcrown_stake",
+      "label": "Investments in equity accounted associates (Castcrown, 57%)",
+      "value": 4464,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "long_bonds",
+      "label": "Other investments, non-current",
+      "value": 19013,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "loans_long",
+      "label": "Loans receivable, non-current",
+      "value": 334,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "receivables",
+      "label": "Trade receivables and other current assets",
+      "value": 42570,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "loans_short",
+      "label": "Loans receivable, current",
+      "value": 176,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "prepaid_tax",
+      "label": "Prepaid tax",
+      "value": 220,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "other_tax_items",
+      "label": "Remaining current assets, mainly tax",
+      "value": 1251,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "securities",
+      "label": "Other investments, current",
+      "value": 43249,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "cash",
+      "label": "Cash and cash equivalents",
+      "value": 78242,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "asset"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "leases_short",
+      "label": "Lease liabilities, current",
+      "value": 1573,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "liability"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "leases_long",
+      "label": "Lease liabilities, non-current",
+      "value": 164,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "liability"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "put_option",
+      "label": "Put option of a studio founder",
+      "value": 15002,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "liability"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "warrants",
+      "label": "Share warrant obligations",
+      "value": 150,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "liability"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "payables",
+      "label": "Trade and other payables without the unpaid dividend",
+      "value": 23722,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "liability"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "unpaid_dividend",
+      "label": "Dividends payable",
+      "value": 4020,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "liability"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "tax_provision",
+      "label": "Provisions for non-income tax risks",
+      "value": 723,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "liability"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "tax_liability",
+      "label": "Tax liability",
+      "value": 4227,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "liability"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "deferred_revenue_short",
+      "label": "Deferred revenue, current",
+      "value": 171939,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "liability"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "deferred_revenue_long",
+      "label": "Deferred revenue, non-current",
+      "value": 70506,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "liability"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "shareholders_equity",
+      "label": "Total equity",
+      "value": -51691,
+      "unit": "USD thousands",
+      "line": {
+        "statement": "balance_sheet",
+        "side": "equity"
+      },
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "operating_income_2025",
+      "label": "Profit from operations, 2025",
+      "value": 71130,
+      "unit": "USD thousands",
+      "concept": "operating_income",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2025",
+        "published": "2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465926037847/gdev-20251231x20f.htm"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "operating_income_2021",
+      "label": "Profit from operations, 2021",
+      "value": -123.3,
+      "unit": "USD millions",
+      "concept": "operating_income",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2022, financial data file",
+        "published": "2023-06-26",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465923074568/Financial_Report.xlsx"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "revenue_2021",
+      "label": "Revenue, 2021",
+      "value": 434.1,
+      "unit": "USD millions",
+      "concept": "revenue",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2022, financial data file",
+        "published": "2023-06-26",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465923074568/Financial_Report.xlsx"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2021-01-01",
+        "end": "2021-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "operating_income_2022",
+      "label": "Profit from operations, 2022",
+      "value": 18.8,
+      "unit": "USD millions",
+      "concept": "operating_income",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2022, financial data file",
+        "published": "2023-06-26",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465923074568/Financial_Report.xlsx"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "revenue_2022",
+      "label": "Revenue, 2022",
+      "value": 479.7,
+      "unit": "USD millions",
+      "concept": "revenue",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2022, financial data file",
+        "published": "2023-06-26",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465923074568/Financial_Report.xlsx"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "operating_income_2023",
+      "label": "Profit from operations, 2023",
+      "value": 38.4,
+      "unit": "USD millions",
+      "concept": "operating_income",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2023, financial data file",
+        "published": "2024-04-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465924054192/Financial_Report.xlsx"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "revenue_2023",
+      "label": "Revenue, 2023",
+      "value": 464.5,
+      "unit": "USD millions",
+      "concept": "revenue",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2023, financial data file",
+        "published": "2024-04-29",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465924054192/Financial_Report.xlsx"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "operating_income_2024",
+      "label": "Profit from operations, 2024",
+      "value": 40.5,
+      "unit": "USD millions",
+      "concept": "operating_income",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2024",
+        "published": "2025-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465925029853/gdev-20241231x20f.htm"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2024-01-01",
+        "end": "2024-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "revenue_2024",
+      "label": "Revenue, 2024",
+      "value": 420.9,
+      "unit": "USD millions",
+      "concept": "revenue",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2024",
+        "published": "2025-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465925029853/gdev-20241231x20f.htm"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2024-01-01",
+        "end": "2024-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "revenue_2025",
+      "label": "Revenue, 2025",
+      "value": 404346,
+      "unit": "USD thousands",
+      "concept": "revenue",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2025",
+        "published": "2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465926037847/gdev-20251231x20f.htm"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "operating_income_2022_eodhd",
+      "label": "Operating income, 2022, at the data provider",
+      "value": 117.2,
+      "unit": "USD millions",
+      "concept": "operating_income",
+      "source": {
+        "type": "data_provider",
+        "title": "EODHD, GDEV.US",
+        "published": "2026-12-28",
+        "url": "https://eodhd.com/financial-summary/GDEV.US"
+      },
+      "location": {
+        "field": "Income_Statement.yearly.2022-12-31.operatingIncome"
+      },
+      "period": {
+        "start": "2022-01-01",
+        "end": "2022-12-31"
+      },
+      "reliability": "medium"
+    },
+    {
+      "kind": "fact",
+      "id": "operating_income_h1_2026",
+      "label": "Profit from operations, first half 2026",
+      "value": 39885,
+      "unit": "USD thousands",
+      "concept": "operating_income",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "operating_income_h1_2025",
+      "label": "Profit from operations, first half 2025",
+      "value": 32545,
+      "unit": "USD thousands",
+      "concept": "operating_income",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "operating_income_q3_2026",
+      "label": "Profit from operations, third quarter 2026 (sum of the lines in the release)",
+      "value": 19,
+      "unit": "USD millions",
+      "concept": "operating_income",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Results, whole millions"
+      },
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "operating_income_q3_2025",
+      "label": "Profit from operations, third quarter 2025",
+      "value": 24886,
+      "unit": "USD thousands",
+      "concept": "operating_income",
+      "source": {
+        "type": "data_provider",
+        "title": "EODHD, GDEV.US",
+        "published": "2026-12-28",
+        "url": "https://eodhd.com/financial-summary/GDEV.US"
+      },
+      "location": {
+        "field": "Income_Statement.quarterly.2025-09-30.operatingIncome"
+      },
+      "period": {
+        "start": "2025-07-01",
+        "end": "2025-09-30"
+      },
+      "reliability": "medium"
+    },
+    {
+      "kind": "fact",
+      "id": "payments_2024",
+      "label": "Bookings (players' payments), 2024",
+      "value": 404,
+      "unit": "USD millions",
+      "concept": "sales",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2025",
+        "published": "2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465926037847/gdev-20251231x20f.htm"
+      },
+      "location": {
+        "section": "Key performance indicators"
+      },
+      "period": {
+        "start": "2024-01-01",
+        "end": "2024-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "payments_2025",
+      "label": "Bookings (players' payments), 2025",
+      "value": 351,
+      "unit": "USD millions",
+      "concept": "sales",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2025",
+        "published": "2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465926037847/gdev-20251231x20f.htm"
+      },
+      "location": {
+        "section": "Key performance indicators"
+      },
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "payments_ttm",
+      "label": "Bookings (players' payments), last twelve months",
+      "value": 317,
+      "unit": "USD millions",
+      "concept": "sales",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Key performance indicators"
+      },
+      "period": {
+        "start": "2025-10-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "payments_q3_2026",
+      "label": "Bookings (players' payments), third quarter 2026",
+      "value": 73,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Key performance indicators"
+      },
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "marketing_ttm",
+      "label": "Selling and marketing expenses, last twelve months",
+      "value": 143.1,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Results"
+      },
+      "period": {
+        "start": "2025-10-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "commissions_ttm",
+      "label": "Platform commissions, last twelve months",
+      "value": 72.9,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Results"
+      },
+      "period": {
+        "start": "2025-10-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "commissions_on_old",
+      "label": "Part of the commissions that belongs to old prepayments",
+      "value": 10.5,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Deferred platform commissions"
+      },
+      "period": {
+        "start": "2025-10-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "old_prepayments",
+      "label": "Old prepayments booked as revenue, net",
+      "value": 57.6,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "note": "Deferred revenue"
+      },
+      "period": {
+        "start": "2025-10-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "old_prepayments_sold_game",
+      "label": "Part of it that belongs to the sold game",
+      "value": 2.1,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Sale of Island Hoppers"
+      },
+      "period": {
+        "start": "2025-10-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "game_sale_gain",
+      "label": "Gain from the sale of the game Island Hoppers",
+      "value": 6.0,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Adjusted EBITDA reconciliation"
+      },
+      "period": {
+        "start": "2025-10-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "game_sale_faster_booking",
+      "label": "Faster booking of old payments because of the sale",
+      "value": 1.7,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Sale of Island Hoppers"
+      },
+      "period": {
+        "start": "2025-10-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "studios_2023",
+      "label": "Share of the profit of partly owned studios, 2023",
+      "value": -0.5,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2024",
+        "published": "2025-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465925029853/gdev-20241231x20f.htm"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2023-01-01",
+        "end": "2023-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "studios_2024",
+      "label": "Share of the profit of partly owned studios, 2024",
+      "value": -7.5,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2025",
+        "published": "2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465926037847/gdev-20251231x20f.htm"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2024-01-01",
+        "end": "2024-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "studios_2025",
+      "label": "Share of the profit of partly owned studios, 2025",
+      "value": -3.8,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2025",
+        "published": "2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465926037847/gdev-20251231x20f.htm"
+      },
+      "location": {
+        "section": "Statement of profit or loss"
+      },
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "studios_ttm",
+      "label": "Share of the profit of partly owned studios, last twelve months",
+      "value": 4.1,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Adjusted EBITDA reconciliation"
+      },
+      "period": {
+        "start": "2025-10-01",
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "share_price",
+      "label": "Closing price on 24 December 2026",
+      "value": 6.215,
+      "unit": "USD per share",
+      "concept": "share_price",
+      "source": {
+        "type": "data_provider",
+        "title": "EODHD, GDEV.US",
+        "published": "2026-12-28",
+        "url": "https://eodhd.com/financial-summary/GDEV.US"
+      },
+      "location": {
+        "field": "end of day, close"
+      },
+      "period": {
+        "end": "2026-12-24"
+      },
+      "reliability": "medium"
+    },
+    {
+      "kind": "fact",
+      "id": "share_count",
+      "label": "Ordinary shares after the tender offer: 18,176,604 less 57,110 bought back",
+      "value": 18119494,
+      "unit": "shares",
+      "concept": "share_count",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Final results of the tender offer",
+        "published": "2026-09-30",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926112104/tm2626182d2_ex99-a5c.htm"
+      },
+      "location": {
+        "section": "Results of the offer"
+      },
+      "period": {
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "extra_sales_tax",
+      "label": "Possible sales taxes beyond the provision, at most",
+      "value": 3.1,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "note": "Contingencies"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "free_options",
+      "label": "Staff options without an exercise price",
+      "value": 114000,
+      "unit": "shares",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2025",
+        "published": "2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465926037847/gdev-20251231x20f.htm"
+      },
+      "location": {
+        "note": "Share-based payments"
+      },
+      "period": {
+        "end": "2025-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "bond_loss",
+      "label": "Loss of the long bonds if their price falls by 10%",
+      "value": 1.6,
+      "unit": "USD millions",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "note": "Financial instruments"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "dispute",
+      "label": "Dispute with a business partner",
+      "text": "A partner claims a substantial amount in damages. The company withholds amount and details because they could harm its case. Nothing is booked.",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "note": "Contingencies"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "controlling_groups",
+      "label": "Two controlling shareholder groups",
+      "text": "Everix holds 41.0% and the founder 37.0% of the shares.",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Offer to Purchase",
+        "published": "2026-08-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465926103543/tm2624191d1_ex99-a1a.htm"
+      },
+      "location": {
+        "section": "Interests of directors and large shareholders"
+      },
+      "period": {
+        "end": "2026-08-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "no_guidance",
+      "label": "No guidance",
+      "text": "Management gives no numerical forecast.",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Outlook"
+      },
+      "period": {
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "mx_capital",
+      "label": "Purchase from the largest shareholder",
+      "text": "In 2022 GDEV bought 48.8% of MX Capital from Everix for USD 15M. The stake is carried at zero.",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2025",
+        "published": "2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465926037847/gdev-20251231x20f.htm"
+      },
+      "location": {
+        "note": "Related parties"
+      },
+      "period": {
+        "end": "2025-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "playing_period",
+      "label": "Shorter playing period",
+      "text": "The expected playing period was cut from 29 to 27 months in 2026, which speeds up revenue.",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "note": "Revenue"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "audit_opinion",
+      "label": "Audit opinion",
+      "text": "Clean opinion by KPMG in Israel, 31 March 2026.",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 20-F for 2025",
+        "published": "2026-03-31",
+        "url": "https://www.sec.gov/Archives/edgar/data/1848739/000110465926037847/gdev-20251231x20f.htm"
+      },
+      "location": {
+        "section": "Auditor's report"
+      },
+      "period": {
+        "end": "2025-12-31"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "marketing_control",
+      "label": "Who decides the advertising budget",
+      "text": "Selling and marketing was cut by 24% in 2025 and rose again in the third quarter of 2026.",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.1, third-quarter results 2026",
+        "published": "2026-11-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926129945/gdev-ex99d1.htm"
+      },
+      "location": {
+        "section": "Results"
+      },
+      "period": {
+        "end": "2026-09-30"
+      },
+      "reliability": "high"
+    },
+    {
+      "kind": "fact",
+      "id": "no_debt",
+      "label": "No bank debt",
+      "text": "The company has no bank loans.",
+      "source": {
+        "type": "filing",
+        "title": "GDEV Inc., Form 6-K, Exhibit 99.2, interim financial statements to 30 June 2026",
+        "published": "2026-08-21",
+        "url": "https://www.sec.gov/Archives/edgar/data/0001848739/000110465926099366/gdev-20260630xex99d2.htm"
+      },
+      "location": {
+        "section": "Statement of financial position"
+      },
+      "period": {
+        "end": "2026-06-30"
+      },
+      "reliability": "high"
+    }
+  ]
+}

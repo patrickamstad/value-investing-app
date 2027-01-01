@@ -6,7 +6,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from penman_report.schemas import Evidence, EvidenceFile, problems
 
-from .examples import CLAIM, COMPANY, FACT, SOURCE, changed
+from .examples import CLAIM, COMPANY, FACT, GAP, SOURCE, changed
 
 EVIDENCE = TypeAdapter(Evidence)
 
@@ -22,7 +22,7 @@ def reject(entry):
     return [f"{p.where}: {p.message}" for p in problems(error.value)]
 
 
-@pytest.mark.parametrize("entry", [FACT, CLAIM, COMPANY])
+@pytest.mark.parametrize("entry", [FACT, CLAIM, COMPANY, GAP])
 def test_valid_entries(entry):
     assert accept(entry).kind == entry["kind"]
 

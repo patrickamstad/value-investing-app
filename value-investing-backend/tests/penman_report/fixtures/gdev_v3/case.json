@@ -1,0 +1,1045 @@
+{
+  "entries": [
+    {
+      "kind": "line_type",
+      "id": "type_property",
+      "line": "evidence:property",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_intangibles",
+      "line": "evidence:intangibles",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_goodwill",
+      "line": "evidence:goodwill",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_deferred_commissions",
+      "line": "evidence:deferred_commissions",
+      "type": "operating",
+      "reason": "Fees already paid to app stores for revenue that is not booked yet",
+      "evidence": [
+        "evidence:deferred_commissions"
+      ]
+    },
+    {
+      "kind": "line_type",
+      "id": "type_deferred_tax",
+      "line": "evidence:deferred_tax",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_right_of_use",
+      "line": "evidence:right_of_use",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_castcrown_stake",
+      "line": "evidence:castcrown_stake",
+      "type": "stake",
+      "ownership_percent": 57,
+      "reason": "The founder still runs Castcrown, so GDEV doesn't include it in full; treated like a 20-50% stake",
+      "evidence": [
+        "evidence:castcrown_stake"
+      ]
+    },
+    {
+      "kind": "line_type",
+      "id": "type_long_bonds",
+      "line": "evidence:long_bonds",
+      "type": "financial"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_loans_long",
+      "line": "evidence:loans_long",
+      "type": "financial"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_receivables",
+      "line": "evidence:receivables",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_loans_short",
+      "line": "evidence:loans_short",
+      "type": "financial"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_prepaid_tax",
+      "line": "evidence:prepaid_tax",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_other_tax_items",
+      "line": "evidence:other_tax_items",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_securities",
+      "line": "evidence:securities",
+      "type": "financial"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_cash",
+      "line": "evidence:cash",
+      "type": "cash"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_leases_short",
+      "line": "evidence:leases_short",
+      "type": "financial"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_leases_long",
+      "line": "evidence:leases_long",
+      "type": "financial"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_put_option",
+      "line": "evidence:put_option",
+      "type": "financial",
+      "reason": "A promise to buy the founder's shares at a fixed price works like debt",
+      "evidence": [
+        "evidence:put_option"
+      ]
+    },
+    {
+      "kind": "line_type",
+      "id": "type_warrants",
+      "line": "evidence:warrants",
+      "type": "financial"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_payables",
+      "line": "evidence:payables",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_unpaid_dividend",
+      "line": "evidence:unpaid_dividend",
+      "type": "financial",
+      "reason": "Declared, but not paid yet to some shareholders; it is owed in cash",
+      "evidence": [
+        "evidence:unpaid_dividend"
+      ]
+    },
+    {
+      "kind": "line_type",
+      "id": "type_tax_provision",
+      "line": "evidence:tax_provision",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_tax_liability",
+      "line": "evidence:tax_liability",
+      "type": "operating"
+    },
+    {
+      "kind": "line_type",
+      "id": "type_deferred_revenue_short",
+      "line": "evidence:deferred_revenue_short",
+      "type": "operating",
+      "reason": "Players paid in advance for items they will go on using; no interest, no repayment",
+      "evidence": [
+        "evidence:deferred_revenue_short"
+      ]
+    },
+    {
+      "kind": "line_type",
+      "id": "type_deferred_revenue_long",
+      "line": "evidence:deferred_revenue_long",
+      "type": "operating",
+      "reason": "Players paid in advance for items they will go on using; no interest, no repayment",
+      "evidence": [
+        "evidence:deferred_revenue_long"
+      ]
+    },
+    {
+      "kind": "finding",
+      "id": "sales_tax_risk",
+      "label": "Sales taxes beyond the provision",
+      "question": "Is a liability missing from the balance sheet?",
+      "formula": "maximum_tax * half",
+      "inputs": {
+        "maximum_tax": "evidence:extra_sales_tax",
+        "half": {
+          "judgement": 0.5,
+          "label": "Half of the largest possible loss",
+          "reason": "For small items we book half of the largest possible loss, as one rough, cautious correction",
+          "unit": "ratio",
+          "evidence": [
+            "evidence:extra_sales_tax"
+          ]
+        }
+      },
+      "effects": [
+        {
+          "target": "financial_liabilities",
+          "direction": "increase"
+        }
+      ]
+    },
+    {
+      "kind": "finding",
+      "id": "option_claims",
+      "label": "Staff options without an exercise price",
+      "question": "Do others have a claim on our shares?",
+      "formula": "options * value_per_share * half",
+      "inputs": {
+        "options": "evidence:free_options",
+        "value_per_share": "result:value_per_share.required",
+        "half": {
+          "judgement": 0.5,
+          "label": "Half of the largest possible loss",
+          "reason": "For small items we book half of the largest possible loss, as one rough, cautious correction",
+          "unit": "ratio",
+          "evidence": [
+            "evidence:free_options"
+          ]
+        }
+      },
+      "effects": [
+        {
+          "target": "financial_liabilities",
+          "direction": "increase"
+        }
+      ]
+    },
+    {
+      "kind": "finding",
+      "id": "long_lived_assets",
+      "label": "Castcrown stake, goodwill and software",
+      "question": "Are long-lived assets worth what they say?",
+      "formula": "(stake + goodwill + software) * half",
+      "inputs": {
+        "stake": "evidence:castcrown_stake",
+        "goodwill": "evidence:goodwill",
+        "software": "evidence:intangibles",
+        "half": {
+          "judgement": 0.5,
+          "label": "Half of the largest possible loss",
+          "reason": "For small items we book half of the largest possible loss, as one rough, cautious correction",
+          "unit": "ratio",
+          "evidence": [
+            "evidence:castcrown_stake",
+            "evidence:goodwill",
+            "evidence:intangibles"
+          ]
+        }
+      },
+      "effects": [
+        {
+          "target": "operating_assets",
+          "direction": "decrease"
+        }
+      ]
+    },
+    {
+      "kind": "finding",
+      "id": "bond_price_risk",
+      "label": "Long bonds",
+      "question": "Are the securities worth what they say?",
+      "formula": "maximum_loss * half",
+      "inputs": {
+        "maximum_loss": "evidence:bond_loss",
+        "half": {
+          "judgement": 0.5,
+          "label": "Half of the largest possible loss",
+          "reason": "For small items we book half of the largest possible loss, as one rough, cautious correction",
+          "unit": "ratio",
+          "evidence": [
+            "evidence:bond_loss"
+          ]
+        }
+      },
+      "effects": [
+        {
+          "target": "financial_assets",
+          "direction": "decrease"
+        }
+      ]
+    },
+    {
+      "kind": "finding",
+      "id": "loan_risk",
+      "label": "Loans to other studios",
+      "question": "Are the loans worth what they say?",
+      "formula": "(long + short) * half",
+      "inputs": {
+        "long": "evidence:loans_long",
+        "short": "evidence:loans_short",
+        "half": {
+          "judgement": 0.5,
+          "label": "Half of the largest possible loss",
+          "reason": "For small items we book half of the largest possible loss, as one rough, cautious correction",
+          "unit": "ratio",
+          "evidence": [
+            "evidence:loans_long",
+            "evidence:loans_short"
+          ]
+        }
+      },
+      "effects": [
+        {
+          "target": "financial_assets",
+          "direction": "decrease"
+        }
+      ]
+    },
+    {
+      "kind": "profit_item",
+      "id": "game_sale",
+      "line": "evidence:game_sale_gain",
+      "treatment": "remove",
+      "nature": "income",
+      "reason": "A game can be sold only once",
+      "evidence": [
+        "evidence:game_sale_gain"
+      ]
+    },
+    {
+      "kind": "profit_item",
+      "id": "game_sale_booking",
+      "line": "evidence:game_sale_faster_booking",
+      "treatment": "remove",
+      "nature": "income",
+      "reason": "Happened only because the game was sold",
+      "evidence": [
+        "evidence:game_sale_faster_booking"
+      ]
+    },
+    {
+      "kind": "finding",
+      "id": "studios_average",
+      "label": "Partly owned studios, average since 2023",
+      "question": "What do the studios earn in a normal year?",
+      "formula": "(y2023 + y2024 + y2025 + last_twelve_months) / periods",
+      "inputs": {
+        "y2023": "evidence:studios_2023",
+        "y2024": "evidence:studios_2024",
+        "y2025": "evidence:studios_2025",
+        "last_twelve_months": "evidence:studios_ttm",
+        "periods": {
+          "judgement": 4,
+          "label": "Number of periods",
+          "reason": "Three full years and the last twelve months",
+          "unit": "count",
+          "evidence": [
+            "evidence:studios_2023",
+            "evidence:studios_ttm"
+          ]
+        }
+      },
+      "effects": []
+    },
+    {
+      "kind": "profit_item",
+      "id": "studios",
+      "line": "result:studios_average",
+      "treatment": "add",
+      "nature": "income",
+      "after_tax": true,
+      "reason": "Our share of a business we partly own; it jumps around, so we use the average",
+      "evidence": [
+        "evidence:studios_ttm",
+        "evidence:studios_2024"
+      ]
+    },
+    {
+      "kind": "finding",
+      "id": "old_prepayments_profit",
+      "label": "Profit from old prepayments",
+      "question": "Is today's revenue paid by today's players?",
+      "formula": "(old - sold_game - commissions) * (1 - tax_rate)",
+      "inputs": {
+        "old": "evidence:old_prepayments",
+        "sold_game": "evidence:old_prepayments_sold_game",
+        "commissions": "evidence:commissions_on_old",
+        "tax_rate": "parameter:tax_rate"
+      },
+      "effects": [
+        {
+          "target": "lasting_profit",
+          "direction": "decrease"
+        }
+      ],
+      "reason": "Players pay less than before, so revenue still contains payments from better years; this ends once payments stop falling",
+      "evidence": [
+        "evidence:old_prepayments",
+        "evidence:payments_ttm"
+      ]
+    },
+    {
+      "kind": "finding",
+      "id": "low_advertising",
+      "label": "Advertising below its average",
+      "question": "Is today's advertising enough to keep the players?",
+      "formula": "(average_share * payments - marketing) * (1 - tax_rate)",
+      "inputs": {
+        "average_share": {
+          "judgement": 46.57,
+          "label": "Average share of advertising in payments, 2021-2025",
+          "reason": "Five-year average; in the latest quarter the share was already 53%",
+          "unit": "percent",
+          "evidence": [
+            "evidence:marketing_control"
+          ]
+        },
+        "payments": "evidence:payments_ttm",
+        "marketing": "evidence:marketing_ttm",
+        "tax_rate": "parameter:tax_rate"
+      },
+      "effects": [
+        {
+          "target": "lasting_profit",
+          "direction": "decrease"
+        }
+      ]
+    },
+    {
+      "kind": "finding",
+      "id": "dispute_damages",
+      "label": "Assumed damages in the dispute",
+      "question": "What if GDEV loses the dispute?",
+      "formula": "damages",
+      "inputs": {
+        "damages": {
+          "judgement": 50,
+          "label": "Assumed damages",
+          "reason": "The amount isn't disclosed; the founders could have earned up to USD 100M, and USD 22M of a loan wasn't paid out",
+          "unit": "USD millions",
+          "evidence": [
+            "evidence:dispute"
+          ]
+        }
+      },
+      "effects": []
+    },
+    {
+      "kind": "driver",
+      "id": "driver_sales",
+      "driver": "sales",
+      "historical_stability": {
+        "score": "weak",
+        "reason": "Fell every year, from USD 562M to 317M",
+        "evidence": [
+          "evidence:payments_2024",
+          "evidence:payments_2025",
+          "evidence:payments_ttm"
+        ]
+      },
+      "validity_of_history": {
+        "score": "partly",
+        "reason": "Since 2025 GDEV has advertised less",
+        "evidence": [
+          "evidence:marketing_control"
+        ]
+      },
+      "visibility": {
+        "score": "partly",
+        "reason": "No contracts for new payments; only old ones are visible",
+        "evidence": [
+          "evidence:no_guidance"
+        ]
+      },
+      "control": {
+        "score": "weak",
+        "reason": "More advertising did not stop the fall",
+        "evidence": [
+          "evidence:marketing_control"
+        ]
+      },
+      "values": {
+        "as_in_2025": "evidence:payments_2025",
+        "last_twelve_months": "evidence:payments_ttm",
+        "latest_quarter": {
+          "judgement": 292,
+          "label": "Latest quarter x 4",
+          "reason": "Payments of USD 73M in the third quarter, times four",
+          "unit": "USD millions",
+          "evidence": [
+            "evidence:payments_q3_2026"
+          ]
+        },
+        "another_fall": {
+          "judgement": 275,
+          "label": "Another fall of 13%",
+          "reason": "Payments fell by 13% in 2025 and in the first nine months of 2026",
+          "unit": "USD millions",
+          "evidence": [
+            "evidence:payments_2024",
+            "evidence:payments_2025"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "driver",
+      "id": "driver_profit_margin",
+      "driver": "profit_margin",
+      "historical_stability": {
+        "score": "weak",
+        "reason": "Between -2.5% and 6.2% since 2023",
+        "evidence": [
+          "evidence:payments_ttm"
+        ]
+      },
+      "validity_of_history": {
+        "score": "partly",
+        "reason": "Same game and fixed costs, but less advertising",
+        "evidence": [
+          "evidence:marketing_control"
+        ]
+      },
+      "visibility": {
+        "score": "weak",
+        "reason": "Management gives no guidance",
+        "evidence": [
+          "evidence:no_guidance"
+        ]
+      },
+      "control": {
+        "score": "partly",
+        "reason": "Management sets the advertising budget, not the response of players",
+        "evidence": [
+          "evidence:marketing_control"
+        ]
+      },
+      "values": {
+        "third_quarter": {
+          "judgement": -2.5,
+          "label": "Third quarter 2026",
+          "reason": "Level for the grid; the history since 2023 lies between -2.5% and 6.2%",
+          "unit": "percent",
+          "evidence": [
+            "evidence:payments_ttm",
+            "evidence:operating_income_2023"
+          ]
+        },
+        "zero": {
+          "judgement": 0,
+          "label": "No profit",
+          "reason": "Level for the grid; the history since 2023 lies between -2.5% and 6.2%",
+          "unit": "percent",
+          "evidence": [
+            "evidence:payments_ttm",
+            "evidence:operating_income_2023"
+          ]
+        },
+        "two": {
+          "judgement": 2,
+          "label": "2%",
+          "reason": "Level for the grid; the history since 2023 lies between -2.5% and 6.2%",
+          "unit": "percent",
+          "evidence": [
+            "evidence:payments_ttm",
+            "evidence:operating_income_2023"
+          ]
+        },
+        "four_and_a_half": {
+          "judgement": 4.5,
+          "label": "Needed at today's sales",
+          "reason": "Level for the grid; the history since 2023 lies between -2.5% and 6.2%",
+          "unit": "percent",
+          "evidence": [
+            "evidence:payments_ttm",
+            "evidence:operating_income_2023"
+          ]
+        },
+        "six": {
+          "judgement": 6,
+          "label": "About 2025",
+          "reason": "Level for the grid; the history since 2023 lies between -2.5% and 6.2%",
+          "unit": "percent",
+          "evidence": [
+            "evidence:payments_ttm",
+            "evidence:operating_income_2023"
+          ]
+        },
+        "eight": {
+          "judgement": 8,
+          "label": "Above 2025",
+          "reason": "Level for the grid; the history since 2023 lies between -2.5% and 6.2%",
+          "unit": "percent",
+          "evidence": [
+            "evidence:payments_ttm",
+            "evidence:operating_income_2023"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "driver",
+      "id": "driver_net_operating_assets",
+      "driver": "net_operating_assets",
+      "historical_stability": {
+        "score": "partly",
+        "reason": "Moves slowly, from -251 to -156",
+        "evidence": [
+          "evidence:deferred_revenue_short"
+        ]
+      },
+      "validity_of_history": {
+        "score": "good",
+        "reason": "Players still pay in advance",
+        "evidence": [
+          "evidence:deferred_revenue_short"
+        ]
+      },
+      "visibility": {
+        "score": "good",
+        "reason": "We can see how old payments will be booked",
+        "evidence": [
+          "evidence:deferred_revenue_long"
+        ]
+      },
+      "control": {
+        "score": "partly",
+        "reason": "Follows players' payments",
+        "evidence": [
+          "evidence:payments_ttm"
+        ]
+      },
+      "hardly_affects_value": "When old payments are booked, NOA and book value rise by the same amount",
+      "values": {
+        "today": "result:noa.safe"
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario_severe",
+      "name": "Severe",
+      "case": "severe",
+      "story": "Sales fall by 35%, cost cuts of 15% are not enough, and the dispute costs USD 50M",
+      "formula": "(payments * (1 - commissions - advertising) - fixed_costs) * (1 - tax_rate) + studios",
+      "inputs": {
+        "payments": {
+          "judgement": 206,
+          "label": "Payments",
+          "reason": "35% below the last twelve months",
+          "unit": "USD millions",
+          "evidence": [
+            "evidence:payments_ttm"
+          ]
+        },
+        "commissions": {
+          "judgement": 19.685,
+          "label": "Commissions on today's payments",
+          "reason": "(72.9 - 10.5) / 317 after removing the fees on old payments",
+          "unit": "percent",
+          "evidence": [
+            "evidence:commissions_ttm",
+            "evidence:commissions_on_old",
+            "evidence:payments_ttm"
+          ]
+        },
+        "advertising": {
+          "judgement": 45,
+          "label": "Advertising",
+          "reason": "As in the last twelve months",
+          "unit": "percent",
+          "evidence": [
+            "evidence:marketing_ttm"
+          ]
+        },
+        "fixed_costs": {
+          "judgement": 77.9,
+          "label": "Fixed costs",
+          "reason": "15% below today",
+          "unit": "USD millions",
+          "evidence": [
+            "evidence:payments_ttm"
+          ]
+        },
+        "tax_rate": "parameter:tax_rate",
+        "studios": "result:studios_average"
+      },
+      "effects": [
+        {
+          "target": "financial_liabilities",
+          "direction": "increase",
+          "amount": "result:dispute_damages"
+        }
+      ],
+      "probability_percent": 10,
+      "probability_reasons": [
+        "Sales fell by about a fifth in 2022, never by a third",
+        "G5's fall of 20% shows how fast old games can fade"
+      ],
+      "survival": "no_concern",
+      "evidence": [
+        "evidence:payments_ttm",
+        "evidence:dispute"
+      ]
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario_latest_pace",
+      "name": "Latest pace",
+      "case": "run_rate",
+      "story": "The third quarter repeats for ever, with 53% of sales spent on advertising",
+      "formula": "(operating_income - game_sale - faster_booking) * quarters * (1 - tax_rate) - old_prepayments + studios",
+      "inputs": {
+        "operating_income": "evidence:operating_income_q3_2026",
+        "game_sale": "evidence:game_sale_gain",
+        "faster_booking": "evidence:game_sale_faster_booking",
+        "quarters": {
+          "judgement": 4,
+          "label": "Quarters in a year",
+          "reason": "One quarter is projected to a full year",
+          "unit": "count",
+          "evidence": [
+            "evidence:operating_income_q3_2026"
+          ]
+        },
+        "tax_rate": "parameter:tax_rate",
+        "studios": "result:studios_average",
+        "old_prepayments": {
+          "judgement": 41.1,
+          "label": "Old prepayments at the pace of the third quarter, after tax",
+          "reason": "Revenue 92.0 less payments 73.0 less the sold game 2.1, times four, after commissions and tax",
+          "unit": "USD millions",
+          "evidence": [
+            "evidence:payments_q3_2026",
+            "evidence:old_prepayments_sold_game"
+          ]
+        }
+      },
+      "effects": [],
+      "probability_percent": 25,
+      "probability_reasons": [
+        "It is the latest evidence, and sales have been at this level for two quarters",
+        "Management can cut advertising within weeks"
+      ],
+      "survival": "no_concern",
+      "evidence": [
+        "evidence:payments_q3_2026",
+        "evidence:operating_income_q3_2026"
+      ]
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario_shrink",
+      "name": "Shrink and adjust",
+      "case": "stress",
+      "story": "Sales fall by another 13%, advertising stays at 45%, fixed costs are cut by 5%",
+      "formula": "(payments_ttm * payments_2025 / payments_2024 * (1 - commissions - advertising) - fixed_costs) * (1 - tax_rate) + studios",
+      "inputs": {
+        "payments_ttm": "evidence:payments_ttm",
+        "payments_2025": "evidence:payments_2025",
+        "payments_2024": "evidence:payments_2024",
+        "commissions": {
+          "judgement": 19.685,
+          "label": "Commissions on today's payments",
+          "reason": "(72.9 - 10.5) / 317 after removing the fees on old payments",
+          "unit": "percent",
+          "evidence": [
+            "evidence:commissions_ttm",
+            "evidence:commissions_on_old",
+            "evidence:payments_ttm"
+          ]
+        },
+        "advertising": {
+          "judgement": 45,
+          "label": "Advertising",
+          "reason": "Held at the share of the last twelve months",
+          "unit": "percent",
+          "evidence": [
+            "evidence:marketing_ttm"
+          ]
+        },
+        "fixed_costs": {
+          "judgement": 87.1,
+          "label": "Fixed costs",
+          "reason": "5% below today",
+          "unit": "USD millions",
+          "evidence": [
+            "evidence:payments_ttm"
+          ]
+        },
+        "tax_rate": "parameter:tax_rate",
+        "studios": "result:studios_average"
+      },
+      "effects": [],
+      "probability_percent": 25,
+      "probability_reasons": [
+        "Sales have fallen at this pace for almost two years",
+        "Management has shown that it can cut advertising"
+      ],
+      "survival": "no_concern",
+      "evidence": [
+        "evidence:payments_2024",
+        "evidence:payments_2025"
+      ]
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario_today",
+      "name": "Today",
+      "case": "base",
+      "story": "The last twelve months continue",
+      "formula": "profit",
+      "inputs": {
+        "profit": "result:profit.lasting"
+      },
+      "effects": [],
+      "probability_percent": 20,
+      "probability_reasons": [
+        "Payments per user are steady",
+        "Total sales have fallen every year since 2021"
+      ],
+      "survival": "no_concern",
+      "evidence": [
+        "evidence:payments_ttm"
+      ]
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario_upside",
+      "name": "Upside",
+      "case": "upside",
+      "story": "Sales hold, advertising falls to 42% and commissions to 18%",
+      "formula": "(payments * (1 - commissions - advertising) - fixed_costs) * (1 - tax_rate) + studios",
+      "inputs": {
+        "payments": "evidence:payments_ttm",
+        "commissions": {
+          "judgement": 18,
+          "label": "Commissions",
+          "reason": "More payments through own channels",
+          "unit": "percent",
+          "evidence": [
+            "evidence:commissions_ttm"
+          ]
+        },
+        "advertising": {
+          "judgement": 42,
+          "label": "Advertising",
+          "reason": "Close to the fourth quarter of 2025",
+          "unit": "percent",
+          "evidence": [
+            "evidence:marketing_control"
+          ]
+        },
+        "fixed_costs": {
+          "judgement": 91.7,
+          "label": "Fixed costs",
+          "reason": "As in the last twelve months",
+          "unit": "USD millions",
+          "evidence": [
+            "evidence:payments_ttm"
+          ]
+        },
+        "tax_rate": "parameter:tax_rate",
+        "studios": "result:studios_average"
+      },
+      "effects": [],
+      "probability_percent": 20,
+      "probability_reasons": [
+        "Advertising was about 40% in the fourth quarter of 2025",
+        "Commissions are falling because more payments go through own channels"
+      ],
+      "survival": "no_concern",
+      "evidence": [
+        "evidence:payments_ttm"
+      ]
+    },
+    {
+      "kind": "information_risk",
+      "id": "information_risk",
+      "rating": "medium",
+      "reason": "Clean audit, but an undisclosed claim and two controlling groups",
+      "points": [
+        {
+          "group": "others_know_more",
+          "finding": "A partner claims a substantial sum; GDEV withholds the details",
+          "concern": "serious",
+          "evidence": [
+            "evidence:dispute"
+          ]
+        },
+        {
+          "group": "others_know_more",
+          "finding": "Two groups hold 78% and decide; few shares trade",
+          "concern": "some",
+          "evidence": [
+            "evidence:controlling_groups"
+          ]
+        },
+        {
+          "group": "others_know_more",
+          "finding": "Management gives no numerical forecast",
+          "concern": "some",
+          "evidence": [
+            "evidence:no_guidance"
+          ]
+        },
+        {
+          "group": "minority_shareholders",
+          "finding": "48.8% of MX Capital was bought from the largest owner and is now carried at zero",
+          "concern": "serious",
+          "evidence": [
+            "evidence:mx_capital"
+          ]
+        },
+        {
+          "group": "numbers_may_mislead",
+          "finding": "The playing period was cut from 29 to 27 months, which speeds up revenue",
+          "concern": "some",
+          "evidence": [
+            "evidence:playing_period"
+          ]
+        },
+        {
+          "group": "numbers_may_mislead",
+          "finding": "Clean audit opinion; no short-seller report found",
+          "concern": "none",
+          "evidence": [
+            "evidence:audit_opinion"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "storyline",
+      "id": "storyline",
+      "central_question": "Can one ageing game earn a lasting profit on what players pay today?",
+      "current_answer": "Not yet: USD 9.6M of profit will last, and USD 12.4M are needed",
+      "open_points": [
+        "Amount of the claim in the dispute",
+        "Price of the remaining Castcrown shares"
+      ]
+    },
+    {
+      "kind": "section",
+      "id": "section_2",
+      "section": 2,
+      "uses": [
+        "evidence:payments_ttm"
+      ],
+      "finding": "Profit jumped in 2025 while players paid less every year",
+      "changes_answer": "Raises the question whether the profit can last",
+      "passes_on": [
+        "Central question",
+        "Payments instead of revenue as the measure of sales"
+      ]
+    },
+    {
+      "kind": "section",
+      "id": "section_3",
+      "section": 3,
+      "uses": [
+        "result:noa.reported",
+        "result:reoi.required.reported"
+      ],
+      "finding": "On reported numbers a share would be worth almost six times its price",
+      "changes_answer": "Either the market is badly wrong, or the numbers mean something else",
+      "passes_on": [
+        "Required ReOI",
+        "Negative NOA from prepayments"
+      ]
+    },
+    {
+      "kind": "section",
+      "id": "section_4",
+      "section": 4,
+      "uses": [
+        "result:reoi.required.safe",
+        "old_prepayments_profit",
+        "low_advertising"
+      ],
+      "finding": "Only USD 9.6M of USD 54.5M is likely to last",
+      "changes_answer": "The margin of safety falls from 83% to 43%",
+      "passes_on": [
+        "Safe balance sheet",
+        "Lasting profit",
+        "Open point: the dispute"
+      ]
+    },
+    {
+      "kind": "section",
+      "id": "section_5",
+      "section": 5,
+      "uses": [
+        "result:profit.lasting",
+        "result:reoi.required.safe"
+      ],
+      "finding": "The margin decides, not sales: 4.5% is needed and 3.6% is earned",
+      "changes_answer": "The target is within reach, but only if payments stop falling",
+      "passes_on": [
+        "Sales and margin stay open",
+        "NOA is fixed"
+      ]
+    },
+    {
+      "kind": "section",
+      "id": "section_6",
+      "section": 6,
+      "uses": [
+        "result:noa.safe",
+        "driver_sales",
+        "driver_profit_margin",
+        "dispute_damages"
+      ],
+      "finding": "A loss has a probability of 35% and would be nearly total",
+      "changes_answer": "A bad outcome is not unlikely",
+      "passes_on": [
+        "Probability of loss",
+        "Medium information risk"
+      ]
+    },
+    {
+      "kind": "section",
+      "id": "section_7",
+      "section": 7,
+      "uses": [
+        "result:margin_of_safety.lasting",
+        "result:probability_of_loss.all",
+        "information_risk"
+      ],
+      "finding": "Two of three conditions are not met",
+      "changes_answer": "Cheap, but not cheap enough for the risk",
+      "passes_on": [
+        "Decision and what would change it"
+      ]
+    },
+    {
+      "kind": "verdict",
+      "id": "verdict",
+      "answer_to_central_question": "Within reach, but not proven: it takes a margin of 4.5% on payments that stop falling",
+      "would_change_decision": [
+        "Operating profit on what players pay of at least USD 5M a quarter for two quarters in a row",
+        "The dispute is settled, or its size is disclosed and small"
+      ],
+      "can_still_be_met": true,
+      "open_questions": [
+        "Who is the partner in the dispute and how much is claimed?",
+        "Will the cash reach all shareholders?"
+      ],
+      "signals_to_monitor": [
+        "Payments below USD 71M a quarter for two quarters",
+        "Marketing above 50% of payments for two quarters"
+      ]
+    }
+  ]
+}

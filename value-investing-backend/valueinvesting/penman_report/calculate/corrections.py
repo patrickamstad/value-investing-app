@@ -64,9 +64,15 @@ def safe_share_count(book: Book, case: CaseFile) -> None:
 
 
 def reported_profit(book: Book, case: CaseFile) -> None:
-    """Operating income of the last twelve months after the fixed tax, plus items that belong to it."""
+    """Operating income of the last twelve months after the fixed tax. Nothing added, nothing removed."""
     formula, inputs = book.last_twelve_months("operating_income")
     book.calc("operating_income.reported", "Operating income, last twelve months", formula, inputs)
+    _after_tax(book, "reported", "as reported")
+
+
+def added_items(book: Book, case: CaseFile) -> None:
+    """Income outside operating income that belongs to lasting profit, such as our part of a 20-50% stake."""
+    book.value("operating_income.reported")  # without it, there is nothing to add to
     plus, minus = {}, {}
     for item in (e for e in case.entries if e.kind == "profit_item"):
         _item_amount(book, item)
@@ -77,33 +83,33 @@ def reported_profit(book: Book, case: CaseFile) -> None:
                 book.calc(f"{item.id}.after_tax", f"{_label(book, item)}, after tax", "amount * (1 - tax_rate)",
                           {"amount": f"result:{item.id}.amount", "tax_rate": "parameter:tax_rate"})
             (plus if item.nature == "income" else minus)[item.id] = source
-    book.total("profit.from_stakes", "Items outside operating income, after tax", plus or {"none": "parameter:zero"},
-               minus)
-    _after_tax(book, "reported", "as reported")
+    book.total("profit.from_stakes", "Items outside operating income, after tax", plus, minus)
 
 
 def _label(book: Book, item) -> str:
-    return book.entries[item.line.removeprefix("evidence:")].label
+    kind, _, name = item.line.partition(":")
+    return book.entries[name].label if kind == "evidence" else book.results[name].label
 
 
 def _item_amount(book: Book, item) -> None:
     """The item over the last twelve months, if it is reported for several periods; otherwise the single figure."""
-    fact = book.facts.get(item.line.removeprefix("evidence:"))
-    if fact is None:
-        raise Missing(f"evidence for '{item.id}' is missing")
+    kind, _, name = item.line.partition(":")
+    fact = book.facts.get(name) if kind == "evidence" else None
+    if fact is None and not (kind == "result" and book.has(name)):
+        raise Missing(f"'{name}' for the profit item '{item.id}' is missing")
     formula, inputs = "amount", {"amount": item.line}
-    if fact.concept and sum(f.concept == fact.concept for f in book.facts.values()) > 1:
+    if fact and fact.concept and sum(f.concept == fact.concept for f in book.facts.values()) > 1:
         formula, inputs = book.last_twelve_months(fact.concept)
-    book.calc(f"{item.id}.amount", fact.label, formula, inputs)
+    book.calc(f"{item.id}.amount", _label(book, item), formula, inputs)
 
 
 def _after_tax(book: Book, version: str, words: str, plus: dict | None = None, minus: dict | None = None) -> None:
+    """Profit of the own business after tax, and the total with everything that is added after tax."""
     book.calc(f"profit.own_business.{version}", f"Profit of the own business after tax, {words}",
               "operating_income * (1 - tax_rate)",
               {"operating_income": f"result:operating_income.{version}", "tax_rate": "parameter:tax_rate"})
     book.total(f"profit.{version}", f"Profit after tax, {words}",
-               {"own_business": f"result:profit.own_business.{version}", "outside": "result:profit.from_stakes"}
-               | (plus or {}), minus)
+               {"own_business": f"result:profit.own_business.{version}"} | (plus or {}), minus)
 
 
 def lasting_profit(book: Book, case: CaseFile) -> None:
@@ -115,4 +121,5 @@ def lasting_profit(book: Book, case: CaseFile) -> None:
     book.total("operating_income.lasting", "Operating income without items that won't repeat",
                {"reported": "result:operating_income.reported"} | before[0], before[1])
     plus, minus = amounts(book, _effects(case), "lasting_profit")
-    _after_tax(book, "lasting", "that will last", after[0] | plus, after[1] | minus)
+    _after_tax(book, "lasting", "that will last",
+               {"outside": "result:profit.from_stakes"} | after[0] | plus, after[1] | minus)
