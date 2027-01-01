@@ -52,13 +52,13 @@ Tests never use the internet. They use saved answers from the SEC and EODHD. Tes
   - **Needs:** T04
   - **Done when:** `test_schemas_results.py` passes: a result without formula, inputs or unit is rejected, and every command answer has status, result, errors and next step.
 
-- [ ] **T06: Create and track runs.** Commands `new <ticker> --date <data date>` and `status`.
+- [ ] **T06: Create and track runs.** Commands `new <ticker> --date <data date>` and `status`. Every command also writes one line to the run log `log.jsonl`: time, command, entry, result and error.
   - **Needs:** T05
-  - **Done when:** `test_state.py` passes: two runs for the same ticker get separate folders; `status` names the next step; changing `case.json` makes all later checks invalid, but not the evidence check.
+  - **Done when:** `test_state.py` passes: two runs for the same ticker get separate folders; `status` names the next step; changing `case.json` makes all later checks invalid, but not the evidence check; a successful and a failed command each add exactly one line to the log, and the log never contains an API key.
 
 - [ ] **T07: Add entries through commands.** `add evidence`, `add decision`, `add review`.
   - **Needs:** T06
-  - **Done when:** `test_add.py` passes: a valid entry is saved; an invalid entry leaves the file unchanged byte for byte; a duplicate ID is rejected; a file that was broken by hand is reported by the next command.
+  - **Done when:** `test_add.py` passes: a valid entry is saved; an invalid entry leaves the file unchanged byte for byte; a duplicate ID is rejected; a file that was broken by hand is reported by the next command; a rejected entry appears in the log with its reason.
 
 ### A2. Calculations
 
@@ -184,6 +184,10 @@ Each method file is tested with a real run in a **new** Claude session, so that 
   - **Needs:** T07
   - **Done when:** `test_formats.py` passes: the files in the skill equal the output of the command, and every example in them is accepted by the models.
 
+- [ ] **T33b (optional): Trace the agent with LangSmith.** Install the [LangSmith plugin for Claude Code](https://docs.langchain.com/langsmith/trace-claude-code). *(Patrick creates the account and enters the API key.)*
+  - **Needs:** nothing. No other task depends on it
+  - **Done when:** a short test session appears in LangSmith with its tool calls and token numbers, and `git check-ignore .claude/settings.local.json` confirms that the key can't be committed.
+
 - [ ] **T34: Write `SKILL.md` and `method/1-collect.md`.**
   - **Needs:** T25, T33
   - **Done when:** the request "Create an analyst report for GDEV" starts the skill, and the session passes `check evidence` without further help. Every fact added by the agent has a source and a location.
@@ -202,7 +206,7 @@ Each method file is tested with a real run in a **new** Claude session, so that 
 
 - [ ] **T38: Write `writing.md`.** Also measure the first complete run.
   - **Needs:** T32, T37
-  - **Done when:** the analysis from T37 becomes a PDF that passes `check report`; the executive summary has at most two pages; the free section names what decides the case, the strongest counter-argument and the effect in value per share. Tokens and duration of each step are recorded in `implementation_notes.md`.
+  - **Done when:** the analysis from T37 becomes a PDF that passes `check report`; the executive summary has at most two pages; the free section names what decides the case, the strongest counter-argument and the effect in value per share. Tokens (from LangSmith or Claude Code) and the duration of each step (from the run log) are recorded in `implementation_notes.md`.
 
 - [ ] **T39: Add the second AI agent.** `reviewer.md` and the way back into the loop.
   - **Needs:** T38
@@ -214,7 +218,7 @@ Each method file is tested with a real run in a **new** Claude session, so that 
 
 - [ ] **T41: Compare runs.** Command `compare`.
   - **Needs:** T32
-  - **Done when:** `test_compare.py` passes: for two GDEV cases that differ in one judgement, the command names that judgement and its effect on value and decision. It also lists lines sorted differently and facts that appear in only one run.
+  - **Done when:** `test_compare.py` passes: for two GDEV cases that differ in one judgement, the command names that judgement and its effect on value and decision. It also lists lines sorted differently and facts that appear in only one run, and uses the run logs to name the first step where the runs differ.
 
 - [ ] **T42: Run GDEV three times.** Three new sessions with the same data date.
   - **Needs:** T39–T41

@@ -202,6 +202,7 @@ The calculations use the parameters of procedure v2.1: r = 10%, g = 0, tax 25%, 
 | `sections/` | Text of each section | Agent |
 | `review.json` | Findings of the second AI agent | Second agent through `add review` |
 | `state.json` | Which checks have passed, and for which version of the files | Code only |
+| `log.jsonl` | One line per command: time, entry, result, error | Code only |
 | `report.tex`, `report.pdf` | The report | Code |
 
 ### How the rules of the spec are enforced
@@ -213,6 +214,11 @@ The calculations use the parameters of procedure v2.1: r = 10%, g = 0, tax 25%, 
 - **Resume and parallel runs.** Each run has its own folder. `state.json` shows where to continue.
 - **Missing reports.** The evidence check lists annual, quarterly and half-year reports that could not be found. Only then does the skill ask the user. Without an answer, the run continues and the report names the gap.
 - **Other markets.** Collectors share one interface (`find`, `fetch`, `extract`). The SEC is the first collector and a user-provided file the second. Nothing after `evidence.json` knows where a document came from.
+
+### Seeing what the agent does
+
+- **Run log:** every command adds one line to `log.jsonl` by itself, including rejected entries. It shows the order of events and what failed. It doesn't show actions outside our commands, such as a web search without a result.
+- **LangSmith (optional):** a plugin for Claude Code records every message, tool call and token count. It sends the conversations to an outside service, so it stays optional and no part of the code depends on it.
 
 ### Commands
 
@@ -292,12 +298,13 @@ value-investing-app/
     │               ├── sections/
     │               ├── review.json
     │               ├── state.json
+    │               ├── log.jsonl
     │               ├── report.tex
     │               └── report.pdf
     └── tests/penman_report/             tests, with the GDEV v3 case as fixture
 ```
 
-**Changed:** `value-investing-backend/valueinvesting/requirements.txt` (Pydantic, chart library), `.gitignore` (run folders).
+**Changed:** `value-investing-backend/valueinvesting/requirements.txt` (Pydantic, chart library), `.gitignore` (run folders, `.claude/settings.local.json`).
 
 **Not changed:** `analyst_reports`, the frontend, the nightly jobs, the database.
 
