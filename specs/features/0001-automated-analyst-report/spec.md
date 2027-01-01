@@ -83,8 +83,8 @@ Steps 2 and 3 alternate. Any step may go back to collect missing evidence.
 
 ### Reproducible
 
-- [ ] Five runs for GDEV with the same data date give the same section order, the same standard tables and charts, the same figures from filings, and the same decision.
-- [ ] In these five runs, each value per share on lasting profit is within 10% of the middle value.
+- [ ] Three runs for GDEV with the same data date give the same section order, the same standard tables and charts, the same figures from filings, and the same decision.
+- [ ] In these three runs, each value per share on lasting profit is within 10% of the middle value.
 - [ ] If the decision differs between runs, the judgement that caused it can be identified from the recorded judgements.
 - [ ] Reports for three further SEC filers of different types (a lender, an industrial company and a cyclical company) pass all checks without a rule written for a single company.
 

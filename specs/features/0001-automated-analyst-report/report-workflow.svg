@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1400" width="1800" height="1400" font-family="Helvetica, Arial, Liberation Sans, sans-serif" role="img" xmlns:c2pa="http://c2pa.org/manifest"><title>How an analyst report is created</title><desc>A fixed plan leads to five steps: collect, reason, calculate, write and check.</desc><defs>
+<marker id="m15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803d"/></marker>
+<marker id="mc2410c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+<marker id="m0f766e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0f766e"/></marker>
+<marker id="m7e22ce" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7e22ce"/></marker>
+<marker id="m1d4ed8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="m475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+<marker id="m333333" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#333333"/></marker>
+</defs>
+<rect width="1800" height="1400" fill="#fff"/>
+<text x="190" y="62" font-size="24" fill="#1f2937" text-anchor="middle" font-weight="700">Request</text>
+<circle cx="190" cy="112" r="22" fill="#1d4ed8"/><path d="M148 184a42 42 0 0 1 84 0z" fill="#1d4ed8"/>
+<rect x="40" y="206" width="300" height="74" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="190" y="237" font-size="18" fill="#1f2937" text-anchor="middle">“Create an analyst report</text>
+<text x="190" y="262" font-size="18" fill="#1f2937" text-anchor="middle">for company XYZ”</text>
+<path d="M340 160H416" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<rect x="420" y="30" width="1340" height="256" rx="10" fill="#f8fafc" stroke="#333333" stroke-width="2"/>
+<text x="1090" y="64" font-size="24" fill="#1f2937" text-anchor="middle" font-weight="700">Fixed plan: Step-by-Step Procedure v2.1</text>
+<text x="1090" y="88" font-size="16" fill="#6b7280" text-anchor="middle">The request is always the same, so no task planner is needed</text>
+<rect x="440" y="104" width="420" height="166" rx="10" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="650" y="130" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="700">Report sections</text>
+<rect x="460" y="142" width="380" height="34" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="650.0" y="164.95" font-size="17" fill="#1f2937" text-anchor="middle">Seven sections, fixed order</text>
+<rect x="460" y="183" width="380" height="34" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="650.0" y="205.95" font-size="17" fill="#1f2937" text-anchor="middle">One question per section</text>
+<rect x="460" y="224" width="380" height="34" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="650.0" y="246.95" font-size="17" fill="#1f2937" text-anchor="middle">What each section passes on</text>
+<rect x="880" y="104" width="420" height="166" rx="10" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1090" y="130" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="700">Parameters</text>
+<rect x="900" y="142" width="380" height="34" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1090.0" y="164.95" font-size="17" fill="#1f2937" text-anchor="middle">Required return and growth</text>
+<rect x="900" y="183" width="380" height="34" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1090.0" y="205.95" font-size="17" fill="#1f2937" text-anchor="middle">50% margin of safety</text>
+<rect x="900" y="224" width="380" height="34" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1090.0" y="246.95" font-size="17" fill="#1f2937" text-anchor="middle">Tax rate, currency, dates</text>
+<rect x="1320" y="104" width="420" height="166" rx="10" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1530" y="130" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="700">Evidence checklist</text>
+<rect x="1340" y="142" width="380" height="34" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1530.0" y="164.95" font-size="17" fill="#1f2937" text-anchor="middle">Required filings and notes</text>
+<rect x="1340" y="183" width="380" height="34" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1530.0" y="205.95" font-size="17" fill="#1f2937" text-anchor="middle">Market data and peers</text>
+<rect x="1340" y="224" width="380" height="34" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1530.0" y="246.95" font-size="17" fill="#1f2937" text-anchor="middle">Short-seller search</text>
+<path d="M1090 286V336" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<rect x="40" y="340" width="1720" height="624" rx="10" fill="#fff" stroke="#333333" stroke-width="2.4"/>
+<rect x="60" y="360" width="380" height="584" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+<circle cx="92" cy="390" r="17" fill="#15803d"/>
+<text x="92" y="397" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+<text x="120" y="398" font-size="24" fill="#15803d" text-anchor="start" font-weight="700">Collect evidence</text>
+<text x="120" y="421" font-size="15" fill="#6b7280" text-anchor="start">Code, then the agent</text>
+<rect x="80" y="436" width="340" height="34" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="250.0" y="458.95" font-size="17" fill="#1f2937" text-anchor="middle">Annual and quarterly reports</text>
+<rect x="80" y="476" width="340" height="34" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="250.0" y="498.95" font-size="17" fill="#1f2937" text-anchor="middle">Prices and market data</text>
+<rect x="80" y="516" width="340" height="34" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="250.0" y="538.95" font-size="17" fill="#1f2937" text-anchor="middle">Peers</text>
+<rect x="80" y="556" width="340" height="34" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="250.0" y="578.95" font-size="17" fill="#1f2937" text-anchor="middle">News and events</text>
+<rect x="80" y="596" width="340" height="34" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="250.0" y="618.95" font-size="17" fill="#1f2937" text-anchor="middle">Short-seller and analyst claims</text>
+<rect x="80" y="636" width="340" height="34" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="250.0" y="658.95" font-size="17" fill="#1f2937" text-anchor="middle">Sources the agent adds</text>
+<path d="M250 670V696" fill="none" stroke="#15803d" stroke-width="2.4" marker-end="url(#m15803d)"/>
+<rect x="76" y="700" width="348" height="172" rx="10" fill="#fff" stroke="#15803d" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="250" y="726" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="700">Each piece of evidence records</text>
+<rect x="88" y="738" width="158" height="35" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="167.0" y="761.1" font-size="16" fill="#1f2937" text-anchor="middle">Type</text>
+<rect x="254" y="738" width="158" height="35" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="333.0" y="761.1" font-size="16" fill="#1f2937" text-anchor="middle">Unit</text>
+<rect x="88" y="781" width="158" height="35" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="167.0" y="804.1" font-size="16" fill="#1f2937" text-anchor="middle">Source, location</text>
+<rect x="254" y="781" width="158" height="35" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="333.0" y="804.1" font-size="16" fill="#1f2937" text-anchor="middle">Reliability</text>
+<rect x="88" y="824" width="158" height="35" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="167.0" y="847.1" font-size="16" fill="#1f2937" text-anchor="middle">Period</text>
+<rect x="254" y="824" width="158" height="35" rx="7" fill="#fff" stroke="#15803d" stroke-width="1.6"/>
+<text x="333.0" y="847.1" font-size="16" fill="#1f2937" text-anchor="middle">Published</text>
+<text x="250" y="898" font-size="15" fill="#374151" text-anchor="middle">Conflicts are recorded. Priority:</text>
+<text x="250" y="922" font-size="15" fill="#374151" text-anchor="middle" font-weight="700">filings › data providers › news, opinion</text>
+<text x="500" y="508" font-size="17" fill="#1f2937" text-anchor="middle">Evidence</text>
+<path d="M440 520H556" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<path d="M560 600H444" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)" stroke-dasharray="9 6"/>
+<text x="500" y="624" font-size="16" fill="#1f2937" text-anchor="middle">More</text>
+<text x="500" y="644" font-size="16" fill="#1f2937" text-anchor="middle">evidence</text>
+<text x="500" y="664" font-size="16" fill="#1f2937" text-anchor="middle">needed</text>
+<rect x="560" y="360" width="640" height="344" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+<circle cx="592" cy="390" r="17" fill="#c2410c"/>
+<text x="592" y="397" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<text x="620" y="398" font-size="24" fill="#c2410c" text-anchor="start" font-weight="700">Reason according to Penman</text>
+<text x="620" y="421" font-size="15" fill="#6b7280" text-anchor="start">The agent, guided by the procedure</text>
+<rect x="576" y="432" width="90" height="86" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.8"/>
+<text x="621" y="452" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="700">Section 2</text>
+<text x="621" y="481" font-size="15" fill="#1f2937" text-anchor="middle">Business,</text>
+<text x="621" y="501" font-size="15" fill="#1f2937" text-anchor="middle">history</text>
+<path d="M668.5 469l8 6l-8 6z" fill="#c2410c"/>
+<rect x="679" y="432" width="90" height="86" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.8"/>
+<text x="724" y="452" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="700">Section 3</text>
+<text x="724" y="472" font-size="15" fill="#1f2937" text-anchor="middle">Reverse-</text>
+<text x="724" y="489" font-size="15" fill="#1f2937" text-anchor="middle">engineer</text>
+<text x="724" y="506" font-size="15" fill="#1f2937" text-anchor="middle">ReOI</text>
+<path d="M771.5 469l8 6l-8 6z" fill="#c2410c"/>
+<rect x="782" y="432" width="90" height="86" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.8"/>
+<text x="827" y="452" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="700">Section 4</text>
+<text x="827" y="481" font-size="15" fill="#1f2937" text-anchor="middle">Challenge</text>
+<text x="827" y="501" font-size="15" fill="#1f2937" text-anchor="middle">accounting</text>
+<path d="M874.5 469l8 6l-8 6z" fill="#c2410c"/>
+<rect x="885" y="432" width="90" height="86" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.8"/>
+<text x="930" y="452" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="700">Section 5</text>
+<text x="930" y="481" font-size="15" fill="#1f2937" text-anchor="middle">Drivers</text>
+<text x="930" y="501" font-size="15" fill="#1f2937" text-anchor="middle">of ReOI</text>
+<path d="M977.5 469l8 6l-8 6z" fill="#c2410c"/>
+<rect x="988" y="432" width="90" height="86" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.8"/>
+<text x="1033" y="452" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="700">Section 6</text>
+<text x="1033" y="481" font-size="15" fill="#1f2937" text-anchor="middle">Risk</text>
+<text x="1033" y="501" font-size="15" fill="#1f2937" text-anchor="middle">and loss</text>
+<path d="M1080.5 469l8 6l-8 6z" fill="#c2410c"/>
+<rect x="1091" y="432" width="90" height="86" rx="8" fill="#fff" stroke="#c2410c" stroke-width="1.8"/>
+<text x="1136" y="452" font-size="14" fill="#c2410c" text-anchor="middle" font-weight="700">Section 7</text>
+<text x="1136" y="488" font-size="15" fill="#1f2937" text-anchor="middle">Verdict</text>
+<rect x="576" y="530" width="605" height="44" rx="10" fill="#c2410c" stroke="#c2410c" stroke-width="2"/>
+<text x="878" y="558" font-size="18" fill="#fff" text-anchor="middle" font-weight="700">Storyline:  central question  →  current answer  →  open points</text>
+<rect x="576" y="590" width="296" height="100" rx="10" fill="#fff" stroke="#c2410c" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="724" y="615" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="700">Every judgement states</text>
+<text x="724" y="641" font-size="16" fill="#1f2937" text-anchor="middle">reason, evidence and</text>
+<text x="724" y="663" font-size="16" fill="#1f2937" text-anchor="middle">effect on value</text>
+<rect x="885" y="590" width="296" height="100" rx="10" fill="#fff" stroke="#c2410c" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1033" y="615" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="700">Deviations are allowed</text>
+<text x="1033" y="641" font-size="16" fill="#1f2937" text-anchor="middle">but logged, with the value</text>
+<text x="1033" y="663" font-size="16" fill="#1f2937" text-anchor="middle">under both treatments</text>
+<path d="M800 704V766" fill="none" stroke="#c2410c" stroke-width="2.4" marker-end="url(#mc2410c)"/>
+<text x="788" y="742" font-size="16" fill="#1f2937" text-anchor="end">Judgements</text>
+<path d="M960 770V708" fill="none" stroke="#0f766e" stroke-width="2.4" marker-end="url(#m0f766e)"/>
+<text x="972" y="742" font-size="16" fill="#1f2937" text-anchor="start">Exact results</text>
+<rect x="560" y="770" width="640" height="174" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+<circle cx="592" cy="800" r="17" fill="#0f766e"/>
+<text x="592" y="807" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+<text x="620" y="808" font-size="24" fill="#0f766e" text-anchor="start" font-weight="700">Calculate</text>
+<text x="620" y="831" font-size="15" fill="#6b7280" text-anchor="start">Code only: the same inputs always give the same values</text>
+<rect x="576" y="852" width="146" height="38" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="649.0" y="876.6" font-size="16" fill="#1f2937" text-anchor="middle">ReOI, profit</text>
+<rect x="729" y="852" width="146" height="38" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="802.0" y="876.6" font-size="16" fill="#1f2937" text-anchor="middle">Value per share</text>
+<rect x="882" y="852" width="146" height="38" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="955.0" y="876.6" font-size="16" fill="#1f2937" text-anchor="middle">Driver grid</text>
+<rect x="1035" y="852" width="146" height="38" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="1108.0" y="876.6" font-size="16" fill="#1f2937" text-anchor="middle">Scenarios</text>
+<text x="880" y="922" font-size="15" fill="#374151" text-anchor="middle">Standard tables and charts come from the same results</text>
+<text x="1260" y="426" font-size="16" fill="#1f2937" text-anchor="middle">Complete</text>
+<text x="1260" y="445" font-size="16" fill="#1f2937" text-anchor="middle">analysis</text>
+<path d="M1200 457H1316" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<rect x="1320" y="360" width="420" height="262" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="1352" cy="390" r="17" fill="#1d4ed8"/>
+<text x="1352" y="397" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">4</text>
+<text x="1380" y="398" font-size="24" fill="#1d4ed8" text-anchor="start" font-weight="700">Write</text>
+<text x="1380" y="421" font-size="15" fill="#6b7280" text-anchor="start">The agent, in one go</text>
+<rect x="1340" y="440" width="183" height="38" rx="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="1431.5" y="464.6" font-size="16" fill="#1f2937" text-anchor="middle">Fixed template</text>
+<rect x="1537" y="440" width="183" height="38" rx="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="1628.5" y="464.6" font-size="16" fill="#1f2937" text-anchor="middle">One free section</text>
+<rect x="1340" y="488" width="380" height="38" rx="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="1530.0" y="512.6" font-size="16" fill="#1f2937" text-anchor="middle">No new facts or numbers</text>
+<rect x="1340" y="536" width="380" height="68" rx="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="1530" y="565" font-size="16" fill="#1f2937" text-anchor="middle">Key judgements are shown, with the</text>
+<text x="1530" y="586" font-size="16" fill="#1f2937" text-anchor="middle">value under the alternative</text>
+<path d="M1200 870H1260V570H1316" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<text x="1260" y="893" font-size="15" fill="#1f2937" text-anchor="middle">Values,</text>
+<text x="1260" y="912" font-size="15" fill="#1f2937" text-anchor="middle">tables,</text>
+<text x="1260" y="931" font-size="15" fill="#1f2937" text-anchor="middle">charts</text>
+<path d="M1440 622V684" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#m1d4ed8)"/>
+<text x="1428" y="659" font-size="16" fill="#1f2937" text-anchor="end">Draft</text>
+<path d="M1600 688V626" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)" stroke-dasharray="9 6"/>
+<text x="1612" y="659" font-size="16" fill="#1f2937" text-anchor="start">Revise (max. 2×)</text>
+<rect x="1320" y="688" width="420" height="256" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+<circle cx="1352" cy="718" r="17" fill="#475569"/>
+<text x="1352" y="725" font-size="20" fill="#fff" text-anchor="middle" font-weight="700">5</text>
+<text x="1380" y="726" font-size="24" fill="#475569" text-anchor="start" font-weight="700">Check</text>
+<text x="1380" y="749" font-size="15" fill="#6b7280" text-anchor="start">Code and a second AI agent</text>
+<rect x="1340" y="770" width="187" height="40" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1433.5" y="795.25" font-size="15" fill="#1f2937" text-anchor="middle">Numbers and sources</text>
+<rect x="1533" y="770" width="187" height="40" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1626.5" y="795.25" font-size="15" fill="#1f2937" text-anchor="middle">Same value everywhere</text>
+<rect x="1340" y="820" width="187" height="40" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1433.5" y="845.25" font-size="15" fill="#1f2937" text-anchor="middle">Sections connect</text>
+<rect x="1533" y="820" width="187" height="40" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1626.5" y="845.25" font-size="15" fill="#1f2937" text-anchor="middle">Unsupported marked</text>
+<rect x="1340" y="870" width="380" height="40" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="1530.0" y="895.6" font-size="16" fill="#1f2937" text-anchor="middle">Key judgements are challenged</text>
+<path d="M190 944V1006" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)" stroke-dasharray="9 6"/>
+<text x="178" y="990" font-size="16" fill="#1f2937" text-anchor="end">Report missing</text>
+<path d="M310 1010V948" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<text x="322" y="990" font-size="16" fill="#1f2937" text-anchor="start">Report</text>
+<rect x="60" y="1010" width="380" height="88" rx="10" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+<circle cx="100" cy="1038" r="11" fill="#7e22ce"/><path d="M79 1076a21 21 0 0 1 42 0z" fill="#7e22ce"/>
+<text x="140" y="1049" font-size="22" fill="#7e22ce" text-anchor="start" font-weight="700">You</text>
+<text x="140" y="1076" font-size="17" fill="#1f2937" text-anchor="start">Only if a company report is missing</text>
+<path d="M1530 944V1006" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<text x="1542" y="990" font-size="16" fill="#1f2937" text-anchor="start">Pass</text>
+<rect x="1320" y="1010" width="440" height="88" rx="10" fill="#f8fafc" stroke="#333333" stroke-width="2.4"/>
+<path d="M1344 1026h32l14 14v42h-46z" fill="#fff" stroke="#1d4ed8" stroke-width="2.4"/><path d="M1352 1046h22M1352 1056h30M1352 1066h30" stroke="#1d4ed8" stroke-width="2.4"/>
+<text x="1410" y="1050" font-size="22" fill="#1f2937" text-anchor="start" font-weight="700">Analyst report (PDF)</text>
+<text x="1410" y="1077" font-size="17" fill="#1f2937" text-anchor="start">Decision: invest, watch or pass</text>
+<path d="M500 1040H570" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<text x="584" y="1046" font-size="16" fill="#1f2937" text-anchor="start">Next step</text>
+<path d="M700 1040H770" stroke="#333333" stroke-width="2.4" stroke-dasharray="9 6" marker-end="url(#m333333)"/>
+<text x="784" y="1046" font-size="16" fill="#1f2937" text-anchor="start">Something is missing or wrong</text>
+<text x="500" y="1082" font-size="16" fill="#6b7280" text-anchor="start">ReOI: residual operating income. Section 1, the executive summary, is written last.</text>
+<rect x="40" y="1124" width="1720" height="252" rx="10" fill="#fff" stroke="#333333" stroke-width="2.4"/>
+<rect x="560" y="1108" width="680" height="34" rx="0" fill="#fff" stroke="#fff" stroke-width="0"/>
+<text x="900" y="1133" font-size="23" fill="#1f2937" text-anchor="middle" font-weight="700">How reports stay comparable and still specific</text>
+<rect x="60" y="1158" width="534" height="200" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+<text x="327" y="1190" font-size="20" fill="#475569" text-anchor="middle" font-weight="700">Fixed: the same in every report</text>
+<rect x="84" y="1206" width="486" height="40" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="327.0" y="1231.95" font-size="17" fill="#1f2937" text-anchor="middle">Section order, design of tables and charts</text>
+<rect x="84" y="1254" width="486" height="40" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="327.0" y="1279.95" font-size="17" fill="#1f2937" text-anchor="middle">All calculations and parameters</text>
+<rect x="84" y="1302" width="486" height="40" rx="7" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<text x="327.0" y="1327.95" font-size="17" fill="#1f2937" text-anchor="middle">Checks before a report is final</text>
+<rect x="633" y="1158" width="534" height="200" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+<text x="900" y="1190" font-size="20" fill="#c2410c" text-anchor="middle" font-weight="700">Guided: same questions, own answers</text>
+<rect x="657" y="1206" width="486" height="40" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.6"/>
+<text x="900.0" y="1231.95" font-size="17" fill="#1f2937" text-anchor="middle">What each section has to answer</text>
+<rect x="657" y="1254" width="486" height="40" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.6"/>
+<text x="900.0" y="1279.95" font-size="17" fill="#1f2937" text-anchor="middle">How to judge profit, drivers and risk</text>
+<rect x="657" y="1302" width="486" height="40" rx="7" fill="#fff" stroke="#c2410c" stroke-width="1.6"/>
+<text x="900.0" y="1327.95" font-size="17" fill="#1f2937" text-anchor="middle">Rows added to a standard table</text>
+<rect x="1206" y="1158" width="534" height="200" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1473" y="1190" font-size="20" fill="#1d4ed8" text-anchor="middle" font-weight="700">Free: specific to the company</text>
+<rect x="1230" y="1206" width="486" height="40" rx="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="1473.0" y="1231.95" font-size="17" fill="#1f2937" text-anchor="middle">Additional sources</text>
+<rect x="1230" y="1254" width="486" height="40" rx="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="1473.0" y="1279.95" font-size="17" fill="#1f2937" text-anchor="middle">Other measures, if the deviation is logged</text>
+<rect x="1230" y="1302" width="486" height="40" rx="7" fill="#fff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="1473.0" y="1327.95" font-size="17" fill="#1f2937" text-anchor="middle">One section on what decides the case</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyMmY2MDA0Yi01YzFhLTRhYTctYjM0MC0yYTJmNTdmNDA2NzgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaIxSOeOeF0hXH4d+pkzNwg0AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo0ZWE1Y2ZkZC1hMGNlLTQzMmItODIyZi1jMTYwNzNmMGNmYTFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoq7QTtHJuaNZHwxtgBHcPzQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggqqYv3wmod+8Yn9zJZoXg69VShPpgZICwXsD15PNMBDqkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKjyelBZesC57+PeLU9W1ggAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIGOHYl/BXHaVpSTPp6o+2u6GhUl5r9qZwKXYqQR5xss+ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GWCJZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjIyZjYwMDRiLTVjMWEtNGFhNy1iMzQwLTJhMmY1N2Y0MDY3OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjYxNzU2MzhlLWQzNTYtNDE5ZS05ZmFkLTE1NTM4MjRiZjc2NnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCqpi/fCah37xif3MlmheDr1VKE+mBkgLBewPXk80wEOqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggzG0D1dRq9s860nOyeT++h9/OqiRfO/F9Ub89fo5AUkGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggfiocrIT63JwWx4w1LFoucsn24H978tRQ2eeDVDuTrrF0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQDt5KUccAsiQknYU0EV3GojV38Xrl1I3gI5rOE7QP2/NxqPQTgCAAiSoxQMPjV+Nue+y8uzm1gOH6/aC6ajJG38=</c2pa:manifest></metadata></svg>

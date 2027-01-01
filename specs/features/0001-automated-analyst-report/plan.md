@@ -216,7 +216,7 @@ The calculations use the parameters of procedure v2.1: r = 10%, g = 0, tax 25%, 
 
 ### Commands
 
-`new`, `collect`, `add document | evidence | decision | review`, `calculate`, `check evidence | case | report`, `build`, `status` and `compare` (compares several runs of one company), all through `python -m penman_report`.
+`new`, `collect`, `add document | evidence | decision | review`, `calculate`, `check evidence | case | report`, `build`, `status`, `formats` (writes the format descriptions for the skill) and `compare` (compares several runs of one company), all through `python -m penman_report`.
 
 ## Trade-offs
 
@@ -241,7 +241,7 @@ value-investing-app/
 │   ├── method/
 │   │   ├── 1-collect.md
 │   │   ├── 2-business.md
-│   │   ├── 3-required-reoi.md
+│   │   ├── 3-reverse-engineer-reoi.md
 │   │   ├── 4-accounting.md
 │   │   ├── 5-drivers.md
 │   │   ├── 6-risk.md
@@ -266,8 +266,8 @@ value-investing-app/
     │       │   └── user_file.py
     │       ├── calculate/
     │       │   ├── reformulate.py       applies the fixed rules to the types set by the agent
-    │       │   ├── own.py               checks and computes the agent's own formulas
-    │       │   ├── requirement.py       target value, required and priced ReOI
+    │       │   ├── formula_calculator.py  checks and computes the agent's own formulas
+    │       │   ├── valuation.py         value from ReOI, and required ReOI from the price
     │       │   ├── corrections.py       safe balance sheet, lasting profit
     │       │   ├── drivers.py           driver test, grid of ReOI
     │       │   ├── scenarios.py         value per scenario, probability of loss
@@ -303,7 +303,7 @@ value-investing-app/
 
 ## Sequencing
 
-Each stage ends with a result that can be used or tested on its own. `tasks.md` will break the steps into tasks.
+Each stage ends with a result that can be used or tested on its own. [tasks.md](tasks.md) breaks the steps into tasks.
 
 **Stage A: Calculation core** (no AI)
 
@@ -317,13 +317,13 @@ Each stage ends with a result that can be used or tested on its own. `tasks.md` 
 5. Check early what the SEC provides for GDEV: which figures are structured and which only text. This is the largest technical unknown.
 6. Build the collectors for SEC, EODHD and user files.
 7. Set up LaTeX in Docker. *Done when the existing GDEV source compiles and looks the same.*
-8. Turn that source into an empty template, and generate the standard tables, charts and references. *Done when the GDEV report is rebuilt from its files.*
+8. Turn that source into an empty template, and generate the standard tables, charts and references. Add the report check. *Done when the GDEV report is rebuilt from its files and passes the check.*
 
 **Stage C: Skill and full run**
 
 9. Write `SKILL.md` and the method files from procedure v2.1.
-10. Add the second AI agent and the report check.
-11. Run GDEV five times. *Done when the decision is the same and each value per share is within 10% of the middle value.*
+10. Add the second AI agent.
+11. Run GDEV three times. *Done when the decision is the same and each value per share is within 10% of the middle value.*
 
 **Stage D: Other companies**
 

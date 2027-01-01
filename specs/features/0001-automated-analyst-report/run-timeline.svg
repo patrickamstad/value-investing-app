@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2150 2070" width="2150" height="2070" font-family="Helvetica, Arial, Liberation Sans, sans-serif" role="img" xmlns:c2pa="http://c2pa.org/manifest"><title>A report run, step by step</title><desc>Time runs from top to bottom. Columns show external sources, the skill, Claude, our code and the run folder.</desc><defs>
+<marker id="m15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15803d"/></marker>
+<marker id="mc2410c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+<marker id="m0f766e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0f766e"/></marker>
+<marker id="m7e22ce" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7e22ce"/></marker>
+<marker id="m1d4ed8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker>
+<marker id="m475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+<marker id="m333333" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#333333"/></marker>
+</defs>
+<rect width="2150" height="2070" fill="#fff"/>
+<rect x="890" y="16" width="310" height="72" rx="10" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+<text x="1045" y="45" font-size="20" fill="#7e22ce" text-anchor="middle" font-weight="700">You</text>
+<text x="1045" y="71" font-size="17" fill="#1f2937" text-anchor="middle">“Create a report for GDEV”</text>
+<rect x="178" y="130" width="334" height="1806" rx="12" fill="#f0fdf4" stroke="none" stroke-width="0"/>
+<rect x="178" y="130" width="334" height="78" rx="12" fill="#15803d" stroke="#15803d" stroke-width="0"/>
+<text x="345.0" y="164" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">External sources</text>
+<text x="345.0" y="191" font-size="16" fill="#fff" text-anchor="middle">Where the facts come from</text>
+<rect x="528" y="130" width="334" height="1806" rx="12" fill="#fff7ed" stroke="none" stroke-width="0"/>
+<rect x="528" y="130" width="334" height="78" rx="12" fill="#c2410c" stroke="#c2410c" stroke-width="0"/>
+<text x="695.0" y="164" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">Our skill</text>
+<text x="695.0" y="191" font-size="16" fill="#fff" text-anchor="middle">Instructions, text only</text>
+<rect x="878" y="130" width="334" height="1806" rx="12" fill="#eff6ff" stroke="none" stroke-width="0"/>
+<rect x="878" y="130" width="334" height="78" rx="12" fill="#1d4ed8" stroke="#1d4ed8" stroke-width="0"/>
+<text x="1045.0" y="164" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">Claude</text>
+<text x="1045.0" y="191" font-size="16" fill="#fff" text-anchor="middle">Reads, decides, writes</text>
+<rect x="1228" y="130" width="334" height="1806" rx="12" fill="#f0fdfa" stroke="none" stroke-width="0"/>
+<rect x="1228" y="130" width="334" height="78" rx="12" fill="#0f766e" stroke="#0f766e" stroke-width="0"/>
+<text x="1395.0" y="164" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">Our code</text>
+<text x="1395.0" y="191" font-size="16" fill="#fff" text-anchor="middle">Computes and checks</text>
+<rect x="1578" y="130" width="334" height="1806" rx="12" fill="#f8fafc" stroke="none" stroke-width="0"/>
+<rect x="1578" y="130" width="334" height="78" rx="12" fill="#475569" stroke="#475569" stroke-width="0"/>
+<text x="1745.0" y="164" font-size="25" fill="#fff" text-anchor="middle" font-weight="700">Run folder</text>
+<text x="1745.0" y="191" font-size="16" fill="#fff" text-anchor="middle">Everything that is saved</text>
+<path d="M1045 88V126" fill="none" stroke="#7e22ce" stroke-width="2.4" marker-end="url(#m7e22ce)"/>
+<rect x="20" y="236" width="136" height="458" rx="10" fill="#fff" stroke="#333333" stroke-width="2"/>
+<text x="88" y="457.0" font-size="26" fill="#333333" text-anchor="middle" font-weight="700">1</text>
+<text x="88" y="487.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="700">Collect</text>
+<rect x="540" y="236" width="310" height="92" rx="8" fill="#fff" stroke="#c2410c" stroke-width="2"/>
+<text x="695.0" y="275" font-size="19" fill="#c2410c" text-anchor="middle" font-weight="700">SKILL.md</text>
+<text x="695.0" y="301" font-size="17" fill="#1f2937" text-anchor="middle">“First collect the evidence”</text>
+<rect x="890" y="236" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="275" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Starts “collect”</text>
+<text x="1045.0" y="301" font-size="17" fill="#1f2937" text-anchor="middle">As the skill says</text>
+<rect x="1240" y="236" width="310" height="92" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+<text x="1395.0" y="275" font-size="19" fill="#0f766e" text-anchor="middle" font-weight="700">collect</text>
+<text x="1395.0" y="301" font-size="17" fill="#1f2937" text-anchor="middle">Asks for filings and prices</text>
+<path d="M850 282.0H886" fill="none" stroke="#c2410c" stroke-width="2.4" marker-end="url(#mc2410c)"/>
+<path d="M1200 282.0H1236" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#m1d4ed8)"/>
+<circle cx="540" cy="236" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="540" y="242" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+<rect x="190" y="358" width="310" height="92" rx="8" fill="#fff" stroke="#15803d" stroke-width="2"/>
+<text x="345.0" y="397" font-size="19" fill="#15803d" text-anchor="middle" font-weight="700">SEC and EODHD</text>
+<text x="345.0" y="423" font-size="17" fill="#1f2937" text-anchor="middle">Filings, prices, peers</text>
+<rect x="1240" y="358" width="310" height="92" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+<text x="1395.0" y="397" font-size="19" fill="#0f766e" text-anchor="middle" font-weight="700">collect</text>
+<text x="1395.0" y="423" font-size="17" fill="#1f2937" text-anchor="middle">Sorts and saves the figures</text>
+<rect x="1590" y="358" width="310" height="92" rx="8" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1745.0" y="397" font-size="19" fill="#475569" text-anchor="middle" font-weight="700">evidence.json</text>
+<text x="1745.0" y="423" font-size="17" fill="#1f2937" text-anchor="middle">Reported figures</text>
+<path d="M500 404.0H1236" fill="none" stroke="#15803d" stroke-width="2.4" marker-end="url(#m15803d)"/>
+<path d="M1550 404.0H1586" fill="none" stroke="#0f766e" stroke-width="2.4" marker-end="url(#m0f766e)"/>
+<circle cx="190" cy="358" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="190" y="364" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+<rect x="190" y="480" width="310" height="92" rx="8" fill="#fff" stroke="#15803d" stroke-width="2"/>
+<text x="345.0" y="519" font-size="19" fill="#15803d" text-anchor="middle" font-weight="700">Notes, news, short sellers</text>
+<text x="345.0" y="545" font-size="17" fill="#1f2937" text-anchor="middle">Facts hidden in text</text>
+<rect x="890" y="480" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="519" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Reads and adds facts</text>
+<text x="1045.0" y="545" font-size="17" fill="#1f2937" text-anchor="middle">Each with its source</text>
+<rect x="1590" y="480" width="310" height="92" rx="8" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1745.0" y="519" font-size="19" fill="#475569" text-anchor="middle" font-weight="700">evidence.json</text>
+<text x="1745.0" y="545" font-size="17" fill="#1f2937" text-anchor="middle">Facts from the text</text>
+<path d="M500 526.0H886" fill="none" stroke="#15803d" stroke-width="2.4" marker-end="url(#m15803d)"/>
+<path d="M1200 526.0H1586" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#m1d4ed8)"/>
+<circle cx="190" cy="480" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="190" y="486" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+<rect x="190" y="602" width="310" height="92" rx="8" fill="#fff" stroke="#7e22ce" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="345.0" y="641" font-size="19" fill="#7e22ce" text-anchor="middle" font-weight="700">You</text>
+<text x="345.0" y="667" font-size="17" fill="#1f2937" text-anchor="middle">Only if a report is missing</text>
+<rect x="890" y="602" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="641" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Closes the gaps</text>
+<text x="1045.0" y="667" font-size="17" fill="#1f2937" text-anchor="middle">Searches again, or asks you</text>
+<rect x="1240" y="602" width="310" height="92" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+<text x="1395.0" y="641" font-size="19" fill="#0f766e" text-anchor="middle" font-weight="700">check evidence</text>
+<text x="1395.0" y="667" font-size="17" fill="#1f2937" text-anchor="middle">Is anything missing?</text>
+<path d="M1240 648.0H1204" fill="none" stroke="#0f766e" stroke-width="2.4" marker-end="url(#m0f766e)"/>
+<path d="M890 648.0H504" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)" stroke-dasharray="9 6"/>
+<circle cx="1240" cy="602" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="1240" y="608" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">4</text>
+<rect x="166" y="756" width="1746" height="500" rx="16" fill="none" stroke="#333333" stroke-width="4"/>
+<rect x="600" y="734" width="790" height="44" rx="10" fill="#333333" stroke="#333333" stroke-width="0"/>
+<text x="995" y="763" font-size="21" fill="#fff" text-anchor="middle" font-weight="700">Loop: repeated for each section, from Section 2 to Section 7</text>
+<path d="M88 694V782" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<rect x="20" y="786" width="136" height="458" rx="10" fill="#fff" stroke="#333333" stroke-width="2"/>
+<text x="88" y="1007.0" font-size="26" fill="#333333" text-anchor="middle" font-weight="700">2 + 3</text>
+<text x="88" y="1037.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="700">Reason</text>
+<text x="88" y="1061.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="700">and</text>
+<text x="88" y="1085.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="700">calculate</text>
+<rect x="540" y="786" width="310" height="92" rx="8" fill="#fff" stroke="#c2410c" stroke-width="2"/>
+<text x="695.0" y="816" font-size="19" fill="#c2410c" text-anchor="middle" font-weight="700">Method file of the section</text>
+<text x="695.0" y="840" font-size="17" fill="#1f2937" text-anchor="middle">What to ask and how to judge</text>
+<text x="695.0" y="865" font-size="16" fill="#be185d" text-anchor="middle" font-weight="700">“Are liabilities missing?”</text>
+<rect x="890" y="786" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="825" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Reads question and facts</text>
+<text x="1045.0" y="851" font-size="17" fill="#1f2937" text-anchor="middle">Opens filings where needed</text>
+<rect x="1590" y="786" width="310" height="92" rx="8" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1745.0" y="816" font-size="19" fill="#475569" text-anchor="middle" font-weight="700">evidence.json</text>
+<text x="1745.0" y="840" font-size="17" fill="#1f2937" text-anchor="middle">Facts collected so far</text>
+<text x="1745.0" y="865" font-size="16" fill="#be185d" text-anchor="middle" font-weight="700">Lawsuit: may cost up to 50</text>
+<path d="M850 832.0H886" fill="none" stroke="#c2410c" stroke-width="2.4" marker-end="url(#mc2410c)"/>
+<path d="M1590 832.0H1204" fill="none" stroke="#475569" stroke-width="2.4" marker-end="url(#m475569)"/>
+<circle cx="540" cy="786" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="540" y="792" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">5</text>
+<rect x="890" y="908" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="938" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Decides</text>
+<text x="1045.0" y="962" font-size="17" fill="#1f2937" text-anchor="middle">With reason and evidence</text>
+<text x="1045.0" y="987" font-size="16" fill="#be185d" text-anchor="middle" font-weight="700">Expects 40% to be paid</text>
+<rect x="1590" y="908" width="310" height="92" rx="8" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1745.0" y="938" font-size="19" fill="#475569" text-anchor="middle" font-weight="700">case.json</text>
+<text x="1745.0" y="962" font-size="17" fill="#1f2937" text-anchor="middle">Decision and formula</text>
+<text x="1745.0" y="987" font-size="16" fill="#be185d" text-anchor="middle" font-weight="700">50 × 40%, add to debt</text>
+<path d="M1200 954.0H1586" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#m1d4ed8)"/>
+<circle cx="890" cy="908" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="890" y="914" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">6</text>
+<rect x="890" y="1030" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="1069" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Starts “calculate”</text>
+<text x="1045.0" y="1095" font-size="17" fill="#1f2937" text-anchor="middle">Never types the result itself</text>
+<rect x="1240" y="1030" width="310" height="92" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+<text x="1395.0" y="1060" font-size="19" fill="#0f766e" text-anchor="middle" font-weight="700">calculate</text>
+<text x="1395.0" y="1084" font-size="17" fill="#1f2937" text-anchor="middle">Applies the fixed formulas</text>
+<text x="1395.0" y="1109" font-size="16" fill="#be185d" text-anchor="middle" font-weight="700">50 × 40% = 20</text>
+<rect x="1590" y="1030" width="310" height="92" rx="8" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1745.0" y="1060" font-size="19" fill="#475569" text-anchor="middle" font-weight="700">results.json</text>
+<text x="1745.0" y="1084" font-size="17" fill="#1f2937" text-anchor="middle">Exact values</text>
+<text x="1745.0" y="1109" font-size="16" fill="#be185d" text-anchor="middle" font-weight="700">Book value −20, value −20</text>
+<path d="M1200 1076.0H1236" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#m1d4ed8)"/>
+<path d="M1550 1076.0H1586" fill="none" stroke="#0f766e" stroke-width="2.4" marker-end="url(#m0f766e)"/>
+<circle cx="890" cy="1030" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="890" y="1036" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">7</text>
+<rect x="890" y="1152" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="1182" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Reads the result</text>
+<text x="1045.0" y="1206" font-size="17" fill="#1f2937" text-anchor="middle">Does it change the answer?</text>
+<text x="1045.0" y="1231" font-size="16" fill="#be185d" text-anchor="middle" font-weight="700">Yes: storyline updated</text>
+<rect x="1590" y="1152" width="310" height="92" rx="8" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1745.0" y="1191" font-size="19" fill="#475569" text-anchor="middle" font-weight="700">results.json</text>
+<text x="1745.0" y="1217" font-size="17" fill="#1f2937" text-anchor="middle">Values for the next section</text>
+<path d="M1590 1198.0H1204" fill="none" stroke="#475569" stroke-width="2.4" marker-end="url(#m475569)"/>
+<circle cx="890" cy="1152" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="890" y="1158" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">8</text>
+<rect x="190" y="786" width="310" height="458" rx="8" fill="#fff" stroke="#15803d" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="345.0" y="923.0" font-size="22" fill="#15803d" text-anchor="middle" font-weight="700">More evidence</text>
+<text x="345.0" y="953.0" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="700">Possible at any point in the loop</text>
+<text x="345.0" y="991.0" font-size="17" fill="#1f2937" text-anchor="middle">If a fact could change the answer,</text>
+<text x="345.0" y="1016.0" font-size="17" fill="#1f2937" text-anchor="middle">Claude searches again, saves it in</text>
+<text x="345.0" y="1041.0" font-size="17" fill="#1f2937" text-anchor="middle">evidence.json and continues</text>
+<text x="345.0" y="1081.0" font-size="16" fill="#be185d" text-anchor="middle" font-weight="700">For example: how did similar</text>
+<text x="345.0" y="1104.0" font-size="16" fill="#be185d" text-anchor="middle" font-weight="700">lawsuits end?</text>
+<path d="M890 936.0H504" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)" stroke-dasharray="9 6"/>
+<path d="M500 976.0H886" fill="none" stroke="#15803d" stroke-width="2.4" marker-end="url(#m15803d)" stroke-dasharray="9 6"/>
+<text x="695.0" y="926" font-size="16" fill="#1f2937" text-anchor="middle">Looks for a fact</text>
+<text x="695.0" y="998" font-size="16" fill="#1f2937" text-anchor="middle">New fact</text>
+<path d="M1912 1198H1990V832H1920" fill="none" stroke="#333333" stroke-width="6" stroke-linejoin="round"/><path d="M1934 820L1914 832L1934 844z" fill="#333333"/>
+<rect x="1934" y="983.0" width="112" height="64" rx="8" fill="#fff" stroke="#333333" stroke-width="2"/>
+<text x="1990" y="1009.0" font-size="18" fill="#333333" text-anchor="middle" font-weight="700">Next</text>
+<text x="1990" y="1032.0" font-size="18" fill="#333333" text-anchor="middle" font-weight="700">section</text>
+<path d="M88 1244V1302" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<rect x="20" y="1306" width="136" height="336" rx="10" fill="#fff" stroke="#333333" stroke-width="2"/>
+<text x="88" y="1466.0" font-size="26" fill="#333333" text-anchor="middle" font-weight="700">4</text>
+<text x="88" y="1496.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="700">Write</text>
+<rect x="890" y="1306" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="1345" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Starts “check case”</text>
+<text x="1045.0" y="1371" font-size="17" fill="#1f2937" text-anchor="middle">After Section 7</text>
+<rect x="1240" y="1306" width="310" height="92" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+<text x="1395.0" y="1345" font-size="19" fill="#0f766e" text-anchor="middle" font-weight="700">check case</text>
+<text x="1395.0" y="1371" font-size="17" fill="#1f2937" text-anchor="middle">Is the analysis complete?</text>
+<path d="M1200 1352.0H1236" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#m1d4ed8)"/>
+<circle cx="890" cy="1306" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="890" y="1312" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">9</text>
+<rect x="540" y="1428" width="310" height="92" rx="8" fill="#fff" stroke="#c2410c" stroke-width="2"/>
+<text x="695.0" y="1467" font-size="19" fill="#c2410c" text-anchor="middle" font-weight="700">writing.md</text>
+<text x="695.0" y="1493" font-size="17" fill="#1f2937" text-anchor="middle">How the report must read</text>
+<rect x="890" y="1428" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="1467" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Writes the text</text>
+<text x="1045.0" y="1493" font-size="17" fill="#1f2937" text-anchor="middle">Placeholders for numbers</text>
+<rect x="1590" y="1428" width="310" height="92" rx="8" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1745.0" y="1467" font-size="19" fill="#475569" text-anchor="middle" font-weight="700">sections/</text>
+<text x="1745.0" y="1493" font-size="17" fill="#1f2937" text-anchor="middle">Text of each section</text>
+<path d="M850 1474.0H886" fill="none" stroke="#c2410c" stroke-width="2.4" marker-end="url(#mc2410c)"/>
+<path d="M1200 1474.0H1586" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#m1d4ed8)"/>
+<circle cx="540" cy="1428" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="540" y="1434" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">10</text>
+<rect x="890" y="1550" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="1589" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Starts “build”</text>
+<text x="1045.0" y="1615" font-size="17" fill="#1f2937" text-anchor="middle">Once the text is done</text>
+<rect x="1240" y="1550" width="310" height="92" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+<text x="1395.0" y="1589" font-size="19" fill="#0f766e" text-anchor="middle" font-weight="700">build</text>
+<text x="1395.0" y="1615" font-size="17" fill="#1f2937" text-anchor="middle">Adds numbers, sources, charts</text>
+<rect x="1590" y="1550" width="310" height="92" rx="8" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1745.0" y="1589" font-size="19" fill="#475569" text-anchor="middle" font-weight="700">report.pdf</text>
+<text x="1745.0" y="1615" font-size="17" fill="#1f2937" text-anchor="middle">Draft</text>
+<path d="M1200 1596.0H1236" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#m1d4ed8)"/>
+<path d="M1550 1596.0H1586" fill="none" stroke="#0f766e" stroke-width="2.4" marker-end="url(#m0f766e)"/>
+<circle cx="890" cy="1550" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="890" y="1556" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">11</text>
+<path d="M88 1642V1694" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<rect x="20" y="1698" width="136" height="214" rx="10" fill="#fff" stroke="#333333" stroke-width="2"/>
+<text x="88" y="1797.0" font-size="26" fill="#333333" text-anchor="middle" font-weight="700">5</text>
+<text x="88" y="1827.0" font-size="19" fill="#1f2937" text-anchor="middle" font-weight="700">Check</text>
+<rect x="890" y="1698" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="1737" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Starts “check report”</text>
+<text x="1045.0" y="1763" font-size="17" fill="#1f2937" text-anchor="middle">Corrects what is wrong</text>
+<rect x="1240" y="1698" width="310" height="92" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+<text x="1395.0" y="1737" font-size="19" fill="#0f766e" text-anchor="middle" font-weight="700">check report</text>
+<text x="1395.0" y="1763" font-size="17" fill="#1f2937" text-anchor="middle">Numbers, sources, structure</text>
+<path d="M1200 1744.0H1236" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#m1d4ed8)"/>
+<circle cx="890" cy="1698" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="890" y="1704" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">12</text>
+<rect x="540" y="1820" width="310" height="92" rx="8" fill="#fff" stroke="#c2410c" stroke-width="2"/>
+<text x="695.0" y="1859" font-size="19" fill="#c2410c" text-anchor="middle" font-weight="700">reviewer.md</text>
+<text x="695.0" y="1885" font-size="17" fill="#1f2937" text-anchor="middle">What to question</text>
+<rect x="890" y="1820" width="310" height="92" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1045.0" y="1859" font-size="19" fill="#1d4ed8" text-anchor="middle" font-weight="700">Second AI agent</text>
+<text x="1045.0" y="1885" font-size="17" fill="#1f2937" text-anchor="middle">Questions key judgements</text>
+<rect x="1590" y="1820" width="310" height="92" rx="8" fill="#fff" stroke="#475569" stroke-width="2"/>
+<text x="1745.0" y="1859" font-size="19" fill="#475569" text-anchor="middle" font-weight="700">review.json</text>
+<text x="1745.0" y="1885" font-size="17" fill="#1f2937" text-anchor="middle">Findings</text>
+<path d="M850 1866.0H886" fill="none" stroke="#c2410c" stroke-width="2.4" marker-end="url(#mc2410c)"/>
+<path d="M1200 1866.0H1586" fill="none" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#m1d4ed8)"/>
+<circle cx="540" cy="1820" r="17" fill="#333333" stroke="#fff" stroke-width="2"/>
+<text x="540" y="1826" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">13</text>
+<path d="M1900 1866H2100V800H1918" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)" stroke-dasharray="9 6"/>
+<rect x="2018" y="1636" width="122" height="120" rx="8" fill="#fff" stroke="#333333" stroke-width="1.6"/>
+<text x="2079" y="1662" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="700">Judgement</text>
+<text x="2079" y="1687" font-size="17" fill="#1f2937" text-anchor="middle" font-weight="700">overturned:</text>
+<text x="2079" y="1712" font-size="17" fill="#1f2937" text-anchor="middle">back into</text>
+<text x="2079" y="1737" font-size="17" fill="#1f2937" text-anchor="middle">the loop</text>
+<path d="M1045 1912V1966" fill="none" stroke="#7e22ce" stroke-width="2.4" marker-end="url(#m7e22ce)"/>
+<rect x="790" y="1970" width="510" height="80" rx="10" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+<text x="1045" y="2003" font-size="21" fill="#7e22ce" text-anchor="middle" font-weight="700">You receive the finished report</text>
+<text x="1045" y="2031" font-size="17" fill="#1f2937" text-anchor="middle">Decision: invest, watch or pass</text>
+<path d="M190 1996H262" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)"/>
+<text x="276" y="2002" font-size="17" fill="#1f2937" text-anchor="start">Next step</text>
+<path d="M190 2030H262" fill="none" stroke="#333333" stroke-width="2.4" marker-end="url(#m333333)" stroke-dasharray="9 6"/>
+<text x="276" y="2036" font-size="17" fill="#1f2937" text-anchor="start">Only if needed</text>
+<text x="1400" y="2002" font-size="17" fill="#be185d" text-anchor="start" font-weight="700">Pink text: the lawsuit example</text>
+<text x="1400" y="2030" font-size="17" fill="#374151" text-anchor="start">Time runs from top to bottom</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozMWQ2OWI3Mi0zNmQxLTQyNDItYjY5ZS00MDBhNWRiYjIwMDcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaKU40+156+FFkddmnLfG+WMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkNDZiMTk0OC00NTVmLTRlMzUtYTg3ZC01NjY5ZDYyYTM0ZDFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo3pViHSXHMZIdfV2LrKLe9AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggVy+GRTZVAacwpu7mBloWd7leqHpOiRCUQdan42MJJIWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaFI/RgNz+bDotrZbj0/EI4kAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHGkQYszQNUObQSHa3n5z3wMBlCJZX/LvGbAoyVk7qzvZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GWjtZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjMxZDY5YjcyLTM2ZDEtNDI0Mi1iNjllLTQwMGE1ZGJiMjAwNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjJlYzdmZjhlLWU2MDItNGE2Zi1iNTgxLTQwYTJjYWRmMDUxYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBXL4ZFNlUBpzCm7uYGWhZ3uV6oek6JEJRB1qfjYwkkhaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggKauMY8DJAGMBp9mkRJ5TuKG9ehXX6CMHQSnP9y2gxGuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggoMMgQBzEdNXxT+gfSSZ30dPGxfk9KYumSBN7EDEXnld0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQKko+fS+zPeHFy8kbcH4qBL1TipcnGpxmGCUGfcEfxheV9jINKwXcFWxQjROg4uQqcV6nPVMYK2pwp6cC9R+TN8=</c2pa:manifest></metadata></svg>
