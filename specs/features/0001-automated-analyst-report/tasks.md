@@ -18,6 +18,7 @@
 | :--- | :--- |
 | Package | `value-investing-backend/valueinvesting/penman_report/` |
 | Tests | `value-investing-backend/tests/penman_report/` |
+| Activate Python | In `value-investing-backend/`: `source tests/.venv/bin/activate`, once per terminal |
 | Run the tests | In `value-investing-backend/`: `pytest tests/penman_report -p no:django` |
 | Run a command | In `value-investing-backend/valueinvesting/`: `python -m penman_report <command>` |
 | GDEV v3 | The approved reference report (data as of 28 December 2026) |
@@ -36,27 +37,27 @@ Tests never use the internet. They use saved answers from the SEC and EODHD. Tes
 
 ### A1. Foundation
 
-- [ ] **T02: Create the package.** Empty package with a command line, test folder, Pydantic in `requirements.txt`, and `runs/` in `.gitignore` and `.dockerignore`.
+- [x] **T02: Create the package.** Empty package with a command line, test folder, Pydantic in `requirements.txt`, and `runs/` in `.gitignore` and `.dockerignore`.
   - **Needs:** nothing
   - **Done when:** `python -m penman_report --help` ends without an error, a test proves that the package loads without Django, and `git check-ignore` confirms that a file in `runs/` is ignored.
 
-- [ ] **T03: Define the evidence format.** Pydantic models for facts and claims: type, value, unit, period, publication date, source, location, reliability.
+- [x] **T03: Define the evidence format.** Pydantic models for facts and claims: type, value, unit, period, publication date, source, location, reliability.
   - **Needs:** T02
   - **Done when:** `test_schemas_evidence.py` passes: a valid fact and a valid claim are accepted; a missing source, an unknown field and a wrong type are each rejected, and the message names the field.
 
-- [ ] **T04: Define the case format.** Models for line types, decisions with the seven targets and `none`, drivers, scenarios, information risk, storyline, section links and deviations.
+- [x] **T04: Define the case format.** Models for line types, decisions with the seven targets and `none`, drivers, scenarios, information risk, storyline, section links and deviations.
   - **Needs:** T03
   - **Done when:** `test_schemas_case.py` passes: one valid example per model is accepted; an unknown target (`debt`), a judgement without a reason, a decision to change the tax rate and a deviation without both values are rejected.
 
-- [ ] **T05: Define the formats of results, review and command answers.**
+- [x] **T05: Define the formats of results, review and command answers.**
   - **Needs:** T04
   - **Done when:** `test_schemas_results.py` passes: a result without formula, inputs or unit is rejected, and every command answer has status, result, errors and next step.
 
-- [ ] **T06: Create and track runs.** Commands `new <ticker> --date <data date>` and `status`. Every command also writes one line to the run log `log.jsonl`: time, command, entry, result and error.
+- [x] **T06: Create and track runs.** Commands `new <ticker> --date <data date>` and `status`. Every command also writes one line to the run log `log.jsonl`: time, command, entry, result and error.
   - **Needs:** T05
   - **Done when:** `test_state.py` passes: two runs for the same ticker get separate folders; `status` names the next step; changing `case.json` makes all later checks invalid, but not the evidence check; a successful and a failed command each add exactly one line to the log, and the log never contains an API key.
 
-- [ ] **T07: Add entries through commands.** `add evidence`, `add decision`, `add review`.
+- [x] **T07: Add entries through commands.** `add evidence`, `add decision`, `add review`.
   - **Needs:** T06
   - **Done when:** `test_add.py` passes: a valid entry is saved; an invalid entry leaves the file unchanged byte for byte; a duplicate ID is rejected; a file that was broken by hand is reported by the next command; a rejected entry appears in the log with its reason.
 
@@ -64,39 +65,39 @@ Tests never use the internet. They use saved answers from the SEC and EODHD. Tes
 
 The worked example of the procedure, Bean & Co, is the common test case.
 
-- [ ] **T08: Compute the agent's own formulas.** `calculate/formula_calculator.py`.
+- [x] **T08: Compute the agent's own formulas.** `calculate/formula_calculator.py`.
   - **Needs:** T05
   - **Done when:** `test_formula_calculator.py` passes: `max_exposure * probability` with 50 and 0.40 gives 20. Each of these is rejected with its own message: unreadable formula, function call, missing input, unused input, typed number, units that don't fit, probability above 1, expected cost above the maximum.
 
-- [ ] **T09: Reformulate the balance sheet.** `calculate/reformulate.py`.
+- [x] **T09: Reformulate the balance sheet.** `calculate/reformulate.py`.
   - **Needs:** T05
   - **Done when:** `test_reformulate.py` passes: Bean & Co gives NOA 760, NFO 0, noncontrolling interest 60 and book value 700; cash of 100 is split into 80 and 20; stakes of 10%, 30% and 80% are treated by size; a line without a type, a line used twice and a total that doesn't match the reported book value are errors.
 
-- [ ] **T10: Calculate value and reverse-engineer ReOI.** `calculate/valuation.py`: in one direction from ReOI to value and margin of safety, in the other from the price to the required and the priced ReOI.
+- [x] **T10: Calculate value and reverse-engineer ReOI.** `calculate/valuation.py`: in one direction from ReOI to value and margin of safety, in the other from the price to the required and the priced ReOI.
   - **Needs:** T09
   - **Done when:** `test_valuation.py` passes: Bean & Co gives ReOI 29 and value 990; a price of 6.215 with a 50% margin of safety needs a value of 12.43; putting the required ReOI back into the formula gives the target value.
 
-- [ ] **T11: Apply corrections and calculate lasting profit.** `calculate/corrections.py`.
+- [x] **T11: Apply corrections and calculate lasting profit.** `calculate/corrections.py`.
   - **Needs:** T08, T10
   - **Done when:** `test_corrections.py` passes for Bean & Co: lasting profit is 105; financial liabilities +20 give book value 680 and value 970; operating assets −20 leave the value at 990; operating assets −20 with lasting profit −2 give 970; target `none` changes nothing; values before and after the corrections are both stored.
 
-- [ ] **T12: Test the drivers and build the grid.** `calculate/drivers.py`.
+- [x] **T12: Test the drivers and build the grid.** `calculate/drivers.py`.
   - **Needs:** T10
   - **Done when:** `test_drivers.py` passes: four Good is known; three Good and one Weak is partly known; two Good and two Weak is uncertain; one Good is uncertain; a driver with hardly any effect is known. Each cell of the grid equals the direct calculation for that combination.
 
-- [ ] **T13: Calculate scenarios and probability of loss.** `calculate/scenarios.py`.
+- [x] **T13: Calculate scenarios and probability of loss.** `calculate/scenarios.py`.
   - **Needs:** T10
   - **Done when:** `test_scenarios.py` passes: the five GDEV v3 scenarios (values 0, 0.55, 8.70, 10.88, 19.07 with 10, 25, 25, 20, 20%) give a weighted value of 8.30 and a probability of loss of 35%; probabilities that don't add up to 100% are rejected; no value per share is below zero.
 
-- [ ] **T14: Apply the decision rules.** `calculate/decision.py`: price, risk and information.
+- [x] **T14: Apply the decision rules.** `calculate/decision.py`: price, risk and information.
   - **Needs:** T11, T13
   - **Done when:** `test_decision.py` passes: a margin of exactly 50% and a loss probability of exactly 30% still allow "invest"; 49.9% or 31% don't; a scenario that threatens survival or high information risk blocks "invest"; if two treatments lead to different decisions, the more cautious one counts and both are stored.
 
-- [ ] **T15: Connect everything in the command `calculate`.**
+- [x] **T15: Connect everything in the command `calculate`.**
   - **Needs:** T07, T08–T14
   - **Done when:** `test_calculate.py` passes: a complete Bean & Co run creates `results.json`; running it twice gives identical files; every result can be followed back to evidence or a judgement; changing one judgement updates everything that depends on it; a half-finished case is calculated as far as possible.
 
-- [ ] **T16: Compare with the stock screener.** Same inputs for our code and for `migrate_valuation_data.py`.
+- [x] **T16: Compare with the stock screener.** Same inputs for our code and for `migrate_valuation_data.py`.
   - **Needs:** T10
   - **Done when:** `test_screener_match.py` passes: required ReOI, actual ReOI and value per share are equal for Bean & Co. Differences that come from the rules (such as the treatment of stakes) are listed in `implementation_notes.md`.
 

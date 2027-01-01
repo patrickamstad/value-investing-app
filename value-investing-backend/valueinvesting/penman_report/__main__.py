@@ -1,0 +1,132 @@
+"""
+The commands. Every command prints one answer as JSON: status, result, errors and the next step.
+
+  python -m penman_report new GDEV --date 2026-12-28
+  python -m penman_report status --run GDEV/2026-12-28-a
+  python -m penman_report add decision --run GDEV/2026-12-28-a --file entry.json
+  python -m penman_report calculate --run GDEV/2026-12-28-a
+"""
+import argparse
+import json
+import sys
+from datetime import date
+from pathlib import Path
+
+from . import files, run_log, state
+from .calculate import run as calculation
+from .files import PenmanError, fail
+from .schemas import CommandAnswer, Problem
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise fail("command", message)
+
+
+def _date(text: str) -> date:
+    try:
+        return date.fromisoformat(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{text}' is not a date such as 2026-12-28") from None
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = _Parser(prog="penman_report", description="Automated analyst report after Penman")
+    commands = parser.add_subparsers(dest="command", required=True, metavar="command", parser_class=_Parser)
+
+    new = commands.add_parser("new", help="start a run")
+    new.add_argument("ticker")
+    new.add_argument("--date", type=_date, default=None, help="data date, today if empty")
+
+    status = commands.add_parser("status", help="show what is done and what comes next")
+    status.add_argument("--run", required=True)
+
+    add = commands.add_parser("add", help="add one entry to a run")
+    add.add_argument("what", choices=list(files.KINDS))
+    add.add_argument("--run", required=True)
+    add.add_argument("--file", help="JSON file with the entry; read from standard input if empty")
+    add.add_argument("--replace", action="store_true", help="change an existing entry")
+
+    calculate = commands.add_parser("calculate", help="compute everything again from evidence and decisions")
+    calculate.add_argument("--run", required=True)
+    return parser
+
+
+def _new(args, run):
+    run_folder = state.create(args.ticker, args.date or date.today())
+    return run_folder, None, {"run": state.load(run_folder).run, "folder": str(run_folder)}
+
+
+def _status(args, run):
+    files.check_all(run)
+    current = state.load(run)
+    counts = {file: len(files.read(run, file).entries) for file in files.FILES}
+    passed = [check for check in state.COVERS if state.is_valid(run, check)]
+    return run, None, {"run": current.run, "data_date": str(current.data_date),
+                       "procedure_version": current.procedure_version, "entries": counts, "checks_passed": passed}
+
+
+def _add(args, run):
+    try:
+        text = Path(args.file).read_text(encoding="utf-8") if args.file else sys.stdin.read()
+    except (OSError, UnicodeDecodeError) as error:
+        raise fail("file", f"can't read '{args.file}': {error}") from None
+    args.entry = _id_of(text)
+    entry = files.add(run, args.what, text, args.replace)
+    return run, entry, {"saved": entry, "replaced": args.replace}
+
+
+def _calculate(args, run):
+    with files.locked(run):
+        files.check_all(run)
+        results, still_open, wrong = calculation.calculate(files.read(run, "evidence.json"), files.read(run, "case.json"))
+        files.save(run, "results.json", results)  # also after an error, so that no old number stays behind
+    if wrong:
+        raise PenmanError(*wrong)
+    return run, None, {"key_results": calculation.summary(results), "still_open": still_open,
+                       "results": len(results.entries)}
+
+
+def _id_of(text: str) -> str | None:
+    """The id of an entry for the log, also if the entry is rejected."""
+    try:
+        found = json.loads(text)
+        return str(found["id"])[:80]
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+ACTIONS = {"new": _new, "status": _status, "add": _add, "calculate": _calculate}
+
+
+def run_command(arguments: list[str]) -> CommandAnswer:
+    """Run one command, write it to the log and return the answer."""
+    run, name, entry, args = None, "command", None, None
+    try:
+        args = _parser().parse_args(arguments)
+        name = " ".join(filter(None, [args.command, getattr(args, "what", None)]))
+        if getattr(args, "run", None):
+            run = state.find(args.run)
+        run, entry, result = ACTIONS[args.command](args, run)
+        answer = CommandAnswer(status="ok", result=result, errors=[], next_step=state.next_step(run))
+    except PenmanError as error:
+        entry = getattr(args, "entry", None)
+        answer = CommandAnswer(status="error", result={}, errors=error.problems,
+                               next_step="correct the errors and repeat the command")
+    except OSError as error:
+        answer = CommandAnswer(status="error", result={}, errors=[Problem(where="file", message=str(error))],
+                               next_step="correct the errors and repeat the command")
+    if run:
+        dumped = answer.model_dump(mode="json")
+        run_log.write(run, name, entry, answer.status, dumped["result"], dumped["errors"])
+    return answer
+
+
+def main(arguments: list[str] | None = None) -> int:
+    answer = run_command(sys.argv[1:] if arguments is None else arguments)
+    print(run_log.hide_secrets(json.dumps(answer.model_dump(mode="json"), indent=2, ensure_ascii=False)))
+    return 0 if answer.status == "ok" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -14,3 +14,7 @@ value-investing-backend/tests/failure_reports/
 value-investing-frontend/value-investing/build/
 # production database URL incl. password, used by copy_prod_to_dev.sh
 database_public_url.txt
+# runs of the analyst report: filings, evidence and results
+value-investing-backend/valueinvesting/penman_report/runs/
+# personal Claude Code settings, can contain API keys
+.claude/settings.local.json
