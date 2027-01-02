@@ -11,6 +11,7 @@ The commands. Every command prints one answer as JSON: status, result, errors an
   python -m penman_report check evidence --run GDEV/2026-12-28-a
   python -m penman_report calculate --run GDEV/2026-12-28-a
   python -m penman_report check case --run GDEV/2026-12-28-a
+  python -m penman_report build --run GDEV/2026-12-28-a
 """
 import argparse
 import json
@@ -26,6 +27,7 @@ from .collect import user_file
 from .checks import case as case_check
 from .checks import evidence as evidence_check
 from .files import PenmanError, fail
+from .render import build as report
 from .schemas import CommandAnswer, Problem, SourceType
 
 
@@ -73,6 +75,9 @@ def _parser() -> argparse.ArgumentParser:
 
     calculate = commands.add_parser("calculate", help="compute everything again from evidence and decisions")
     calculate.add_argument("--run", required=True)
+
+    build = commands.add_parser("build", help="make the PDF from the files in sections/")
+    build.add_argument("--run", required=True)
 
     check = commands.add_parser("check", help="check the evidence or the case")
     check.add_argument("what", choices=list(CHECKS))
@@ -145,6 +150,15 @@ def _require(run, check):
         raise fail("order", f"run 'check {check}' first: it hasn't passed for the current files")
 
 
+def _build(args, run):
+    _require(run, "case")
+    with files.locked(run):
+        files.check_all(run)
+        result = report.build(run)
+        state.mark_passed(run, "build")
+    return run, None, result
+
+
 def _check(args, run):
     with files.locked(run):
         files.check_all(run)
@@ -175,7 +189,7 @@ def _id_of(text: str) -> str | None:
         return None
 
 
-ACTIONS = {"new": _new, "collect": _collect, "status": _status, "add": _add, "search": _search, "calculate": _calculate, "check": _check}
+ACTIONS = {"new": _new, "collect": _collect, "status": _status, "add": _add, "search": _search, "calculate": _calculate, "build": _build, "check": _check}
 
 
 def run_command(arguments: list[str]) -> CommandAnswer:

@@ -61,11 +61,17 @@ def _shares(book: Book) -> None:
         if newest is None:
             raise Missing("no evidence with the concept 'share_count'")
         book.calc("share_count.reported", "Number of shares", "shares", {"shares": f"evidence:{newest.id}"})
-    elif reported:
+    elif reported and not _ratio_not_found(book):
         book.calc("share_count.reported", "Number of receipts (ADS)", "shares / shares_per_receipt",
                   {"shares": f"evidence:{newest.id}", "shares_per_receipt": book.latest("shares_per_receipt")})
     else:
         book.calc("share_count.reported", "Number of receipts (ADS)", "receipts", {"receipts": book.latest("receipt_count")})
+
+
+def _ratio_not_found(book: Book) -> bool:
+    """The agent looked for the ratio and wrote down that it can't be found. Then EODHD's number of receipts is used."""
+    ratios = [f for f in book.facts.values() if f.concept == "shares_per_receipt"]
+    return bool(ratios) and all(f.value is None and f.answers for f in ratios)
 
 
 def in_trading_currency(book: Book) -> None:

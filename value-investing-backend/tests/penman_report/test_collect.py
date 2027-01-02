@@ -269,6 +269,26 @@ def test_receipt_that_the_numbers_contradict(sources, runs, tmp_path):
     assert "shares_per_receipt" not in {p.where for p in run_command(["check", "evidence", "--run", name]).errors}
 
 
+def test_ratio_that_nobody_finds(sources, runs, tmp_path):
+    """The agent looked everywhere. The run goes on with the receipts counted by EODHD, and the check names it."""
+    sources(*with_cover(b"American Depositary Shares, each representing two ordinary shares", "ADR"))
+    name, run = start(runs)
+    collect(name)
+    answer = {"kind": "fact", "id": "shares_per_receipt", "label": "Ordinary shares per ADS", "text": "Not in Item 12 and not at the bank",
+              "concept": "shares_per_receipt", "answers": "How many shares does one ADS stand for?", "reliability": "low",
+              "source": {"type": "company", "title": "Annual report", "published": "2026-03-31", "url": "https://x.y"},
+              "location": {"section": "Item 12"}, "period": {"end": "2025-12-31"}}
+    (tmp_path / "entry.json").write_text(json.dumps(answer))
+    assert run_command(["add", "evidence", "--run", name, "--file", str(tmp_path / "entry.json")]).status == "ok"
+    [problem] = run_command(["check", "evidence", "--run", name]).errors
+    assert problem.where == "report", "only the third quarter is left to read"
+
+    from penman_report.calculate.run import calculate
+    from penman_report.schemas import CaseFile
+    results, _, _ = calculate(files.read(run, "evidence.json"), CaseFile())
+    assert {r.id: r.value for r in results.entries}["share_count.reported"] == 18_176_000
+
+
 @pytest.mark.parametrize("flag", ["ADR", None])
 def test_ordinary_shares(sources, runs, flag):
     """ASML: EODHD says receipt, but the report says ordinary shares, and the numbers fit one to one."""

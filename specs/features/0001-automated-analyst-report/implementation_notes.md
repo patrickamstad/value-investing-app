@@ -216,3 +216,16 @@ Each has a small test in `test_other_companies.py`. Fourteen of the real compani
 ## Outage of the SEC, 2027-01-02
 
 Mass tests with six downloads at the same time led to a pause by the SEC (status 429). A normal run stays well below the limit. Two things were corrected: the message now says to wait ten minutes and repeat the command, and facts that need the annual report (receipts, number of shares) aren't saved half-finished.
+
+## Receipts: what the agent does if the ratio isn't clear, 2027-01-02
+
+`check evidence` stops and tells the agent what each source says and where to look: Item 12 of the 20-F, the investor pages of the company, the depositary bank. The agent adds the ratio with its source and the field `answers`. If nobody knows it, the agent adds the entry with a text instead of a value. The run then uses the number of receipts of EODHD, and the check names it under `only_from_data_provider`.
+
+## T27: Template and build, 2027-01-02
+
+- **One file per part:** `sections/1.md` to `7.md` and `A1.md` to `A10.md`. A11 (sources) is written by the code.
+- **Titles are fixed** in `render/structure.py`. In the text, the agent writes only `## 2.1`; the code adds the title and checks that no sub-section is missing. This keeps every report in the same structure.
+- **The decision in the executive summary** comes from the results, not from the text. So the text can't say something else than the calculation.
+- **Markdown:** only what a report needs, see the top of `render/markdown.py`. We wrote the small converter ourselves, because ready-made ones produce HTML, and a wrong entry has to give a clear message with file and line.
+- **Version in the title:** run `-a` is v1, `-b` is v2 and so on. Runs of another date start at v1 again.
+- **The first page** follows the order of the procedure and shows the procedure version. Report v3 didn't have this row yet.

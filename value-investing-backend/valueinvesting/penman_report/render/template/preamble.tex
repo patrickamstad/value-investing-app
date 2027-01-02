@@ -1,0 +1,24 @@
+% The layout of the approved report. Colours: green = good, yellow = medium, red = open or bad.
+\documentclass[10pt]{article}
+\usepackage[a4paper,left=2.2cm,right=2.2cm,top=2.3cm,bottom=2.1cm]{geometry}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,textcomp,microtype}
+\usepackage{amsmath,amssymb,booktabs,tabularx,xltabular,array,graphicx,xcolor,colortbl,enumitem,fancyhdr,tocloft,caption,needspace}
+\usepackage[most]{tcolorbox}\usepackage[hidelinks]{hyperref}\usepackage{xurl}
+\definecolor{navy}{RGB}{0,0,110}\definecolor{pale}{RGB}{244,245,253}
+\definecolor{ok}{RGB}{222,240,222}\definecolor{medium}{RGB}{253,242,205}\definecolor{bad}{RGB}{250,218,210}
+\setcounter{secnumdepth}{0}\setcounter{tocdepth}{2}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlist{parsep=1pt,itemsep=1pt,topsep=2pt,leftmargin=1.4em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\small\thepage}
+\newcommand{\src}[1]{\textsuperscript{[#1]}}
+\newcommand{\note}[1]{{\footnotesize #1\par}}
+\newcommand{\qa}[2]{\begin{tcolorbox}[enhanced,colback=pale,colframe=navy,boxrule=0pt,leftrule=3pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt,before skip=4pt,after skip=8pt]\textbf{\textcolor{navy}{Question.}} #1\par\vspace{2pt}\textbf{\textcolor{navy}{Answer.}} #2\end{tcolorbox}}
+\newenvironment{resultbox}{\begin{tcolorbox}[colback=white,colframe=navy,boxrule=.6pt,arc=1pt]}{\end{tcolorbox}}
+\newenvironment{decisionbox}[1]{\begin{tcolorbox}[colback=pale,colframe=navy,boxrule=.8pt,arc=1pt,title={\bfseries Decision: #1},coltitle=white,colbacktitle=navy]}{\end{tcolorbox}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tb}{\small\renewcommand{\arraystretch}{1.08}}
+\renewcommand{\subsubsection}[1]{\par\needspace{5cm}\bigskip{\bfseries\color{navy}#1}\par\nobreak\smallskip}
+\cftsetindents{section}{0em}{0em}\cftsetindents{subsection}{1.5em}{0em}\setlength{\cftbeforesecskip}{4pt}\setlength{\cftbeforesubsecskip}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\chip}[2]{{\setlength{\fboxsep}{2pt}\colorbox{#1}{\footnotesize\strut #2}}}

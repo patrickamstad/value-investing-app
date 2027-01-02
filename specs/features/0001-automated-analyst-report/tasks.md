@@ -184,13 +184,15 @@ The worked example of the procedure, Bean & Co, is the common test case.
 
 ### B2. Render
 
-- [ ] **T26: Run LaTeX in Docker.** `render/Dockerfile`.
+- [x] **T26: Run LaTeX in Docker.** `render/Dockerfile`.
   - **Needs:** T01
   - **Done when:** one command turns the unchanged GDEV v3 source into a PDF on the Mac without LaTeX installed, and the PDF has the same number of pages and the same text as the reference PDF. If Tectonic fails, a full LaTeX image is used and noted.
+  - **Checked:** `test_the_approved_report_comes_out_the_same` passed on Patrick's Mac on 2027-01-02: 30 pages, the same text on each page. Command: `python -m penman_report.render.latex <file>.tex --to <file>.pdf`. Tectonic gives 31 pages, so the image contains normal LaTeX, see the notes.
 
-- [ ] **T27: Create the template and the command `build`.** Markdown sections become LaTeX in the GDEV layout.
+- [x] **T27: Create the template and the command `build`.** Markdown sections become LaTeX in the GDEV layout.
   - **Needs:** T19, T26
   - **Done when:** `test_build.py` passes: a short Bean & Co case becomes a PDF with the parameter table, the contents, seven sections and appendix A1 to A11 in the right order; special characters (`%`, `&`, `$`, `_`) are shown correctly; `build` refuses to run if `check case` hasn't passed.
+  - **Checked:** `test_all_parts_in_the_right_order`, `test_first_page`, `test_build_refuses_before_the_case_is_checked`, `test_clear_messages` (12 cases), `test_real_pdf` (order, special characters, tables and formulas in the PDF) and `test_a_long_table_continues_on_the_next_page`. The two PDF tests ran on 2027-01-02 with the LaTeX version and the script of the Docker image; on the Mac they run with `-m docker`.
 
 - [ ] **T28: Turn IDs into numbers and references.** `render/references.py`.
   - **Needs:** T27
@@ -228,7 +230,7 @@ Each method file is tested with a real run in a **new** Claude session, so that 
 
 - [ ] **T34: Write `SKILL.md` and `method/1-collect.md`.**
   - **Needs:** T25, T33
-  - **Done when:** the request "Create an analyst report for GDEV" starts the skill, and the session passes `check evidence` without further help. Every fact added by the agent has a source and a location.
+  - **Done when:** the request "Create an analyst report for GDEV" starts the skill, and the session passes `check evidence` without further help. Every fact added by the agent has a source and a location. With Mizuho (MFG), whose receipt ratio the code can't settle, a second session finds it or records where it looked.
 
 - [ ] **T35: Write `2-business.md` and `3-reverse-engineer-reoi.md`.**
   - **Needs:** T34

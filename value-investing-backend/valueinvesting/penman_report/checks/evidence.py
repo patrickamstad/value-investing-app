@@ -44,7 +44,10 @@ def _only_from_data_provider(evidence: EvidenceFile) -> list[str]:
     used = book.last_twelve_months("operating_income")[1] if reports_operating_income(book) else {}
     counts = [f for f in book.facts.values() if f.concept in ("share_count", "receipt_count") and f.value is not None]
     facts = [book.facts[ref.removeprefix("evidence:")] for ref in used.values()]
-    if all(f.source.type == SourceType.DATA_PROVIDER for f in counts):
+    unknown_ratio = any(f.concept == "shares_per_receipt" and f.value is None for f in book.facts.values())
+    if unknown_ratio:  # then the receipts counted by EODHD are used
+        counts = [f for f in counts if f.concept == "receipt_count"]
+    if counts and all(f.source.type == SourceType.DATA_PROVIDER for f in counts):
         facts.append(max(counts, key=lambda f: f.period.end))
     return [f"{f.id}: {f.label}; better take it from the report" for f in facts
             if f.source.type == SourceType.DATA_PROVIDER]
@@ -117,6 +120,9 @@ def _needed_figures(evidence: EvidenceFile) -> list[Problem]:
     return found + _currencies_and_receipts(book) + _balance_sheet(book) + _old_profit(book, [e for e in evidence.entries if e.kind == "gap"])
 
 
+FIND_RATIO = ("Find it: in the description of the shares in the annual report (Item 12 of a 20-F), on the investor pages of the company, or at "
+              "the depositary bank (BNY Mellon, JPMorgan, Citi, Deutsche Bank). Add it with unit 'ratio', its source and 'answers'. If it "
+              "can't be found, add the entry with a text that says where you looked, and no value: then the receipts counted by EODHD are used")
 EXAMINE = ("Each of them can be wrong, also EODHD. Find out which one, then save the right figure with its source and the field "
            "'answers' (add evidence --replace)")
 
@@ -131,12 +137,11 @@ def _currencies_and_receipts(book: Book) -> list[Problem]:
         found.append(Problem(where="exchange_rate", message=f"is missing: {company.reporting_currency} per {company.price_currency}"))
     if newest["depositary_receipt"] and not newest["shares_per_receipt"]:
         found.append(Problem(where="shares_per_receipt", message="a receipt (ADS) is traded, but the sources don't agree how many "
-                             f"ordinary shares it stands for. {newest['depositary_receipt'].text or ''} Find out which one is right, "
-                             "also outside these sources, and add it (unit 'ratio', with 'answers')"))
+                             f"ordinary shares it stands for. {newest['depositary_receipt'].text or ''} " + FIND_RATIO))
     elif not newest["depositary_receipt"]:
         found += _two_counts(book)
     elif newest["share_count"] and newest["receipt_count"] and not _examined(newest["shares_per_receipt"], newest["share_count"]):
-        receipts = newest["share_count"].value / newest["shares_per_receipt"].value
+        receipts = newest["share_count"].value / (newest["shares_per_receipt"].value or 1)
         if _far_apart(receipts, newest["receipt_count"].value):
             found.append(Problem(where="shares_per_receipt", message=f"doesn't fit: {newest['share_count'].id} divided by it gives "
                                  f"{receipts:,.0f} receipts, but {newest['receipt_count'].id} says {newest['receipt_count'].value:,.0f}. "
