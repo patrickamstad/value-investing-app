@@ -303,8 +303,8 @@
     },
     {
       "kind": "fact",
-      "id": "other_tax_items",
-      "label": "Remaining current assets, mainly tax",
+      "id": "indemnification_asset",
+      "label": "Indemnification asset, current",
       "value": 1251,
       "unit": "USD thousands",
       "line": {

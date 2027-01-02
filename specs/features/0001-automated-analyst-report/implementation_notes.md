@@ -99,3 +99,24 @@ See [sec-findings.md](sec-findings.md). The dates of GDEV's annual reports and i
 - **New command `search`**, which isn't in the plan: it finds a text in all documents and names page or section. Without it, the agent would have to read whole filings.
 - PDF, HTML and text files can be read. A scan without text and a PDF with a password are rejected with a clear message. Text recognition exists in the `analyst_reports` app and can be connected later.
 - The contact address for the SEC comes from the setting `SEC_CONTACT` in `valueinvesting/.env`. It is never in the code.
+
+## T22 and T23: SEC filings and their figures, 2027-01-01
+
+**Files that are not in the plan:** `collect/web.py` (downloads with pauses and a second try), `collect/sec_figures.py` (figures as evidence), `settings.py` (keys and contact address).
+
+**How a 6-K is recognised as a report.** Neither its form nor its file names help: TSMC files board decisions as `boardx…`, Canadian National its results as `a2026q3mda`. So the text decides: it must name a period and contain several words such as revenue or net income. If several filings report on the same period, those with the fullest text count.
+
+Checked with the live SEC, besides GDEV and Travelzoo: Lexin, Apple, Berkshire Hathaway, Canadian National and TSMC. Lexin showed a mistake: its third quarter was overlooked at first. It is now a test.
+
+**Balance sheet lines.** The code starts at the total and goes down as long as the parts add up. If a part is missing in the data, the sum itself is the line.
+
+**Corrected figures.** The same figure appears in several filings. The newest filing counts. If an important figure was changed (revenue, operating income, net income, operating cash flow), the older version stays as "as first reported".
+
+**Known limits**
+
+- Canadian companies (40-F) publish their yearly figures in a 6-K. Only the newest year is found there.
+- Amended annual reports (10-K/A, 20-F/A) are ignored.
+- A company without a line for operating income (for example some banks and insurers) gets no `operating_income`. `check evidence` then reports it.
+- The 1,251 thousand in GDEV's balance sheet that the fixture called "mainly tax" is an indemnification asset. The name is corrected; the value and its treatment stay the same.
+
+**Saved answers.** `tests/penman_report/fixtures/sec/` holds real answers (2.6 MB). `saved_answers.py` explains how to refresh them. Tests with the real SEC run with `-m live`.

@@ -64,6 +64,8 @@ The gap for the first half of 2026 was confirmed with the live service on 1 Janu
 
 **Who is asking:** `data.sec.gov` answers without a contact address. `www.sec.gov` (list of tickers, filings) refuses programs that don't name one.
 
-## Not confirmed yet
+## The gap is closed
 
-- Reading the data inside the filing itself (point 2). This needs `www.sec.gov`, and so a contact address.
+Every filing with data contains its own data files: the figures (`…_htm.xml`), the sums (`…_cal.xml`) and the names of the lines (`…_lab.xml`). The collector reads these and not the SEC's collected data. It therefore gets the first half of 2026 as well (operating profit 39,885 thousand).
+
+The sums also say which lines make up assets, liabilities and equity. For all ten year-end balance sheets of GDEV and Travelzoo and for the latest interim ones, the lines can be read from the filing.

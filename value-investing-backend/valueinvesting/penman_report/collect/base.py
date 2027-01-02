@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 
 from bs4 import BeautifulSoup, NavigableString
+from bs4.element import PreformattedString
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
@@ -13,7 +14,7 @@ from ..files import fail
 from ..schemas import Document, DocumentsFile, Passage, PassagesFile, SourceType
 
 LONGEST_PASSAGE = 4000  # characters; longer sections are split, so that a search result stays readable
-_BLOCKS = ["p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "table", "section", "br"]
+_BLOCKS = ["p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "section", "br"]
 _HEADINGS = ["h1", "h2", "h3", "h4", "h5", "h6"]
 # Filings rarely use real headings. These lines start a new section in practice.
 _LOOKS_LIKE_HEADING = re.compile(r"(item\s+\d+[a-z]?\.|note\s+\d+|\d+(\.\d+)*[.\s]\s*[A-Z]).{0,120}", re.I)
@@ -47,12 +48,25 @@ def _pdf(content: bytes) -> list[Passage]:
 
 
 def _html(content: bytes) -> list[Passage]:
-    """Sections start at headings, or at bold lines that look like one, such as 'Note 17'."""
+    """
+    Sections start at headings, or at bold lines that look like one, such as 'Note 17'. Press releases have neither;
+    there, every short bold paragraph starts a section.
+    """
+    passages = _html_sections(content, any_bold_line=False)
+    if len({p.section for p in passages}) < 3:
+        passages = _html_sections(content, any_bold_line=True)
+    return passages
+
+
+def _html_sections(content: bytes, any_bold_line: bool) -> list[Passage]:
     soup = BeautifulSoup(content, "html.parser")
     for tag in soup(["script", "style", "head", "ix:header"]):
         tag.decompose()
-    for text in soup.find_all(string=True):  # line breaks inside the source code mean nothing
-        text.replace_with(NavigableString(re.sub(r"\s+", " ", str(text))))
+    for text in soup.find_all(string=True):
+        if isinstance(text, PreformattedString):  # comments and the like, never shown to a reader
+            text.extract()
+        else:  # line breaks inside the source code mean nothing
+            text.replace_with(NavigableString(re.sub(r"\s+", " ", str(text))))
 
     def start_section(tag):
         tag.insert(0, "\n\x01")
@@ -60,11 +74,20 @@ def _html(content: bytes) -> list[Passage]:
     for tag in soup.find_all(_HEADINGS):
         start_section(tag)
     for tag in soup.find_all(["b", "strong"]) + soup.find_all(style=re.compile(r"font-weight\s*:\s*(bold|[6-9]00)")):
-        if _LOOKS_LIKE_HEADING.fullmatch(_tidy(tag.get_text(" "))) and not tag.find_parent("table"):
+        text = _tidy(tag.get_text(" "))
+        if tag.find_parent("table") or not text:
+            continue
+        block = tag.find_parent(["p", "div"]) or tag
+        alone = any_bold_line and len(text) < 120 and _tidy(block.get_text(" ")) == text
+        if alone or _LOOKS_LIKE_HEADING.fullmatch(text):
             start_section(tag)
     for cell in soup.find_all(["td", "th"]):
         cell.append(" ")
     for tag in soup.find_all(_BLOCKS):
+        end = " " if tag.find_parent(["td", "th"]) else "\n"  # a row of a table stays in one line
+        tag.append(end)
+        tag.insert_before(end)
+    for tag in soup.find_all(["tr", "table"]):
         tag.append("\n")
         tag.insert_before("\n")
 
@@ -93,7 +116,7 @@ def _split(sections: list[tuple[str | None, str]]) -> list[Passage]:
 
 
 def _tidy(text: str) -> str:
-    lines = (re.sub(r"[ \t\xa0\u2009\u202f]+", " ", line).strip() for line in text.split("\n"))
+    lines = (re.sub(r"[ \t\xa0\u2009\u202f\u200b\ufeff]+", " ", line).strip() for line in text.split("\n"))
     return "\n".join(line for line in lines if line)
 
 

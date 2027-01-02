@@ -6,6 +6,17 @@ import pytest
 from penman_report.__main__ import run_command
 
 
+def pytest_configure(config):
+    config.addinivalue_line("markers", "live: asks the real SEC or EODHD; runs only with -m live")
+
+
+def pytest_collection_modifyitems(config, items):
+    if "live" not in (config.option.markexpr or ""):
+        for item in items:
+            if "live" in item.keywords:
+                item.add_marker(pytest.mark.skip(reason="asks a real service; run it with -m live"))
+
+
 @pytest.fixture(autouse=True)
 def runs(tmp_path, monkeypatch):
     monkeypatch.setenv("PENMAN_RUNS_DIR", str(tmp_path / "runs"))

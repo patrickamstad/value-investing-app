@@ -129,11 +129,11 @@ The worked example of the procedure, Bean & Co, is the common test case.
   - **Needs:** T07
   - **Done when:** `test_collect_user_file.py` passes: a PDF and an HTML filing are stored and can be searched; every piece of text has a page or a section; an unreadable file gives a clear error.
 
-- [ ] **T22: Find and download SEC filings.** `collect/sec.py`, first part.
+- [x] **T22: Find and download SEC filings.** `collect/sec.py`, first part.
   - **Needs:** T20, T21
   - **Done when:** `test_collect_sec.py` passes with saved answers: for GDEV (20-F, 6-K) and a US company (10-K, 10-Q), the last five annual and all later interim reports are found; filings after the data date are ignored. The `live` test downloads one filing.
 
-- [ ] **T23: Turn SEC figures into evidence.** `collect/sec.py`, second part.
+- [x] **T23: Turn SEC figures into evidence.** `collect/sec.py`, second part.
   - **Needs:** T17, T22
   - **Done when:** `test_sec_figures.py` passes: GDEV's yearly revenue, operating income and equity are equal to the figures in the v3 fixture; each fact names its filing, period and location; figures that exist only as text are listed for the agent and not guessed.
 

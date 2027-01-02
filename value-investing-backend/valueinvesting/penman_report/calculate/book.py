@@ -99,11 +99,11 @@ class Book:
     # --- finding facts ---
 
     def latest(self, concept: str) -> str:
-        """The newest fact of this kind. At the same date, a filing counts more than a data provider."""
+        """The newest fact of this kind. At the same date, a filing counts more, and the newer filing the most."""
         found = [f for f in self.facts.values() if f.concept == concept and f.value is not None]
         if not found:
             raise Missing(f"no evidence with the concept '{concept}'")
-        return f"evidence:{max(found, key=lambda f: (f.period.end, -_priority(f), f.id)).id}"
+        return f"evidence:{max(found, key=lambda f: (f.period.end, [-p for p in _priority(f)], f.id)).id}"
 
     def last_twelve_months(self, concept: str) -> tuple[str, dict[str, str]]:
         """
@@ -157,8 +157,9 @@ def _input(value, label, source, reason=None) -> ResultInput:
     return ResultInput(value=value, label=label, reason=reason, **{"from": source})
 
 
-def _priority(fact: Fact) -> int:
-    return list(SourceType).index(fact.source.type)
+def _priority(fact: Fact) -> tuple[int, int]:
+    """Low is better: first the kind of source, then the newer publication, because companies correct old figures."""
+    return list(SourceType).index(fact.source.type), -fact.source.published.toordinal()
 
 
 def _year_earlier(day: date) -> date:

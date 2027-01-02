@@ -101,7 +101,7 @@ def conflicts(evidence: EvidenceFile) -> list[dict]:
             continue
         x, y = (book._resolve(f"evidence:{f.id}")[0].base for f in (a, b))
         if abs(x - y) > DIFFERENCE * max(abs(x), abs(y)):
-            first, second = sorted((a, b), key=lambda f: (order.index(f.source.type), f.id))
+            first, second = sorted((a, b), key=lambda f: (order.index(f.source.type), -f.source.published.toordinal(), f.id))
             found.append({"concept": a.concept, "period_end": str(a.period.end),
                           "used": f"{first.id}: {first.value:g} {first.unit} ({first.source.title})",
                           "other": f"{second.id}: {second.value:g} {second.unit} ({second.source.title})"})

@@ -83,8 +83,8 @@
     },
     {
       "kind": "line_type",
-      "id": "type_other_tax_items",
-      "line": "evidence:other_tax_items",
+      "id": "type_indemnification_asset",
+      "line": "evidence:indemnification_asset",
       "type": "operating"
     },
     {
