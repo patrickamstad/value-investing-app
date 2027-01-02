@@ -469,6 +469,27 @@ class ReviewFinding(Strict):
     outcome: Literal["confirmed", "overturned", "unsupported"]
 
 
+# --- Documents ---------------------------------------------------------------------------------------------------------
+
+class Passage(Strict):
+    """A piece of text with its place in the document: a page of a PDF or a section of a web page."""
+    page: int | None = None
+    section: Text | None = None
+    text: Text
+
+
+class Document(Strict):
+    """A file in the folder documents/. Its text is saved next to it, in passages."""
+    id: Id
+    file: Text
+    title: Text
+    type: SourceType
+    published: date
+    url: Text | None = None
+    added_by: Literal["code", "user"]
+    passages: int
+
+
 # --- Files ------------------------------------------------------------------------------------------------------------
 
 def _unique_ids(entries: list[Any]) -> list[Any]:
@@ -482,6 +503,14 @@ def _unique_ids(entries: list[Any]) -> list[Any]:
 
 class EvidenceFile(Strict):
     entries: Annotated[list[Evidence], AfterValidator(_unique_ids)] = []
+
+
+class DocumentsFile(Strict):
+    entries: Annotated[list[Document], AfterValidator(_unique_ids)] = []
+
+
+class PassagesFile(Strict):
+    entries: list[Passage] = []
 
 
 class CaseFile(Strict):

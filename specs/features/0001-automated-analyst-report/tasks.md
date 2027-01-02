@@ -121,11 +121,11 @@ The worked example of the procedure, Bean & Co, is the common test case.
 
 ### B1. Collect
 
-- [ ] **T20: Find out what the SEC provides.** Short investigation, no product code. It can start at any time.
+- [x] **T20: Find out what the SEC provides.** Short investigation, no product code. It can start at any time.
   - **Needs:** nothing
   - **Done when:** `sec-findings.md` in this folder lists, for GDEV and one US company, the last five annual reports and the last four interim reports, each with its link and "figures as data: yes or no". For each way of reading, one figure is confirmed against the filing.
 
-- [ ] **T21: Read documents the user provides.** `collect/base.py`, `collect/user_file.py` and the command `add document`.
+- [x] **T21: Read documents the user provides.** `collect/base.py`, `collect/user_file.py` and the command `add document`.
   - **Needs:** T07
   - **Done when:** `test_collect_user_file.py` passes: a PDF and an HTML filing are stored and can be searched; every piece of text has a page or a section; an unreadable file gives a clear error.
 

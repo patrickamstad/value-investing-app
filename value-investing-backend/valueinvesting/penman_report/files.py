@@ -29,7 +29,8 @@ KINDS = {
     "decision": ("case.json", TypeAdapter(schemas.Decision), schemas.CaseFile),
     "review": ("review.json", TypeAdapter(schemas.ReviewFinding), schemas.ReviewFile),
 }
-FILES = {file: model for file, _, model in KINDS.values()} | {"results.json": schemas.ResultsFile}
+FILES = {file: model for file, _, model in KINDS.values()} | {
+    "results.json": schemas.ResultsFile, "documents.json": schemas.DocumentsFile}
 
 
 @contextmanager

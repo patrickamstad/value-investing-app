@@ -43,9 +43,9 @@ Surprises and decisions made while building. Newest block last.
 - After an error, `results.json` holds only what could be calculated. Old numbers never stay behind.
 - "Watch" or "pass": the code can't know whether a condition could still be met, so the agent states it in the verdict (`can_still_be_met`).
 
-**Readings of the procedure, to be confirmed**
+**Readings of the procedure**
 
-- Medium information risk: "the margin of safety must hold in the cautious scenarios". The code uses the scenarios of the kind run rate and stress, not the severe one, because its value is often zero.
+- Medium information risk: the cautious scenarios are the latest pace and the stress case, not the severe one (agreed with Patrick and added to procedure v2.1).
 - A stake of exactly 20% or 50% counts as a 20–50% stake.
 
 **Names the code looks for in the evidence** (`concept`): `operating_income`, `sales`, `share_price`, `share_count`, `noncontrolling_interest`. The collectors and the method files have to use them.
@@ -75,7 +75,7 @@ Surprises and decisions made while building. Newest block last.
 **About the GDEV fixture** (`fixtures/gdev_v3/evidence.json`, `case.json`)
 
 - Balance sheet and half-year profit were read from the filing and add up to its totals. All other figures come from report v3.
-- Three publication dates are approximate: the final result of the tender offer and the annual reports for 2022 and 2023. Some names of sections are ours, not those of the filing. Don't use the fixture as a source for a new report.
+- The publication date of the tender offer's final result is approximate. Some names of sections are ours, not those of the filing. Don't use the fixture as a source for a new report.
 - "Latest quarter" depends on the last digit: USD 0.02M of profit moves the value by one cent. Old prepayments at the pace of the third quarter (USD 41.1M) are taken from the report as they are.
 - Third-quarter operating profit isn't a line in the release. Report v3 adds it up from rounded lines. T23 has to decide how such sums are recorded.
 
@@ -88,3 +88,14 @@ Surprises and decisions made while building. Newest block last.
 - If two sources differ by more than 0.5%, the check shows it as a conflict. This isn't an error; the filing counts.
 - `calculate` needs a passed evidence check. `check case` also fails if `results.json` is older than the decisions.
 - `check case` needs at least the scenarios latest pace, stress and upside, and at most five in total.
+
+## T20: What the SEC provides, 2027-01-01
+
+See [sec-findings.md](sec-findings.md). The dates of GDEV's annual reports and its operating profit for 2025 (71,131 thousand) in the fixture are now those of the SEC.
+
+## T21: Documents provided by the user, 2027-01-01
+
+- `add document` saves the file and its text in passages. A PDF has pages, a web page has sections. Filings rarely use real headings, so bold lines such as "Note 17" start a new section.
+- **New command `search`**, which isn't in the plan: it finds a text in all documents and names page or section. Without it, the agent would have to read whole filings.
+- PDF, HTML and text files can be read. A scan without text and a PDF with a password are rejected with a clear message. Text recognition exists in the `analyst_reports` app and can be connected later.
+- The contact address for the SEC comes from the setting `SEC_CONTACT` in `valueinvesting/.env`. It is never in the code.
