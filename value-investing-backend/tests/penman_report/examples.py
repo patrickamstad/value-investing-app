@@ -38,6 +38,9 @@ LAWSUIT = {
 ANSWER = {"score": "good", "reason": "Moved by less than 5% in ten years"}
 DECISIONS = {
     "line_type": {"kind": "line_type", "id": "type_prepayments", "line": "evidence:prepayments", "type": "operating"},
+    "operating_income": {"kind": "operating_income", "add": ["evidence:sales_2025"], "subtract": ["evidence:costs_2025"],
+                         "left_out": {"evidence:interest_2025": "Interest is a cost of financing"},
+                         "reason": "The company reports only sales, costs and interest"},
     "profit_item": {"kind": "profit_item", "id": "warehouse_gain", "line": "evidence:warehouse_gain",
                     "treatment": "remove", "nature": "income", "reason": "A warehouse can be sold only once"},
     "finding": LAWSUIT,

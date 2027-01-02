@@ -27,10 +27,11 @@ class Strict(BaseModel):
 
 UNIT_HELP = (
     "use a currency ('USD', 'USD thousands', 'USD millions', 'USD billions', 'USD per share'), "
+    "an exchange rate ('CNY per USD'), "
     "'shares', 'shares thousands', 'shares millions', 'percent', 'ratio', 'count', 'days', 'months' or 'years'"
 )
 _UNIT = re.compile(
-    r"[A-Z]{3}( (thousands|millions|billions|per share))?|shares( (thousands|millions))?"
+    r"[A-Z]{3}( (thousands|millions|billions|per share|per [A-Z]{3}))?|shares( (thousands|millions))?"
     r"|percent|ratio|count|days|months|years"
 )
 
@@ -268,6 +269,26 @@ class Alternative(Strict):
     equally_valid: bool = Field(description="If true and the decisions differ, the more cautious decision counts")
 
 
+class OperatingIncome(Strict):
+    """
+    For a company that reports no operating income: the lines of its income statement that belong to the business. The code
+    adds them up for the last twelve months and for each year. Interest, income from stakes and taxes stay out.
+    """
+    kind: Literal["operating_income"]
+    id: Literal["operating_income"] = "operating_income"
+    add: Annotated[list[EvidenceRef], Field(min_length=1, description="For example sales. Any period; the code finds the others")]
+    subtract: list[EvidenceRef] = Field([], description="For example costs")
+    left_out: dict[EvidenceRef, Reason] = Field({}, description="Lines that don't belong to the business, each with its reason")
+    reason: Reason
+
+    @model_validator(mode="after")
+    def _each_line_once(self) -> Self:
+        lines = [*self.add, *self.subtract, *self.left_out]
+        if twice := sorted({line for line in lines if lines.count(line) > 1}):
+            raise ValueError(f"{twice[0]} is used twice")
+        return self
+
+
 class ProfitItem(Strict):
     """
     What to do with an item next to operating income.
@@ -426,7 +447,7 @@ class Verdict(Strict):
 
 
 Decision = Annotated[
-    LineType | ProfitItem | Finding | DriverTest | Scenario | InformationRisk | Storyline | SectionLink | Deviation
+    LineType | OperatingIncome | ProfitItem | Finding | DriverTest | Scenario | InformationRisk | Storyline | SectionLink | Deviation
     | Verdict,
     Field(discriminator="kind"),
 ]
@@ -488,6 +509,7 @@ class Document(Strict):
     url: Text | None = None
     added_by: Literal["code", "user"]
     passages: int
+    period_end: date | None = Field(None, description="For a report: the end of the period it is about")
 
 
 # --- Files ------------------------------------------------------------------------------------------------------------

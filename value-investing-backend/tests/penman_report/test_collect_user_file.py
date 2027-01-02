@@ -88,6 +88,7 @@ def test_search_in_one_document(add_document, search, page):
     ("broken.pdf", b"%PDF-1.7 this is not a PDF", "can't be read"),
     ("empty.pdf", None, "contains no text; if it is a scan, it needs text recognition"),
     ("empty.html", b"<html><body></body></html>", "contains no text"),
+    ("nothing.html", b"", "is empty"),
     ("report.docx", b"PK", "files of the type '.docx' can't be read"),
 ])
 def test_unreadable_files(run, tmp_path, add_document, name, content, expected):

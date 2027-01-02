@@ -6,7 +6,7 @@ import pytest
 from penman_report import files
 from penman_report.__main__ import run_command
 from penman_report.collect.base import search
-from penman_report.collect.sec import Sec, _period_end, _reported_period, collect_documents
+from penman_report.collect.sec import Sec, _period_end, _reported_period
 from penman_report.files import PenmanError
 
 from . import saved_answers
@@ -24,7 +24,7 @@ def reports(sec, ticker, day=DATA_DATE):
 
 
 def test_gdev(sec):
-    """Nine reports out of 240 filings. The first and third quarter say only in their text what they are."""
+    """Eight reports out of 240 filings. The first and third quarter say only in their text what they are."""
     assert reports(sec, "GDEV") == [
         ("annual", "20-F", "2021-12-31", "2022-04-29", True), ("annual", "20-F", "2022-12-31", "2023-06-26", True),
         ("annual", "20-F", "2023-12-31", "2024-04-29", True), ("annual", "20-F", "2024-12-31", "2025-03-31", True),
@@ -107,4 +107,3 @@ def test_live(runs):
     newest = real.filings(company, date.today())[-1:]
     [document] = real.download(run, company, newest)
     assert document.passages > 10 and files.read(run, "documents.json").entries == [document]
-    assert callable(collect_documents)

@@ -1,7 +1,12 @@
 """Section 4: the safe balance sheet and the lasting profit."""
-from ..schemas import CaseFile, Effect, Finding
+from datetime import timedelta
+
+from ..files import fail
+from ..schemas import CaseFile, Effect, Finding, SourceType
 from .book import Book, Missing
 from .reformulate import SHEET, net_positions
+
+NOTICEABLE = 0.05  # differences above 5% are worth a look
 
 # How one more unit of each target moves (book value, NOA). Everything else follows from the formulas.
 MOVES = {
@@ -65,9 +70,95 @@ def safe_share_count(book: Book, case: CaseFile) -> None:
 
 def reported_profit(book: Book, case: CaseFile) -> None:
     """Operating income of the last twelve months after the fixed tax. Nothing added, nothing removed."""
-    formula, inputs = book.last_twelve_months("operating_income")
-    book.calc("operating_income.reported", "Operating income, last twelve months", formula, inputs)
+    own = next((e for e in case.entries if e.kind == "operating_income"), None)
+    if reports_operating_income(book):
+        if own:
+            raise fail("operating_income", "the company reports its operating income; correct it with a profit_item instead")
+        formula, inputs = book.last_twelve_months("operating_income")
+        book.calc("operating_income.reported", "Operating income, last twelve months", formula, inputs)
+    elif own:
+        _operating_income_from_lines(book, own)
+    else:
+        raise Missing("the company reports no operating income; add the decision 'operating_income' with the lines that belong "
+                      f"to the business. Lines of the income statement: {', '.join(income_lines(book)) or 'none yet'}")
     _after_tax(book, "reported", "as reported")
+
+
+def reports_operating_income(book: Book) -> bool:
+    """
+    Is it in the report of the last full year? A figure of a data provider doesn't count, because nobody can see what it
+    contains. Older years alone don't count either: some companies name a figure of their segments like this (Deere).
+    """
+    def years(*concepts) -> set:
+        return {f.period.end for f in book.facts.values() if f.concept in concepts and f.period.start and f.value is not None
+                and f.source.type in (SourceType.FILING, SourceType.COMPANY)
+                and abs((f.period.end - f.period.start).days - 364) <= 10}
+    reported, others = years("operating_income"), years("revenue", "net_income")
+    if not reported:
+        return any(f.concept == "operating_income" and f.source.type != SourceType.DATA_PROVIDER for f in book.facts.values()) \
+            and not others
+    return not others or max(reported) >= max(others) - timedelta(days=10)
+
+
+def income_lines(book: Book) -> list[str]:
+    """The lines of the newest income statement, for the agent to choose from."""
+    lines = [f for f in book.facts.values() if f.period.start and f.value is not None
+             and ((f.line and f.line.statement == "income_statement") or f.concept == "revenue")
+             and f.source.type in (SourceType.FILING, SourceType.COMPANY)]
+    newest = max((f.period.end for f in lines), default=None)
+    longest = max((f.period.end - f.period.start for f in lines if f.period.end == newest), default=None)
+    return [f.id for f in lines if f.period.end == newest and f.period.end - f.period.start == longest]
+
+
+def _operating_income_from_lines(book: Book, entry) -> None:
+    """The lines that the agent chose, for the last twelve months and for every full year in which all of them are reported."""
+    concepts = {}
+    for sign, lines in (("plus", entry.add), ("minus", entry.subtract)):
+        for line in lines:
+            fact = book.facts.get(line.removeprefix("evidence:"))
+            if fact is None or not fact.concept or not fact.period.start:
+                raise fail("operating_income", f"'{line}' isn't a line of an income statement with a period and a concept")
+            concepts[fact.concept] = sign
+    ends = {}
+    for concept in concepts:
+        formula, inputs = book.last_twelve_months(concept)
+        ends[concept] = max(f.period.end for f in book.facts.values() if f.concept == concept and f.period.start)
+        label = book.facts[next(iter(inputs.values())).removeprefix("evidence:")].label
+        book.calc(f"operating_income.line.{concept}", f"{label}, last twelve months", formula, inputs)
+    if max(ends.values()) - min(ends.values()) > timedelta(days=10):
+        raise fail("operating_income", "the lines end at different times: " + ", ".join(f"{c} {d}" for c, d in sorted(ends.items())))
+
+    def side(wanted, source) -> dict:
+        return {concept: source(concept) for concept, sign in concepts.items() if sign == wanted}
+    book.total("operating_income.reported", "Operating income, calculated from the lines of the business, last twelve months",
+               *(side(sign, lambda c: f"result:operating_income.line.{c}") for sign in ("plus", "minus")))
+
+    years: dict = {}
+    for fact in sorted(book.facts.values(), key=lambda f: (f.source.type != SourceType.FILING, -f.source.published.toordinal())):
+        if fact.concept in concepts and fact.period.start and abs((fact.period.end - fact.period.start).days - 364) <= 10:
+            years.setdefault(fact.period.end, {}).setdefault(fact.concept, f"evidence:{fact.id}")
+    for end, found in sorted(years.items()):
+        if len(found) == len(concepts):
+            book.total(f"operating_income.year_{end:%Y_%m}", f"Operating income, calculated, year to {end}",
+                       *(side(sign, found.get) for sign in ("plus", "minus")))
+
+
+def compared_with_provider(book: Book) -> list[str]:
+    """
+    Years in which our calculated operating income differs from the one at EODHD. That doesn't say who is right: EODHD also
+    makes mistakes and moves items around. It is a reason to check whether a line is missing or has the wrong sign.
+    """
+    found = []
+    for name, result in book.results.items():
+        if not name.startswith("operating_income.year_"):
+            continue
+        other = next((f for f in book.facts.values() if f.concept == "operating_income" and f.period.start
+                      and f.source.type == SourceType.DATA_PROVIDER and f"{f.period.end:%Y_%m}" == name[-7:]), None)
+        if other:
+            ours, theirs = book.value(name), book._resolve(f"evidence:{other.id}")[0].base
+            if abs(ours - theirs) > NOTICEABLE * max(abs(ours), abs(theirs)):
+                found.append(f"{other.period.end.year}: our lines give {ours / 1e6:,.0f} million, EODHD says {theirs / 1e6:,.0f} million")
+    return found
 
 
 def added_items(book: Book, case: CaseFile) -> None:

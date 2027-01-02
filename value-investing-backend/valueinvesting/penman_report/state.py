@@ -115,7 +115,7 @@ def is_valid(run: Path, check: Check) -> bool:
 
 def next_step(run: Path) -> str:
     if not files.read(run, "evidence.json").entries:
-        return "collect the evidence (collect, add evidence)"
+        return "collect"
     if not is_valid(run, "evidence"):
         return "check evidence"
     if not is_valid(run, "case"):

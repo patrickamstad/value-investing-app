@@ -2,6 +2,7 @@
 The commands. Every command prints one answer as JSON: status, result, errors and the next step.
 
   python -m penman_report new GDEV --date 2026-12-28
+  python -m penman_report collect --run GDEV/2026-12-28-a
   python -m penman_report status --run GDEV/2026-12-28-a
   python -m penman_report add document --run GDEV/2026-12-28-a --file report.pdf --title "Annual report 2025" \\
       --published 2026-03-31
@@ -20,6 +21,7 @@ from pathlib import Path
 from . import files, run_log, state
 from .calculate import run as calculation
 from .collect import base as documents
+from .collect import run as collection
 from .collect import user_file
 from .checks import case as case_check
 from .checks import evidence as evidence_check
@@ -50,6 +52,10 @@ def _parser() -> argparse.ArgumentParser:
     status = commands.add_parser("status", help="show what is done and what comes next")
     status.add_argument("--run", required=True)
 
+    collect = commands.add_parser("collect", help="get reports, figures, price and peers from all sources")
+    collect.add_argument("--run", required=True)
+    collect.add_argument("--peers", type=lambda text: text.split(","), help="such as PLTK.US,DDI.US; suggested if empty")
+
     add = commands.add_parser("add", help="add one entry to a run")
     add.add_argument("what", choices=["document", *files.KINDS])
     add.add_argument("--run", required=True)
@@ -77,6 +83,11 @@ def _parser() -> argparse.ArgumentParser:
 def _new(args, run):
     run_folder = state.create(args.ticker, args.date or date.today())
     return run_folder, None, {"run": state.load(run_folder).run, "folder": str(run_folder)}
+
+
+def _collect(args, run):
+    files.check_all(run)
+    return run, None, collection.collect(run, args.peers)
 
 
 def _status(args, run):
@@ -118,11 +129,13 @@ def _calculate(args, run):
     _require(run, "evidence")
     with files.locked(run):
         files.check_all(run)
-        results, still_open, wrong = calculation.calculate(files.read(run, "evidence.json"), files.read(run, "case.json"))
+        evidence, case = files.read(run, "evidence.json"), files.read(run, "case.json")
+        results, still_open, wrong = calculation.calculate(evidence, case)
         files.save(run, "results.json", results)  # also after an error, so that no old number stays behind
     if wrong:
         raise PenmanError(*wrong)
     return run, None, {"key_results": calculation.summary(results), "still_open": still_open,
+                       "look_into": calculation.questions(evidence, case),
                        "results": len(results.entries)}
 
 
@@ -141,7 +154,8 @@ def _check(args, run):
 
 
 def _check_evidence(run):
-    return evidence_check.check(files.read(run, "evidence.json"), state.load(run).data_date)
+    return evidence_check.check(files.read(run, "evidence.json"), state.load(run).data_date,
+                                files.read(run, "documents.json").entries)
 
 
 def _check_case(run):
@@ -161,7 +175,7 @@ def _id_of(text: str) -> str | None:
         return None
 
 
-ACTIONS = {"new": _new, "status": _status, "add": _add, "search": _search, "calculate": _calculate, "check": _check}
+ACTIONS = {"new": _new, "collect": _collect, "status": _status, "add": _add, "search": _search, "calculate": _calculate, "check": _check}
 
 
 def run_command(arguments: list[str]) -> CommandAnswer:

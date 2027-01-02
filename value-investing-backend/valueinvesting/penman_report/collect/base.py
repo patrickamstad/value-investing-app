@@ -1,5 +1,6 @@
 """What all sources share: reading a document, saving it with its text, and searching it."""
 import io
+import logging
 import re
 from datetime import date
 from pathlib import Path
@@ -10,9 +11,10 @@ from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from .. import files
-from ..files import fail
-from ..schemas import Document, DocumentsFile, Passage, PassagesFile, SourceType
+from ..files import PenmanError, fail
+from ..schemas import Document, DocumentsFile, Passage, PassagesFile, Problem, SourceType
 
+logging.getLogger("pypdf").setLevel(logging.ERROR)  # it reports every unusual font, thousands of times
 LONGEST_PASSAGE = 4000  # characters; longer sections are split, so that a search result stays readable
 _BLOCKS = ["p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "section", "br"]
 _HEADINGS = ["h1", "h2", "h3", "h4", "h5", "h6"]
@@ -20,9 +22,15 @@ _HEADINGS = ["h1", "h2", "h3", "h4", "h5", "h6"]
 _LOOKS_LIKE_HEADING = re.compile(r"(item\s+\d+[a-z]?\.|note\s+\d+|\d+(\.\d+)*[.\s]\s*[A-Z]).{0,120}", re.I)
 
 
+class AlreadyThere(PenmanError):
+    """The same file is in the run already."""
+
+
 def read_document(content: bytes, suffix: str) -> list[Passage]:
     """The text of a PDF, web page or text file, with its places. Raises with a clear reason if there is none."""
     suffix = suffix.lower()
+    if not content.strip():
+        raise fail("file", "is empty")
     if suffix == ".pdf":
         passages = _pdf(content)
     elif suffix in (".htm", ".html", ".xhtml"):
@@ -132,20 +140,20 @@ def _decode(content: bytes) -> str:
 # --- saving and searching ---
 
 def save(run: Path, content: bytes, name: str, title: str, published: date, kind: SourceType, url: str | None,
-         added_by: str) -> Document:
+         added_by: str, period_end: date | None = None) -> Document:
     """Put a document into the run. The same file twice is an error, so that no fact has two sources."""
     passages = read_document(content, Path(name).suffix)  # first, so that nothing unreadable is saved
     with files.locked(run):
         known = list(files.read(run, "documents.json").entries)
         for other in known:
             if (run / other.file).read_bytes() == content:
-                raise fail("file", f"is already there as '{other.id}'")
+                raise AlreadyThere(Problem(where="file", message=f"is already there as '{other.id}'"))
         identifier = _free_id(title, {d.id for d in known})
         file = f"documents/{identifier}{Path(name).suffix.lower()}"
         (run / file).write_bytes(content)
         files.save(run, f"documents/{identifier}.passages.json", PassagesFile(entries=passages))
         document = Document(id=identifier, file=file, title=title, type=kind, published=published, url=url,
-                            added_by=added_by, passages=len(passages))
+                            added_by=added_by, passages=len(passages), period_end=period_end)
         files.save(run, "documents.json", DocumentsFile(entries=[*known, document]))
     return document
 

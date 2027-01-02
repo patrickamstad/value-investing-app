@@ -43,6 +43,39 @@ def test_gdev_years_match_the_report(collected, year):
         assert value(collected, "GDEV", concept, f"{year}-12-31", 12) / 1000 == pytest.approx(in_millions, abs=0.051)
 
 
+def _year_end(collected, year):
+    return [f for f in facts(collected, "GDEV") if f.line and f.line.side and f.period.end == date(year, 12, 31)]
+
+
+@pytest.mark.parametrize("year, equity", [(2021, -161092), (2022, -148776), (2023, -99812), (2024, -101529), (2025, -90564)])
+def test_gdev_equity_of_every_year(collected, year, equity):
+    """
+    Equity of GDEV's own shareholders. Report v3 shows no yearly equity, so the five figures come from EODHD, a source
+    of its own. In 2021, another 44 belonged to other owners of a subsidiary.
+    """
+    lines = {f.concept: f.value for f in _year_end(collected, year) if f.line.side == "equity"}
+    assert lines.pop("equity_attributable_to_owners_of_parent") == equity
+    assert lines == ({"noncontrolling_interest": 44} if year == 2021 else {})
+
+
+FINANCIAL = ("current_investments", "investments_other", "loan", "lease_liabilit", "warrant", "derivative_financial")
+
+
+@pytest.mark.parametrize("year, operating_assets, operating_liabilities, noa", [
+    (2021, 199, 450, -251), (2022, 181, 429, -249), (2023, 161, 388, -227), (2024, 143, 357, -214), (2025, 119, 303, -184)])
+def test_five_years_of_noa_as_in_the_chart_of_the_report(collected, year, operating_assets, operating_liabilities, noa):
+    """Figure 4 of report v3, in USD millions. Only the types of the lines and one fact from a note come from us."""
+    sums = {"asset": 0.0, "liability": 0.0}
+    for fact in _year_end(collected, year):
+        if fact.line.side != "equity" and not any(word in fact.concept for word in FINANCIAL):
+            sums[fact.line.side] += fact.value / 1000 * (0.2 if fact.concept.startswith("cash_and") else 1)
+    if year == 2025:
+        sums["liability"] -= 4.0  # unpaid dividend, hidden in the payables (note 17)
+    assert [round(sums["asset"]), round(sums["liability"])] == pytest.approx(
+        [operating_assets, operating_liabilities], abs=1)
+    assert sums["asset"] - sums["liability"] == pytest.approx(noa, abs=0.6)
+
+
 def test_the_half_year_that_is_missing_in_the_collected_data_of_the_sec(collected):
     [fact] = facts(collected, "GDEV", id="operating_income_6m_2026_06_30")
     assert fact.value == 39885 and fact.unit == "USD thousands"
@@ -90,14 +123,11 @@ def test_ids_are_unique_and_every_fact_is_valid(collected):
 
 def test_collected_evidence_gives_the_numbers_of_the_report(collected):
     """From the SEC to the reformulated balance sheet: only the types of the lines come from us."""
-    financial = {"current_investments", "noncurrent_investments_other_than_investments_accounted_for",
-                 "loan_receivable_non_current", "loans_and_advances_at_amortised_cost", "current_lease_liabilities",
-                 "noncurrent_lease_liabilities", "current_warrant_liability", "current_derivative_financial_liabilities"}
     lines = [f for f in facts(collected, "GDEV") if f.line and f.line.side in ("asset", "liability")
              and f.period.end == date(2026, 6, 30)]
     case = [{"kind": "line_type", "id": f"type_{i}", "line": f"evidence:{f.id}",
              "type": "cash" if f.concept == "cash_and_cash_equivalents" else
-             "financial" if f.concept in financial else "operating"} for i, f in enumerate(lines)]
+             "financial" if any(word in f.concept for word in FINANCIAL) else "operating"} for i, f in enumerate(lines)]
     found, _, wrong = calculate(EvidenceFile(entries=collected["GDEV"][0]),
                                 CaseFile.model_validate_json(json.dumps({"entries": case})))
     results = {r.id: r.value for r in found.entries}

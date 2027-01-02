@@ -76,6 +76,53 @@ The code computes 20 and raises the financial liabilities by 20. Book value and 
 
 **Example 3: lasting profit (Step 4.2).** The agent marks each unusual item as "remove" or "keep", with a reason. The code adds and subtracts the items, applies the tax and shows the value with and without each one.
 
+### Companies that report no operating income
+
+Some companies, such as ExxonMobil, show only sales, costs and profit before tax. Then the agent chooses the lines that belong to the business, and the code adds them up:
+
+```json
+{
+  "kind": "operating_income",
+  "add": ["evidence:revenue_2025", "evidence:interest_expense_2025"],
+  "subtract": ["evidence:costs_and_expenses_2025"],
+  "left_out": { "evidence:equity_income_2025": "Income from stakes is added in Step 4.2.1" },
+  "reason": "Interest is a cost of financing, so it is taken out of the costs"
+}
+```
+
+- The code calculates the last twelve months and every full year, each with its formula and its lines.
+- The choice is visible in the report, and the second AI agent can question it.
+- If the company reports an operating income, this decision is refused. Corrections are then made with profit items.
+- A figure of EODHD is never used instead, because nobody can see what it contains.
+
+### Two currencies and receipts
+
+The reports and the share price can be in different currencies. For Alibaba, the reports are in Chinese yuan (CNY) and the price is in US dollars.
+
+| Question | Answer |
+| :--- | :--- |
+| Who gets the exchange rate? | The code, from EODHD, for the same day as the share price. The agent never looks it up or types it |
+| In which currency do we calculate? | In the currency of the reports. Only the share price is converted, once |
+| What does the report show? | Both, as the procedure requires: first the trading currency, then the reporting currency, with one exchange rate and its date on page 1 |
+| What about earlier years? | The same single rate, so that growth and margins don't change through the currency |
+
+**Receipts (ADS):** what trades in New York is often a receipt that stands for several shares. The code finds the ratio in up to three independent ways. It counts only if two of them agree; otherwise the agent has to find out.
+
+| Way | Example: Alibaba |
+| :--- | :--- |
+| Words in the annual report | "each representing eight Ordinary Shares": 8 |
+| Ordinary shares in the report ÷ receipts at EODHD | 0.75, because the data of the report contain a wrong number |
+| Price of the receipt ÷ price of the share at home | 7.98 |
+
+### No source is the truth
+
+EODHD makes mistakes, and so do the data of filings. So no source is believed without a second look:
+
+- **The filing counts first,** because we can open it and check. This is also true for the number of shares, even if EODHD has a newer one.
+- **A difference is a question, not a correction.** The code shows both figures and never replaces ours by the one of EODHD.
+- **The agent looks for the reason.** Examples: a write-down that EODHD leaves out, a line that we forgot, a split, a second class of shares. It saves what it found, with its source.
+- **If something important contradicts,** such as the number of shares by more than 15%, the run stops until the agent has found out which one is right.
+
 ### What a decision can change
 
 The agent isn't limited to a list of cases. It can find any problem, but each finding must say **which input of the valuation it changes**. There are only seven, because value per share is calculated from nothing else:
@@ -334,8 +381,9 @@ Each stage ends with a result that can be used or tested on its own. [tasks.md](
 
 **Stage D: Other companies**
 
-12. Run a lender, an industrial company and a cyclical company that file with the SEC. Add variants by company type, never rules for one company.
+12. Run an industrial company and a cyclical company that file with the SEC. Add variants by company type, never rules for one company.
 13. Run one company outside the SEC from documents provided by the user.
+14. Last, with low priority: banks, other lenders and insurers. They need their own calculation.
 
 Steps 2, 6 and 7 can run in parallel once step 1 is done.
 

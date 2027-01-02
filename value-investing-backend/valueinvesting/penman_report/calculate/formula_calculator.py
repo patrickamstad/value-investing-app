@@ -35,6 +35,8 @@ def quantity(value: float, unit: str) -> Quantity:
         return Quantity(value, (), _PLAIN[unit])
     if unit.endswith(" per share"):
         return Quantity(value, ((unit[:3], 1), ("share", -1)))
+    if " per " in unit:  # an exchange rate: CNY per USD
+        return Quantity(value, tuple(sorted(((unit[:3], 1), (unit[-3:], -1)))))
     first, _, scale = unit.partition(" ")
     return Quantity(value, (("share" if first == "shares" else first, 1),), SCALES[scale])
 
@@ -49,6 +51,8 @@ def unit_name(q: Quantity) -> str:
         currency = next(name for name in dims if name != "share")
         if dims[currency] == 1:
             return f"{currency} per share"
+    if len(dims) == 2 and "share" not in dims and sorted(dims.values()) == [-1, 1] and word == "":
+        return " per ".join(sorted(dims, key=lambda name: -dims[name]))
     if len(dims) == 1 and word is not None:
         name, power = next(iter(dims.items()))
         if power == 1:
@@ -180,7 +184,7 @@ def readable(value: float, unit: str) -> str:
         return rounded(q.base * 100, "0.1") + "%"
     if len(q.dims) == 1 and len(q.dims[0][0]) == 3:
         return f"{rounded(q.base / 1e6, '0.1')} {q.dims[0][0]} millions"
-    return f"{rounded(value, '0.01')} {unit}"
+    return f"{rounded(value, '0.01' if 'share' in unit else '0.0001')} {unit}"
 
 
 def compute(formula: str, inputs: dict[str, Quantity], trusted: bool = False) -> Quantity:

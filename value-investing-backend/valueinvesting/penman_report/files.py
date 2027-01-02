@@ -138,6 +138,17 @@ def add(run: Path, name: str, text: str, replace: bool = False) -> str:
     return entry.id
 
 
+def add_new_evidence(run: Path, entries: list) -> int:
+    """Add what isn't there yet, and say how many that are. Existing entries stay as they are."""
+    with locked(run):
+        known = list(read(run, "evidence.json").entries)
+        ids = {e.id for e in known}
+        new = [e for e in entries if e.id not in ids]
+        if new:
+            save(run, "evidence.json", schemas.EvidenceFile(entries=known + new))
+    return len(new)
+
+
 def save(run: Path, file: str, content) -> None:
     text = json.dumps(content.model_dump(mode="json", exclude_none=True, by_alias=True), indent=2, ensure_ascii=False)
     write(run / file, text + "\n")

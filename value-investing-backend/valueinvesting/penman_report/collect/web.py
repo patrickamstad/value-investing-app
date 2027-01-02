@@ -33,6 +33,8 @@ def fetcher(headers: dict[str, str] | None = None) -> Fetch:
             if answer.ok:
                 return answer.content
             problem = f"answered with status {answer.status_code}"
+            if answer.status_code == 429:
+                problem = "asks for a pause, because there were too many requests; wait ten minutes and repeat the command"
             if answer.status_code not in (429, 500, 502, 503, 504):
                 break
         raise fail(host, problem)  # never the full address: it can contain a key

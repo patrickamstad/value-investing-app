@@ -6,15 +6,20 @@ import pytest
 from penman_report.__main__ import run_command
 
 
+ON_REQUEST = {"live": "asks a real service", "docker": "needs Docker"}
+
+
 def pytest_configure(config):
     config.addinivalue_line("markers", "live: asks the real SEC or EODHD; runs only with -m live")
+    config.addinivalue_line("markers", "docker: makes a real PDF; runs only with -m docker")
 
 
 def pytest_collection_modifyitems(config, items):
-    if "live" not in (config.option.markexpr or ""):
-        for item in items:
-            if "live" in item.keywords:
-                item.add_marker(pytest.mark.skip(reason="asks a real service; run it with -m live"))
+    for marker, reason in ON_REQUEST.items():
+        if marker not in (config.option.markexpr or ""):
+            for item in items:
+                if marker in item.keywords:
+                    item.add_marker(pytest.mark.skip(reason=f"{reason}; run it with -m {marker}"))
 
 
 @pytest.fixture(autouse=True)

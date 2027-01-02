@@ -7,9 +7,10 @@ from .decision import decision, most_cautious
 from .formula_calculator import FormulaError, readable
 
 KEY_RESULTS = [
-    "price.today", "value_per_share.required", "value_per_share.reported", "value_per_share.lasting",
+    "price.trading", "exchange_rate.today", "price.today", "value_per_share.required", "value_per_share.reported", "value_per_share.lasting",
     "margin_of_safety.lasting", "reoi.required.safe", "reoi.lasting", "probability_of_loss.all",
-    "value_per_share.weighted", "decision.main", "decision.final",
+    "value_per_share.weighted", "trading.value_per_share.required", "trading.value_per_share.lasting",
+    "trading.value_per_share.weighted", "decision.main", "decision.final",
 ]
 _COMPARED = ["value_per_share.lasting", "margin_of_safety.lasting", "probability_of_loss.all", "decision.main"]
 
@@ -34,6 +35,7 @@ def _stages(book: Book, case: CaseFile) -> list:
         lambda: scenarios.scenarios(book, case),
         lambda: corrections.findings(book, case, last_try=True),
         lambda: decision(book, case),
+        lambda: valuation.in_trading_currency(book),
     ]
 
 
@@ -119,6 +121,11 @@ def _final_decision(book: Book, others: dict[str, str]) -> None:
         prefix.replace(".", "_"): given(f"{prefix}.decision.main") for prefix in others}
     book.text("decision.final", "Decision", "the most cautious decision of all equally valid treatments",
               most_cautious([book.results["decision.main"].value, *others.values()]), "decision", inputs)
+
+
+def questions(evidence: EvidenceFile, case: CaseFile) -> list[str]:
+    """Differences that the agent should look into. They don't stop anything."""
+    return corrections.compared_with_provider(_run(evidence, case)[0])
 
 
 def summary(results: ResultsFile) -> dict:

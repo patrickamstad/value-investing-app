@@ -12,45 +12,42 @@ Checked on 1 January 2027 with GDEV (foreign company, IFRS) and Travelzoo (US co
 
 ## GDEV (CIK 0001848739)
 
-Folder of each filing: `https://www.sec.gov/Archives/edgar/data/1848739/<number without dashes>/`
-
-| Report | Form | Filed | Number | Figures as data |
+| Report | Form | Filed | Figures as data | Link |
 | :--- | :--- | :--- | :--- | :--- |
-| Year 2021 | 20-F | 2022-04-29 | 0001104659-22-053233 | Yes |
-| Year 2022 | 20-F | 2023-06-26 | 0001104659-23-074568 | Yes |
-| Year 2023 | 20-F | 2024-04-29 | 0001104659-24-054192 | Yes |
-| Year 2024 | 20-F | 2025-03-31 | 0001104659-25-029853 | Yes |
-| Year 2025 | 20-F | 2026-03-31 | 0001104659-26-037847 | Yes |
-| Third quarter 2025 | 6-K | 2025-11-24 | 0001104659-25-115174 | No |
-| First quarter 2026 | 6-K | 2026-05-19 | 0001104659-26-063470 | No |
-| First half 2026 | 6-K | 2026-08-21 | 0001104659-26-099366 | **Marked as data, but missing in way 2** |
-| Third quarter 2026 | 6-K | 2026-11-19 | 0001104659-26-129945 | No |
+| Year 2021 | 20-F | 2022-04-29 | Yes | [gdev-20211231x20f.htm](https://www.sec.gov/Archives/edgar/data/1848739/000110465922053233/gdev-20211231x20f.htm) |
+| Year 2022 | 20-F | 2023-06-26 | Yes | [gdev-20221231x20f.htm](https://www.sec.gov/Archives/edgar/data/1848739/000110465923074568/gdev-20221231x20f.htm) |
+| Year 2023 | 20-F | 2024-04-29 | Yes | [gdev-20231231x20f.htm](https://www.sec.gov/Archives/edgar/data/1848739/000110465924054192/gdev-20231231x20f.htm) |
+| Year 2024 | 20-F | 2025-03-31 | Yes | [gdev-20241231x20f.htm](https://www.sec.gov/Archives/edgar/data/1848739/000110465925029853/gdev-20241231x20f.htm) |
+| Year 2025 | 20-F | 2026-03-31 | Yes | [gdev-20251231x20f.htm](https://www.sec.gov/Archives/edgar/data/1848739/000110465926037847/gdev-20251231x20f.htm) |
+| Third quarter 2025 | 6-K | 2025-11-24 | No | [gdev-20251124xex99d1.htm](https://www.sec.gov/Archives/edgar/data/1848739/000110465925115174/gdev-20251124xex99d1.htm) |
+| First quarter 2026 | 6-K | 2026-05-19 | No | [gdev-20260519xex99d1.htm](https://www.sec.gov/Archives/edgar/data/1848739/000110465926063470/gdev-20260519xex99d1.htm) |
+| First half 2026 | 6-K | 2026-08-21 | Yes, but missing in way 2 | [gdev-20260630xex99d2.htm](https://www.sec.gov/Archives/edgar/data/1848739/000110465926099366/gdev-20260630xex99d2.htm) |
+| Third quarter 2026 | 6-K | 2026-11-19 | No | [gdev-ex99d1.htm](https://www.sec.gov/Archives/edgar/data/1848739/000110465926129945/gdev-ex99d1.htm) |
 
 ## Travelzoo (CIK 0001133311)
 
-Folder of each filing: `https://www.sec.gov/Archives/edgar/data/1133311/<number without dashes>/`
-
-| Report | Form | Filed | Number | Figures as data |
+| Report | Form | Filed | Figures as data | Link |
 | :--- | :--- | :--- | :--- | :--- |
-| Year 2021 | 10-K | 2022-03-31 | 0001133311-22-000012 | Yes, seen at EODHD only |
-| Year 2022 | 10-K | 2023-03-31 | 0001133311-23-000010 | Yes, seen at EODHD only |
-| Year 2023 | 10-K | 2024-03-22 | 0001133311-24-000008 | Yes, seen at EODHD only |
-| Year 2024 | 10-K | 2025-03-19 | 0001133311-25-000007 | Yes |
-| Year 2025 | 10-K | 2026-03-11 | 0001133311-26-000005 | Yes |
-| Third quarter 2025 | 10-Q | 2025-11-10 | 0001133311-25-000020 | Yes |
-| First quarter 2026 | 10-Q | 2026-05-14 | 0001133311-26-000012 | Yes |
-| Second quarter 2026 | 10-Q | 2026-08-13 | 0001133311-26-000017 | Yes |
-| Third quarter 2026 | 10-Q | 2026-11-12 | 0001133311-26-000021 | Yes, seen at EODHD only |
-
-EODHD offers the same SEC figures. "Seen at EODHD only" means that we didn't look at the SEC page for this filing.
+| Year 2021 | 10-K | 2022-03-31 | Yes | [tzoo-20211231.htm](https://www.sec.gov/Archives/edgar/data/1133311/000113331122000012/tzoo-20211231.htm) |
+| Year 2022 | 10-K | 2023-03-31 | Yes | [tzoo-20221231.htm](https://www.sec.gov/Archives/edgar/data/1133311/000113331123000010/tzoo-20221231.htm) |
+| Year 2023 | 10-K | 2024-03-22 | Yes | [tzoo-20231231.htm](https://www.sec.gov/Archives/edgar/data/1133311/000113331124000008/tzoo-20231231.htm) |
+| Year 2024 | 10-K | 2025-03-19 | Yes | [tzoo-20241231.htm](https://www.sec.gov/Archives/edgar/data/1133311/000113331125000007/tzoo-20241231.htm) |
+| Year 2025 | 10-K | 2026-03-11 | Yes | [tzoo-20251231.htm](https://www.sec.gov/Archives/edgar/data/1133311/000113331126000005/tzoo-20251231.htm) |
+| Third quarter 2025 | 10-Q | 2025-11-10 | Yes | [tzoo-20250930.htm](https://www.sec.gov/Archives/edgar/data/1133311/000113331125000020/tzoo-20250930.htm) |
+| First quarter 2026 | 10-Q | 2026-05-14 | Yes | [tzoo-20260331.htm](https://www.sec.gov/Archives/edgar/data/1133311/000113331126000012/tzoo-20260331.htm) |
+| Second quarter 2026 | 10-Q | 2026-08-13 | Yes | [tzoo-20260630.htm](https://www.sec.gov/Archives/edgar/data/1133311/000113331126000017/tzoo-20260630.htm) |
+| Third quarter 2026 | 10-Q | 2026-11-12 | Yes | [tzoo-20260930.htm](https://www.sec.gov/Archives/edgar/data/1133311/000113331126000021/tzoo-20260930.htm) |
 
 ## Figures confirmed
 
-| Way | Figure | Data | Filing |
+| Way | Figure | Data | In the text of the filing |
 | :--- | :--- | :--- | :--- |
-| Data, foreign company | GDEV, operating profit, first half 2025 | 32,545 thousand | 32,545 thousand (comparison column in the 6-K of August 2026) |
-| Data, US company | Travelzoo, operating income, second quarter 2026 | -2,762 thousand | -2,762 thousand (10-Q, through EODHD's copy of SEC filings) |
-| Reading the filing | GDEV, total liabilities, 30 June 2026 | Not available | 292,026 thousand, equal to the sum of its lines |
+| Collected data of the SEC (way 2) | GDEV, operating profit, first half 2025 | 32,545 | 32,545, 6-K of August 2026 |
+| Data file inside the filing | GDEV, total liabilities, 30 June 2026 | 292,026 | 292,026, 6-K of August 2026 |
+| Data file inside the filing | Travelzoo, total liabilities, 30 September 2026 | 56,463 | 56,463, 10-Q of November 2026 |
+| Text only (way 3) | GDEV, selling and marketing, third quarter 2026 | None | 39 million, 6-K of November 2026 |
+
+Amounts in USD thousands unless stated otherwise.
 
 ## What this means for the collectors
 
